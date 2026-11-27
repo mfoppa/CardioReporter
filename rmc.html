@@ -754,8 +754,8 @@ textarea.autogrow.ed-ok{ box-shadow: inset 4px 0 0 #8fae5e; }
 </div>
 
 <!--
-  Ferramenta desenvolvida por Murilo Foppa (mfoppa@gmail.com) — © 2026.
-  USO EXCLUSIVO — NÃO AUTORIZADO PARA USO CLÍNICO.
+  Ferramenta desenvolvida por Murilo Foppa ©2026 (cardioreporter@gmail.com).
+  USO RESTRITO E EXCLUSIVO - REVISAR MANUALMENTE O LAUDO NA PLATAFORMA CLINICA FINAL.
   Todos os direitos reservados. Reprodução, distribuição ou uso sem autorização
   expressa do autor não são permitidos.
 -->
@@ -1085,8 +1085,7 @@ window.SEGID_CFG = { exame:'RMC', campos:{ nome:'h-nome', id:'h-id', hospital:'h
 // não depende de mudar uma constante manual a cada entrega.
 const VERSAO_HTML = versaoDoArquivo();
 document.getElementById('fb-text-content').innerHTML =
-  `CardioReporter por Murilo Foppa (mfoppa@gmail.com) HTML versão rmc ${VERSAO_HTML}<br>` +
-  `<span class="fb-warn">* USO EXCLUSIVO — NÃO AUTORIZADO PARA USO CLÍNICO *</span>`;
+  `CardioReporter por Murilo Foppa ©2026 (cardioreporter@gmail.com) HTML versão rmc ${VERSAO_HTML}`;
 
 /* ======================================================================
    HELPERS
@@ -1500,6 +1499,48 @@ if (n==null || n==='') return '';
 var x = Number(n); if (isNaN(x)) return '';
 return (d==null ? String(x) : x.toFixed(d)).replace('.',',');
 }
+/* 0.10.6 — "caixa de frase no achado": caixa de marcação + prévia da frase calculada. Marcada = a linha entra no campo (no fim) e acompanha os números; desmarcada = a linha sai.
+   o: { cb: id da caixa, prev: id da prévia (opcional), ta: id do campo, frase: ()=>string, eh: (linha)=>bool (opcional: reconhece a linha mesmo editada), inserir: (ta, frase)=>void (opcional), depois: ()=>void (após escrever) }.
+   Devolve { sync } — chamar a cada render. Linha editada/removida à mão (sem 'eh') desmarca a caixa; com a caixa marcada a frase só é trocada quando o valor calculado muda. */
+function caixaFrase(o){
+var cb=document.getElementById(o.cb), prev=o.prev?document.getElementById(o.prev):null, ta=document.getElementById(o.ta);
+if(!cb||!ta) return { sync:function(){} };
+var applied=null, lastF=null, busy=false;
+function linhas(){ return ta.value.split('\n'); }
+function acha(L){ var i=-1; if(o.eh){ i=L.findIndex(function(l){return o.eh(l);}); } else if(applied!=null){ i=L.findIndex(function(l){return l.trim()===applied.trim();}); } return i; }
+function escreve(L){ busy=true; try{ if(typeof linhasEscreve==='function') linhasEscreve(ta,L); else { ta.value=L.join('\n'); ta.dispatchEvent(new Event('input',{bubbles:true})); } if(o.depois) o.depois(); } finally { busy=false; } }
+function anexa(f){
+busy=true;
+try{
+if(o.inserir) o.inserir(ta,f);
+else { var L=linhas(); while(L.length && !L[L.length-1].trim()) L.pop(); L.push(f); ta.value=L.join('\n'); if(typeof autoGrowTextarea==='function' && ta.classList && ta.classList.contains('autogrow')) autoGrowTextarea(ta); ta.dispatchEvent(new Event('input',{bubbles:true})); }
+if(o.depois) o.depois();
+} finally { busy=false; }
+}
+function sync(){
+if(busy) return;
+var f=String(o.frase()||'').trim();
+if(prev){ prev.textContent=f; prev.style.display=f?'':'none'; }
+if(cb.checked){
+if(!f){ var i0=acha(linhas()); if(i0>=0){ var L0=linhas(); L0.splice(i0,1); escreve(L0); } cb.checked=false; applied=null; lastF=null; cb.disabled=true; return; }
+if(applied==null){
+var L=linhas(), j=o.eh?L.findIndex(function(l){return o.eh(l);}):L.findIndex(function(l){return l.trim()===f;});
+if(j>=0){ applied=L[j]; lastF=f; }
+else { anexa(f); applied=f; lastF=f; }
+} else {
+var L2=linhas(), i=acha(L2);
+if(i<0){ cb.checked=false; applied=null; lastF=null; }
+else if(f!==lastF){ L2[i]=f; applied=f; lastF=f; escreve(L2); }
+}
+} else if(applied!=null){
+var L3=linhas(), k=acha(L3); if(k>=0){ L3.splice(k,1); escreve(L3); }
+applied=null; lastF=null;
+}
+cb.disabled=!f && !cb.checked;
+}
+cb.addEventListener('change', sync);
+return { sync:sync, reset:function(){ applied=null; lastF=null; } };
+}
 /* ==/COMMON:helpers== */
 
 /* ==COMMON:conclusao-vinculada== (idêntico nos 6; D1–D4, 2026-10-23) */
@@ -1835,6 +1876,38 @@ var SESSAO = (function(){
   // 0.1.0: opção "salvar o RTF ao copiar" e atalhos de teclado. 0.5.0: LIGADA de início (o botão "Salvar RTF formatado" saiu); só '0' (desmarcada) fica gravado.
   function salvarAoCopiarLigado(){ return g(K_SALVAR_AO_COPIAR) !== '0'; }
   function aoCopiar(){ if (!CFG || !salvarAoCopiarLigado()) return; setTimeout(function(){ try{ salvarItens([SID], { semPortao: true }); }catch(e){} }, 0); }
+  // 0.10.7: botão "? Ajuda" à direita de "Importar Laudo Anterior": abre o manual do exame (arquivo manual_de_uso_<exame>.html na mesma pasta/site);
+  // se não abrir (sem internet, arquivo ausente), mostra uma ajuda curta com os atalhos e o link.
+  function botaoAjuda(){
+    var imp = document.getElementById('btnImportar') || document.getElementById('btnNovoLaudo'); if (!imp || document.getElementById('btnAjudaManual')) return;   // STR não tem Importar: fica à direita do Novo laudo
+    var url = 'manual_de_uso_' + exame() + '.html';
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'btn secondary'; b.id = 'btnAjudaManual'; b.textContent = '? Ajuda';
+    b.title = 'Abre o manual de uso deste exame';
+    imp.parentNode.insertBefore(b, imp.nextSibling);
+    function curta(){
+      var o = document.getElementById('ajuda-curta'); if (o) { o.remove(); return; }
+      o = document.createElement('div'); o.id = 'ajuda-curta';
+      o.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:99999;display:flex;align-items:center;justify-content:center';
+      o.innerHTML = '<div role="dialog" aria-label="Ajuda" style="background:#fff;max-width:460px;margin:16px;padding:18px 20px;border-radius:8px;font-size:13px;line-height:1.5;color:#23292c">' +
+        '<b style="font-size:15px">Ajuda — CardioReporter</b><p style="margin:8px 0">Gerador de laudos em HTML: preencha os campos, confira o texto final e use Copy&amp;Paste ou Salvar PDF.</p>' +
+        '<p style="margin:8px 0"><b>Atalhos:</b> Ctrl+Shift+C copia · Ctrl+S salva o RTF · Ctrl+Shift+R abre Rascunhos.</p>' +
+        '<p style="margin:8px 0;color:#8c1d18;font-weight:700">Revisar manualmente o laudo na plataforma clínica final.</p>' +
+        '<p style="margin:8px 0"><a href="' + url + '" target="_blank" rel="noopener">Abrir o manual completo</a></p>' +
+        '<p style="margin:8px 0;font-size:11px;color:#5b6367">por Murilo Foppa ©2026 (cardioreporter@gmail.com)</p>' +
+        '<button type="button" class="btn secondary" id="ajuda-fechar">Fechar</button></div>';
+      document.body.appendChild(o);
+      o.addEventListener('click', function(ev){ if (ev.target === o || ev.target.id === 'ajuda-fechar') o.remove(); });
+    }
+    b.addEventListener('click', function(ev){
+      ev.stopPropagation();
+      var abriu = false;
+      try {
+        fetch(url, { method: 'HEAD', cache: 'no-store' }).then(function(r){ if (r && r.ok) { window.open(url, '_blank', 'noopener'); } else curta(); }).catch(curta);
+        abriu = true;
+      } catch (e) {}
+      if (!abriu) curta();
+    });
+  }
   function opcoesSaida(){
     var b = document.getElementById('btnCopiar'); if (!b || document.getElementById('sessao-opc')) return;
     // 0.3.1: a linha (#sessao-opc) deixou de ter a classe "sessao-opc" — só o rótulo "Salvar o RTF ao copiar" a tem (é o que o estado do laudo ignora). Assim o exame pode trazer
@@ -1845,6 +1918,13 @@ var SESSAO = (function(){
     w.innerHTML = '<label class="sessao-opc" style="cursor:pointer"><input type="checkbox" class="sessao-opc-cb" style="vertical-align:middle"> Salvar o RTF ao copiar</label>' +
       (slot ? '' : '<span style="margin-left:14px">' + ATALHOS + '</span>');
     if (slot) slot.innerHTML = ATALHOS;
+    // 0.10.7: faixa de aviso (revisão manual) logo acima dos atalhos, comum aos seis exames
+    if (!document.getElementById('sessao-aviso-rev')) {
+      var av = document.createElement('div'); av.id = 'sessao-aviso-rev';
+      av.style.cssText = 'max-width:880px;margin:12px auto 0;text-align:center;font-size:13px;font-weight:700;color:#8c1d18;background:#fdecea;border-left:5px solid #b3261e;border-right:5px solid #b3261e;border-radius:4px;padding:9px 12px';
+      av.textContent = '* REVISAR MANUALMENTE O LAUDO NA PLATAFORMA CLINICA FINAL *';
+      if (slot && slot.parentNode) slot.parentNode.insertBefore(av, slot); else w.appendChild(av);
+    }
     Array.prototype.forEach.call(document.querySelectorAll('[data-sessao-opc]'), function(x){ w.appendChild(x); });
     var cb = w.querySelector('input'); cb.checked = salvarAoCopiarLigado();
     cb.addEventListener('change', function(ev){ ev.stopPropagation(); if (cb.checked) d(K_SALVAR_AO_COPIAR); else s(K_SALVAR_AO_COPIAR, '0'); avisa(cb.checked ? 'A partir de agora o RTF é salvo junto com o Copy&Paste.' : 'Com a opção desligada, o RTF só é salvo com Ctrl+S ou pelo painel de Rascunhos.'); });
@@ -2294,7 +2374,7 @@ var SESSAO = (function(){
     importarArquivos: importarArquivos, abrirArquivos: escolheArquivos, itens: ativos, rtfParaTexto: rtfParaTexto, lerEstadoRtf: lerEstadoRtf,
     semAviso: function(){ avisaSair = false; d(liveKey(SID)); },
     iniciar: function(cfg){
-      CFG = cfg; BASE = cfg.base; TIT0 = document.title; opcoesSaida(); carregarPasta();
+      CFG = cfg; BASE = cfg.base; TIT0 = document.title; opcoesSaida(); botaoAjuda(); carregarPasta();
       s('cardioreporter-exame:' + exame(), JSON.stringify({ t: Date.now() }));
       lixeira().forEach(function(it){ if (Date.now() - (it.lixoEm || it.ts || 0) > DIAS_LIXEIRA * 86400000) d(rkey(it.id)); });   // lixeira: 7 dias depois de ir para lá
       var kSid = BASE + ':sid', id = null; try{ id = sessionStorage.getItem(kSid); }catch(e){}
@@ -2334,7 +2414,7 @@ try{ window.SESSAO = SESSAO; }catch(e){}   // 0.3.1: também como global (em exa
 // "laudo_cac_v0.1.0.html" → "v0.1.0"; "laudo_cac_v0.1.0 (1).html" → "v0.1.0"; nomes antigos: "laudo_cac_v19.html" → "v19"; "laudo_rmc_v22_1.html" → "v22.1".
 // 0.10.3: preenchida pelo montar.js; vale mesmo que o arquivo seja renomeado (ex.: rmc.html no GitHub Pages)
 function versaoDoArquivo(){
-  var CR_VERSAO = '0.10.5';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
+  var CR_VERSAO = '0.10.7';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
   if (CR_VERSAO.indexOf('@@') < 0) return 'v' + CR_VERSAO;
   try {
     var nome = (document.location.pathname || '').split('/').pop() || '';
@@ -5661,7 +5741,7 @@ const MBF_SEGMENTOS = [
       <div class="field" id="mapa-modelo-wrap"><label for="mapa-modelo">Fórmula do hematócrito sintético</label><select id="mapa-modelo" style="width:340px; max-width:100%;"></select></div>
       <div class="field" id="mapa-locais" style="display:none;"><label>Coeficientes a / b (locais)</label><span style="display:flex; gap:4px;"><input class="w84" type="number" id="mapa-ca" step="any" placeholder="a" aria-label="Coeficiente a (× 1/T1 em ms⁻¹)"><input class="w84" type="number" id="mapa-cb" step="any" placeholder="b" aria-label="Coeficiente b"></span></div>
       <div class="field" id="mapa-vec-wrap"><label for="mapa-vec">ECV (%)</label><input class="w96" type="number" id="mapa-vec" step="1"><span class="mapa-tag"><span id="mapa-vec-origem"></span> <button type="button" id="mapa-vec-rst" class="mapa-rst" title="Voltar ao valor calculado" aria-label="Voltar ao valor calculado">↺ voltar ao calculado</button></span></div>
-      <div class="field" id="mapa-ecv-frase-wrap" style="align-self:flex-end;"><button type="button" id="mapa-ecv-frase" class="btn secondary" style="padding:4px 12px; font-size:12px;" title="Põe a frase do ECV no achado Realce/Caracterização tecidual. O ECV nunca entra sozinho.">+ frase do ECV no achado</button></div>
+      <div class="field" id="mapa-ecv-frase-wrap" style="align-self:flex-end; max-width:420px;"><label class="check-row" style="margin:0;" title="Põe a frase do ECV no achado Realce/Caracterização tecidual. Vem desmarcada: o ECV nunca entra sozinho."><input type="checkbox" id="mapa-ecv-incluir"> Frase do ECV no achado</label><div id="mapa-ecv-prev" style="display:none; margin:2px 0 0 24px; font-size:11.5px; font-style:italic; color:#555;"></div></div>
     </div>
     <div id="mapa-ecv-detalhe" style="font-size:12.5px; margin:8px 0 0; display:none;"></div>
     <div id="mapa-ecv-avisos"></div>
@@ -5877,7 +5957,7 @@ const MBF_SEGMENTOS = [
   }
   function montarLinhas(){ const p = montarPorChave(); return p.t1.concat(p.t2, p.t2e); }   // ordem do achado: Mapa T1 (+ECV), Mapa T2, T2*
   window.mapaAutoLinhas = function(k){ const p = montarPorChave(); return k === 'mapas-t1' ? p.t1 : k === 'mapas-t2' ? p.t2 : p.t2e; };
-  window.mapaEcvNaLinha = function(){ return false; };   // v110: o ECV nunca entra sozinho no achado (só pelo botão "+ frase do ECV no achado")
+  window.mapaEcvNaLinha = function(){ return false; };   // v110: o ECV nunca entra sozinho no achado (só pela caixa "Frase do ECV no achado", desmarcada de início)
   function atualizar(){
     if (hospModelos !== (val('h-hospital') || '')) montarModelos(false);
     sincronizar(false);
@@ -5898,14 +5978,12 @@ const MBF_SEGMENTOS = [
     const ref = mapaRefAtual(), refEcv = ref ? ref.ecv : '24-29', alt = foraDoRange(vec.value, refEcv), est = estimadoAtivo();
     return (alt ? (est ? 'Volume extracelular aumentado, estimado em ' : 'Volume extracelular aumentado de ') : (est ? 'Volume extracelular estimado em ' : 'Volume extracelular de ')) + outNum(vec.value) + '% (N: ' + refEcv + '%).';
   }
-  function ecvBotao(){ const b = $m('mapa-ecv-frase'), w = $m('mapa-ecv-frase-wrap'); if (!b) return; w.style.display = ecvAtivar.checked ? '' : 'none'; b.disabled = !fraseEcv(); }
-  $m('mapa-ecv-frase').addEventListener('click', function(){
-    const f = fraseEcv(), ta = document.getElementById('field-realce'); if (!f || !ta) return;
-    const ls = ta.value.split('\n').filter(function(l){ return !/^\s*Volume extracelular\b/i.test(l); });
-    while (ls.length && !ls[ls.length - 1].trim()) ls.pop();
-    ls.push(f); setVal('field-realce', ls.join('\n')); rtcOrdena(); ta.dispatchEvent(new Event('input', { bubbles: true })); scheduleSave();
-    if (typeof toast === 'function') toast('Frase do ECV posta no achado.');
-  });
+  // 0.10.6: caixa (desmarcada de início) + prévia no lugar do botão "+ frase do ECV no achado": marcada = a linha entra no achado Realce e acompanha o número; desmarcada (ou ECV desativado) = sai.
+  var cxEcv = caixaFrase({ cb: 'mapa-ecv-incluir', prev: 'mapa-ecv-prev', ta: 'field-realce', frase: fraseEcv,
+    eh: function(l){ return /^\s*Volume extracelular\b/i.test(l); },
+    inserir: function(ta, f){ const ls = ta.value.split('\n'); while (ls.length && !ls[ls.length - 1].trim()) ls.pop(); ls.push(f); setVal('field-realce', ls.join('\n')); rtcOrdena(); ta.dispatchEvent(new Event('input', { bubbles: true })); },
+    depois: scheduleSave });
+  function ecvBotao(){ const w = $m('mapa-ecv-frase-wrap'); if (!w) return; w.style.display = ecvAtivar.checked ? '' : 'none'; if (cxEcv) cxEcv.sync(); }
   [vec, ecvAtivar, t1mp, t1bn, t1bp, hct, modeloSel, coefA, coefB].forEach(function(el){ el.addEventListener('input', function(){ setTimeout(ecvBotao, 0); }); el.addEventListener('change', function(){ setTimeout(ecvBotao, 0); }); });
   setTimeout(ecvBotao, 0); window.mapaEcvBotao = ecvBotao;
   document.getElementById('h-hospital').addEventListener('change', function(){ montarModelos(true); atualizar(); });
@@ -7007,7 +7085,7 @@ window.addEventListener('afterprint', function(){ limparPrintView(); _pdfAguarda
 const DRAFT_KEY = FAMILIA_CFG.draftKey;
 // Caixas "Ativar"/"Incluir figura" das calculadoras e marcador do nome do arquivo (ED) e os
 // campos digitados das calculadoras (o resultado vai ao achado sozinho, pelo motor das linhas automáticas).
-const CHECK_RASCUNHO_IDS = ['calc-fluxosvolumes-ativar', 'calc-fluxosvolumes-incluir-pdf', 'calc-mbf-ativar', 'mbf-quant-ativar', 'mbf-padrao-concl', 'mapa-ecv-ativar',
+const CHECK_RASCUNHO_IDS = ['calc-fluxosvolumes-ativar', 'calc-fluxosvolumes-incluir-pdf', 'calc-mbf-ativar', 'mbf-quant-ativar', 'mbf-padrao-concl', 'mapa-ecv-ativar', 'mapa-ecv-incluir',
   'bullseye-perf-estresse-incluir-pdf', 'bullseye-perf-repouso-incluir-pdf', 'marca-educativo', 'marca-incompleto'];
 const CALC_RASCUNHO_IDS = ['fv-flaos', 'fv-flaod', 'fv-flaps', 'fv-flapd', 'fv-flpds', 'fv-flpdd', 'fv-flpes', 'fv-flped', 'fv-qvd', 'fv-qve', 'fv-fc', 'fv-asc',
   'mapa-t2', 'mapa-t1', 'mapa-vec', 'mapa-t2e', 'mapa-t1mp', 'mapa-t1bn', 'mapa-t1bp', 'mapa-hct', 'mapa-modelo', 'mapa-ca', 'mapa-cb', 'mbf-pa', 'mbf-fc', 'mbf-padrao'];
@@ -7184,7 +7262,7 @@ function processImport(){
   setVal('h-data-nasc', ''); setVal('h-sexo', ''); setVal('h-pa', ''); setVal('h-ritmo', ''); setVal('h-ritmo-outro', ''); document.getElementById('h-ritmo-outro').style.display = 'none';
   setVal('h-setor', ''); setVal('h-setor-outro', ''); document.getElementById('h-setor-outro').style.display = 'none';
   setVal('field-medico', ''); document.getElementById('sel-medico').value = '';
-  ['marca-educativo', 'marca-incompleto'].forEach(id => { const e = document.getElementById(id); if (e && e.checked){ e.checked = false; e.dispatchEvent(new Event('change', { bubbles: true })); } });
+  ['marca-educativo', 'marca-incompleto', 'mapa-ecv-incluir'].forEach(id => { const e = document.getElementById(id); if (e && e.checked){ e.checked = false; e.dispatchEvent(new Event('change', { bubbles: true })); } });
   setVal('magneto_texto', ''); document.getElementById('sel-magneto').value = '';
   setVal('gado_concentracao', ''); setVal('gado_dose', '');
   setVal('tecnica_texto', TECNICA_PADRAO);
