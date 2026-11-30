@@ -45,6 +45,21 @@
   .pv-doctor-cremers{ font-size:9.5px; color:var(--ref); text-align:center; }
   .modal-actions button{ width:100%; }
   /* ==/COMMON:css== */
+/* 0.10.10 — campos com opções do cabeçalho (COMMON:cabecalho): caixa com moldura e seta, aceita lista ou digitação */
+input[type=text].combo{ border:1px solid var(--line); border-radius:4px; background-color:#fff; box-sizing:border-box; height:32px; width:100%; padding:5px 22px 5px 6px; font-size:12.5px; font-family:var(--sans);
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1 1l5 5 5-5' fill='none' stroke='%23556' stroke-width='1.6'/></svg>"); background-repeat:no-repeat; background-position:right 7px center; }
+input[type=text].combo:focus{ outline:2px solid rgba(47,93,90,.35); border-color:var(--accent); }
+.cab-recado{ font-size:11.5px; font-style:italic; color:#7a7468; margin:2px 0 6px; }
+
+/* sem valores de referência (caixa do Gerador de Output): esconde as pílulas H/M */
+body.sem-ref .ref-pill, body.sem-ref .ref-inline{ display:none !important; }
+.sem-ref-linha{ display:flex; align-items:center; gap:8px; margin:10px 0 0; font-size:13px; color:#23282b; }
+.sem-ref-linha label{ font-weight:600; display:flex; align-items:center; gap:6px; cursor:pointer; }
+.sem-ref-linha em{ font-size:11.5px; color:#7a7468; }
+
+/* cabeçalho em linha única (ECO/STR): em tela estreita volta a quebrar linha */
+@media (max-width: 760px){ .row.cab-linha-unica{ flex-wrap:wrap !important; } .row.cab-linha-unica .field{ flex:1 1 140px !important; width:auto !important; } }
+
   /* ==COMMON:css-familia-ct== (só CTC/CAC; regras CSS da família CT) */
   .pv-idbar-row{ display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:6px; }
   .pv-vessel-table{ width:100%; border-collapse:collapse; font-family:var(--mono); font-size:10px; margin:6px 0; }
@@ -455,7 +470,7 @@
     </div>
     <div class="field" style="width:150px;">
       <label for="tec-ritmo">Ritmo</label>
-      <select id="tec-ritmo"><option value="">—</option><option value="regular">Regular</option><option value="sinusal">Sinusal</option><option value="de fibrilação atrial">Fibrilação atrial</option><option value="de flutter atrial">Flutter atrial</option><option value="de marcapasso">Marcapasso</option><option value="irregular">Outro/irregular</option></select>
+      <select id="tec-ritmo"><option value="">—</option><option value="regular">Regular</option><option value="sinusal">Sinusal</option><option value="irregular">Irregular</option><option value="com taquicardia">Taquicardia</option><option value="de fibrilação atrial">Fibrilação atrial</option><option value="de flutter atrial">Flutter atrial</option><option value="de marcapasso">Marcapasso</option><option value="com extrassístoles frequentes">Extrassístoles frequentes</option></select>
     </div>
     <div class="field" style="width:90px;">
       <label for="tec-fc">FC (bpm)</label>
@@ -2664,6 +2679,111 @@ function trocaPreenchidoTxt(ta, alvosTxt, anterior, frase, aoDesfazer){
 }
 /* ==/COMMON:troca-preenchido== */
 
+/* ===== COMMON:cabecalho — campos com opções do cabeçalho (0.10.10) =====
+   Regra única: todo campo do cabeçalho com lista (Hospital, Setor, Equipamento, Ritmo, Executor, Responsável) vira uma caixa
+   com moldura e seta que aceita ESCOLHER da lista ou DIGITAR. Sexo continua lista fechada.
+   O <select> original permanece no DOM (oculto) como fonte de verdade: todo o código existente (rascunho, importador,
+   saídas, memória do último valor) continua lendo/gravando nele. Digitar algo fora da lista cria a opção na hora.
+   Médicos: o campo de texto (field-executor / field-medico) é a própria caixa; a lista vem do select oculto (sel-executor / sel-medico).
+   Recado discreto "* Obrigatórios…" antes do campo Indicação do exame. */
+(function(){
+  var descVal = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+  function ehOutro(o){ return /^(__outro__|outros?)$/i.test((o.value || o.text || '').trim()) || /^outro\b/i.test((o.text || '').trim()); }
+  function rotuloDe(el){ return (el.id && document.querySelector('label[for="' + el.id + '"]')) || (el.parentNode && el.parentNode.querySelector(':scope > label')); }
+  function refazLista(sel, dl, usarValue){
+    dl.innerHTML = '';
+    Array.prototype.forEach.call(sel.options, function(o){
+      if (o.value === '' || ehOutro(o)) return;
+      var d = document.createElement('option'); d.value = usarValue ? o.value : o.text; dl.appendChild(d);
+    });
+  }
+  function nativoSet(sel, v){ descVal.set.call(sel, v); }
+  function emite(el, tipo){ el.dispatchEvent(new Event(tipo, { bubbles: true })); }
+
+  // ---- select de lista curta (Hospital, Setor, Equipamento, Ritmo) ----
+  function comboDeSelect(sel){
+    if (!sel || sel.dataset.combo) return; sel.dataset.combo = '1';
+    var inp = document.createElement('input'); inp.type = 'text'; inp.className = 'combo'; inp.id = sel.id + '-combo';
+    inp.setAttribute('autocomplete', 'off'); inp.placeholder = '—';
+    var rot = rotuloDe(sel); inp.setAttribute('aria-label', rot ? rot.textContent.replace(/\s*\(opcional\)|\*/g, '').trim() : sel.id);
+    var dl = document.createElement('datalist'); dl.id = sel.id + '-dl'; inp.setAttribute('list', dl.id);
+    if (sel.style.width) inp.style.width = sel.style.width;
+    sel.parentNode.insertBefore(inp, sel); sel.parentNode.insertBefore(dl, sel);
+    sel.style.display = 'none'; sel.tabIndex = -1; sel.setAttribute('aria-hidden', 'true');
+    if (rot) rot.setAttribute('for', inp.id);
+    var outroInp = document.getElementById(sel.id + '-outro');
+    function mostra(){
+      var o = sel.options[sel.selectedIndex];
+      if (!o || o.value === '') inp.value = '';
+      else if (ehOutro(o)) inp.value = (outroInp && outroInp.value) || inp.value || '';
+      else inp.value = o.text;
+    }
+    function aplica(){
+      var t = inp.value.trim(), atual = sel.options[sel.selectedIndex];
+      if (!t){ if (sel.value !== ''){ nativoSet(sel, ''); emite(sel, 'change'); } return; }
+      var ach = null; Array.prototype.forEach.call(sel.options, function(o){ if (!ach && o.value !== '' && !ehOutro(o) && o.text.toLowerCase() === t.toLowerCase()) ach = o; });
+      if (!ach){   // texto livre: vira uma opção do select (as saídas passam a usar o texto digitado)
+        Array.prototype.forEach.call(sel.options, function(o){ if (!ach && o.dataset.livre && o.value === t) ach = o; });
+        if (!ach){ ach = document.createElement('option'); ach.value = t; ach.textContent = t; ach.dataset.livre = '1'; sel.appendChild(ach); }
+      }
+      if (atual !== ach){ nativoSet(sel, ach.value); emite(sel, 'change'); }
+      inp.value = ach.text;
+    }
+    // valor atribuído por código (rascunho, importador, "Novo laudo"): reflete na caixa; valor desconhecido vira opção livre
+    Object.defineProperty(sel, 'value', { configurable: true,
+      get: function(){ return descVal.get.call(this); },
+      set: function(v){
+        v = (v == null) ? '' : String(v);
+        if (v !== '' && !Array.prototype.some.call(this.options, function(o){ return o.value === v; })){
+          var n = document.createElement('option'); n.value = v; n.textContent = v; n.dataset.livre = '1'; this.appendChild(n);
+        }
+        descVal.set.call(this, v); mostra();
+      } });
+    sel.addEventListener('change', mostra);
+    inp.addEventListener('focus', function(){ refazLista(sel, dl, false); });
+    inp.addEventListener('input', function(){   // escolha na lista = texto idêntico a uma opção: aplica já; digitação segue até o "change"
+      var t = inp.value.trim().toLowerCase();
+      if (Array.prototype.some.call(sel.options, function(o){ return o.value !== '' && !ehOutro(o) && o.text.toLowerCase() === t; })) aplica();
+    });
+    inp.addEventListener('change', aplica);
+    refazLista(sel, dl, false); mostra();
+  }
+
+  // ---- médicos: o campo de texto é a caixa; a lista vem do select oculto ----
+  function comboDeMedico(selId, campoId){
+    var sel = document.getElementById(selId), campo = document.getElementById(campoId);
+    if (!sel || !campo || campo.dataset.combo) return; campo.dataset.combo = '1';
+    var dl = document.createElement('datalist'); dl.id = campoId + '-dl'; campo.setAttribute('list', dl.id);
+    campo.setAttribute('autocomplete', 'off'); campo.classList.add('combo');
+    campo.parentNode.insertBefore(dl, campo);
+    sel.style.display = 'none'; sel.tabIndex = -1; sel.setAttribute('aria-hidden', 'true');
+    var wrap = sel.parentNode; if (wrap && wrap !== campo.parentNode && wrap.children.length === 1) wrap.style.display = 'none';
+    campo.style.marginTop = '0';
+    campo.addEventListener('focus', function(){ refazLista(sel, dl, true); });
+    campo.addEventListener('input', function(){   // escolheu um nome da lista: avisa o select (os ouvintes antigos que lembram o último médico seguem valendo)
+      var v = campo.value;
+      if (Array.prototype.some.call(sel.options, function(o){ return o.value !== '' && o.value === v; })){ nativoSet(sel, v); emite(sel, 'change'); }
+    });
+    refazLista(sel, dl, true);
+  }
+
+  // ---- recado dos campos obrigatórios (antes da Indicação do exame) ----
+  function recado(){
+    var ind = document.getElementById('h-info-clinicas'); if (!ind || document.getElementById('cab-recado')) return;
+    var linha = ind.closest('.row') || ind.parentNode;
+    var d = document.createElement('div'); d.id = 'cab-recado'; d.className = 'cab-recado'; d.textContent = '* Obrigatórios para abrir as Medidas.';
+    linha.parentNode.insertBefore(d, linha);
+  }
+
+  function iniciaCabecalho(){
+    ['h-hospital', 'h-setor', 'h-local', 'h-equipamento', 'h-ritmo'].forEach(function(id){ comboDeSelect(document.getElementById(id)); });
+    comboDeMedico('sel-executor', 'field-executor'); comboDeMedico('sel-medico', 'field-medico');
+    recado();
+  }
+  if (document.readyState === 'complete') setTimeout(iniciaCabecalho, 0);
+  else window.addEventListener('load', function(){ setTimeout(iniciaCabecalho, 0); });
+})();
+
 /* ==COMMON:sessao== (v3 — lista de rascunhos + painel + motor único de salvamento; estreou na RMC v107. Antes: rascunho por aba / gerenciador / exportar-importar .json) */
 // LISTA DE RASCUNHOS POR EXAME (localStorage): cada laudo em andamento é um item "<chave-base>:r:<id>" (JSON v:3). Cada aba tem um item (id em sessionStorage "<base>:sid");
 // "Novo laudo" abre um item novo e MANTÉM o anterior na lista. O autosave (SESSAO.gravar, chamado pelo exame) é silencioso; o "salvar" é o motor de salvamento abaixo.
@@ -3266,7 +3386,7 @@ try{ window.SESSAO = SESSAO; }catch(e){}   // 0.3.1: também como global (em exa
 // "laudo_cac_v0.1.0.html" → "v0.1.0"; "laudo_cac_v0.1.0 (1).html" → "v0.1.0"; nomes antigos: "laudo_cac_v19.html" → "v19"; "laudo_rmc_v22_1.html" → "v22.1".
 // 0.10.3: preenchida pelo montar.js; vale mesmo que o arquivo seja renomeado (ex.: rmc.html no GitHub Pages)
 function versaoDoArquivo(){
-  var CR_VERSAO = '0.10.7';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
+  var CR_VERSAO = '0.10.10';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
   if (CR_VERSAO.indexOf('@@') < 0) return 'v' + CR_VERSAO;
   try {
     var nome = (document.location.pathname || '').split('/').pop() || '';

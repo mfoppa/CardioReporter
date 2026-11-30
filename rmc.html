@@ -46,6 +46,21 @@
   .pv-doctor-cremers{ font-size:9.5px; color:var(--ref); text-align:center; }
   .modal-actions button{ width:100%; }
   /* ==/COMMON:css== */
+/* 0.10.10 — campos com opções do cabeçalho (COMMON:cabecalho): caixa com moldura e seta, aceita lista ou digitação */
+input[type=text].combo{ border:1px solid var(--line); border-radius:4px; background-color:#fff; box-sizing:border-box; height:32px; width:100%; padding:5px 22px 5px 6px; font-size:12.5px; font-family:var(--sans);
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1 1l5 5 5-5' fill='none' stroke='%23556' stroke-width='1.6'/></svg>"); background-repeat:no-repeat; background-position:right 7px center; }
+input[type=text].combo:focus{ outline:2px solid rgba(47,93,90,.35); border-color:var(--accent); }
+.cab-recado{ font-size:11.5px; font-style:italic; color:#7a7468; margin:2px 0 6px; }
+
+/* sem valores de referência (caixa do Gerador de Output): esconde as pílulas H/M */
+body.sem-ref .ref-pill, body.sem-ref .ref-inline{ display:none !important; }
+.sem-ref-linha{ display:flex; align-items:center; gap:8px; margin:10px 0 0; font-size:13px; color:#23282b; }
+.sem-ref-linha label{ font-weight:600; display:flex; align-items:center; gap:6px; cursor:pointer; }
+.sem-ref-linha em{ font-size:11.5px; color:#7a7468; }
+
+/* cabeçalho em linha única (ECO/STR): em tela estreita volta a quebrar linha */
+@media (max-width: 760px){ .row.cab-linha-unica{ flex-wrap:wrap !important; } .row.cab-linha-unica .field{ flex:1 1 140px !important; width:auto !important; } }
+
   /* ==COMMON:css-familia-eco== (só RMC/Eco/Ecostress; regras CSS da família Eco) */
   h1.title{ font-family: var(--serif); font-size: 22px; letter-spacing: .3px; text-align:center; margin: 0 0 6px; color: var(--ink); }
   .field{ display:flex; flex-direction:column; gap:3px; }
@@ -268,6 +283,9 @@
   #pdfPreview{ width:210mm; max-width:100%; box-sizing:border-box; margin:0 auto; background:#fff; border:1px solid var(--line); box-shadow:0 2px 8px rgba(0,0,0,.1); padding:15mm; overflow-x:auto; }
   #txtPanel .sheet{ padding: 32px 40px; }
   #txtPanel textarea{ width:100%; min-height:460px; font-family: var(--sans); font-size:14px; line-height:1.55; border:1px solid var(--line); padding:16px; color:var(--ink); background:#fffefb; }
+  /* 0.10.11: visual clean — cards da sequência sem tracejado */
+  #bullseye-motil-box, #bullseye-realce-box, #bullseye-esp-box{ border:none; }
+  #mapa-st:empty{ display:none; }
   /* v103: ECV calculado nos Mapas Paramétricos */
   .mapa-dica{ font-weight:400; color:var(--ink-soft); font-size:11px; }
   .mapa-rst{ border:0; background:none; color:#c9961a; cursor:pointer; font-size:14px; padding:0 4px; display:none; }
@@ -496,7 +514,9 @@ textarea.autogrow.ed-ok{ box-shadow: inset 4px 0 0 #8fae5e; }
         <option value="">Selecione…</option>
         <option>Regular</option>
         <option>Irregular</option>
+        <option>Taquicardia</option>
         <option>Fibrilação atrial</option>
+        <option>Extrassístoles frequentes</option>
         <option>Outros</option>
       </select>
       <input type="text" id="h-ritmo-outro" placeholder="Especifique o ritmo..." aria-label="Especifique o ritmo" style="display:none; width:150px; margin-top:4px;">
@@ -692,6 +712,7 @@ textarea.autogrow.ed-ok{ box-shadow: inset 4px 0 0 #8fae5e; }
 
 <div class="template-box" style="max-width:880px; margin:24px auto 0;">
   <label>Gerador de Output</label>
+  <div class="sem-ref-linha"><label><input type="checkbox" id="chk-sem-ref"> Sem valores de referência</label><em id="sem-ref-nota" style="display:none;">Pílulas de referência ocultas e saídas sem referências (uso pediátrico/atípico). As frases automáticas continuam seguindo os cortes de adulto.</em></div>
   <div style="display:flex; align-items:center; gap:10px; background:#faf8f3; border-radius:4px; padding:10px 14px; margin:12px 0 0; flex-wrap:wrap;">
     <label for="incluir-referencias-txt" style="font-size:13px; font-weight:600; color:#23282b; white-space:nowrap;">Referências no texto:</label>
     <select id="incluir-referencias-txt" style="flex:1; min-width:140px;">
@@ -1812,6 +1833,140 @@ function motorImporta(obj, cvAntigo){
 }
 /* ==/COMMON:motor-conclusao== */
 
+/* ===== COMMON:cabecalho — campos com opções do cabeçalho (0.10.10) =====
+   Regra única: todo campo do cabeçalho com lista (Hospital, Setor, Equipamento, Ritmo, Executor, Responsável) vira uma caixa
+   com moldura e seta que aceita ESCOLHER da lista ou DIGITAR. Sexo continua lista fechada.
+   O <select> original permanece no DOM (oculto) como fonte de verdade: todo o código existente (rascunho, importador,
+   saídas, memória do último valor) continua lendo/gravando nele. Digitar algo fora da lista cria a opção na hora.
+   Médicos: o campo de texto (field-executor / field-medico) é a própria caixa; a lista vem do select oculto (sel-executor / sel-medico).
+   Recado discreto "* Obrigatórios…" antes do campo Indicação do exame. */
+(function(){
+  var descVal = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+  function ehOutro(o){ return /^(__outro__|outros?)$/i.test((o.value || o.text || '').trim()) || /^outro\b/i.test((o.text || '').trim()); }
+  function rotuloDe(el){ return (el.id && document.querySelector('label[for="' + el.id + '"]')) || (el.parentNode && el.parentNode.querySelector(':scope > label')); }
+  function refazLista(sel, dl, usarValue){
+    dl.innerHTML = '';
+    Array.prototype.forEach.call(sel.options, function(o){
+      if (o.value === '' || ehOutro(o)) return;
+      var d = document.createElement('option'); d.value = usarValue ? o.value : o.text; dl.appendChild(d);
+    });
+  }
+  function nativoSet(sel, v){ descVal.set.call(sel, v); }
+  function emite(el, tipo){ el.dispatchEvent(new Event(tipo, { bubbles: true })); }
+
+  // ---- select de lista curta (Hospital, Setor, Equipamento, Ritmo) ----
+  function comboDeSelect(sel){
+    if (!sel || sel.dataset.combo) return; sel.dataset.combo = '1';
+    var inp = document.createElement('input'); inp.type = 'text'; inp.className = 'combo'; inp.id = sel.id + '-combo';
+    inp.setAttribute('autocomplete', 'off'); inp.placeholder = '—';
+    var rot = rotuloDe(sel); inp.setAttribute('aria-label', rot ? rot.textContent.replace(/\s*\(opcional\)|\*/g, '').trim() : sel.id);
+    var dl = document.createElement('datalist'); dl.id = sel.id + '-dl'; inp.setAttribute('list', dl.id);
+    if (sel.style.width) inp.style.width = sel.style.width;
+    sel.parentNode.insertBefore(inp, sel); sel.parentNode.insertBefore(dl, sel);
+    sel.style.display = 'none'; sel.tabIndex = -1; sel.setAttribute('aria-hidden', 'true');
+    if (rot) rot.setAttribute('for', inp.id);
+    var outroInp = document.getElementById(sel.id + '-outro');
+    function mostra(){
+      var o = sel.options[sel.selectedIndex];
+      if (!o || o.value === '') inp.value = '';
+      else if (ehOutro(o)) inp.value = (outroInp && outroInp.value) || inp.value || '';
+      else inp.value = o.text;
+    }
+    function aplica(){
+      var t = inp.value.trim(), atual = sel.options[sel.selectedIndex];
+      if (!t){ if (sel.value !== ''){ nativoSet(sel, ''); emite(sel, 'change'); } return; }
+      var ach = null; Array.prototype.forEach.call(sel.options, function(o){ if (!ach && o.value !== '' && !ehOutro(o) && o.text.toLowerCase() === t.toLowerCase()) ach = o; });
+      if (!ach){   // texto livre: vira uma opção do select (as saídas passam a usar o texto digitado)
+        Array.prototype.forEach.call(sel.options, function(o){ if (!ach && o.dataset.livre && o.value === t) ach = o; });
+        if (!ach){ ach = document.createElement('option'); ach.value = t; ach.textContent = t; ach.dataset.livre = '1'; sel.appendChild(ach); }
+      }
+      if (atual !== ach){ nativoSet(sel, ach.value); emite(sel, 'change'); }
+      inp.value = ach.text;
+    }
+    // valor atribuído por código (rascunho, importador, "Novo laudo"): reflete na caixa; valor desconhecido vira opção livre
+    Object.defineProperty(sel, 'value', { configurable: true,
+      get: function(){ return descVal.get.call(this); },
+      set: function(v){
+        v = (v == null) ? '' : String(v);
+        if (v !== '' && !Array.prototype.some.call(this.options, function(o){ return o.value === v; })){
+          var n = document.createElement('option'); n.value = v; n.textContent = v; n.dataset.livre = '1'; this.appendChild(n);
+        }
+        descVal.set.call(this, v); mostra();
+      } });
+    sel.addEventListener('change', mostra);
+    inp.addEventListener('focus', function(){ refazLista(sel, dl, false); });
+    inp.addEventListener('input', function(){   // escolha na lista = texto idêntico a uma opção: aplica já; digitação segue até o "change"
+      var t = inp.value.trim().toLowerCase();
+      if (Array.prototype.some.call(sel.options, function(o){ return o.value !== '' && !ehOutro(o) && o.text.toLowerCase() === t; })) aplica();
+    });
+    inp.addEventListener('change', aplica);
+    refazLista(sel, dl, false); mostra();
+  }
+
+  // ---- médicos: o campo de texto é a caixa; a lista vem do select oculto ----
+  function comboDeMedico(selId, campoId){
+    var sel = document.getElementById(selId), campo = document.getElementById(campoId);
+    if (!sel || !campo || campo.dataset.combo) return; campo.dataset.combo = '1';
+    var dl = document.createElement('datalist'); dl.id = campoId + '-dl'; campo.setAttribute('list', dl.id);
+    campo.setAttribute('autocomplete', 'off'); campo.classList.add('combo');
+    campo.parentNode.insertBefore(dl, campo);
+    sel.style.display = 'none'; sel.tabIndex = -1; sel.setAttribute('aria-hidden', 'true');
+    var wrap = sel.parentNode; if (wrap && wrap !== campo.parentNode && wrap.children.length === 1) wrap.style.display = 'none';
+    campo.style.marginTop = '0';
+    campo.addEventListener('focus', function(){ refazLista(sel, dl, true); });
+    campo.addEventListener('input', function(){   // escolheu um nome da lista: avisa o select (os ouvintes antigos que lembram o último médico seguem valendo)
+      var v = campo.value;
+      if (Array.prototype.some.call(sel.options, function(o){ return o.value !== '' && o.value === v; })){ nativoSet(sel, v); emite(sel, 'change'); }
+    });
+    refazLista(sel, dl, true);
+  }
+
+  // ---- recado dos campos obrigatórios (antes da Indicação do exame) ----
+  function recado(){
+    var ind = document.getElementById('h-info-clinicas'); if (!ind || document.getElementById('cab-recado')) return;
+    var linha = ind.closest('.row') || ind.parentNode;
+    var d = document.createElement('div'); d.id = 'cab-recado'; d.className = 'cab-recado'; d.textContent = '* Obrigatórios para abrir as Medidas.';
+    linha.parentNode.insertBefore(d, linha);
+  }
+
+  function iniciaCabecalho(){
+    ['h-hospital', 'h-setor', 'h-local', 'h-equipamento', 'h-ritmo'].forEach(function(id){ comboDeSelect(document.getElementById(id)); });
+    comboDeMedico('sel-executor', 'field-executor'); comboDeMedico('sel-medico', 'field-medico');
+    recado();
+  }
+  if (document.readyState === 'complete') setTimeout(iniciaCabecalho, 0);
+  else window.addEventListener('load', function(){ setTimeout(iniciaCabecalho, 0); });
+})();
+
+/* ===== COMMON:sem-ref — "Sem valores de referência" (0.10.10) =====
+   Caixa no Gerador de Output (ECO, RMC, STR): esconde as pílulas de referência (H/M) na tela e força "Excluir" nas
+   saídas de texto e PDF (os seletores de referência ficam travados em Excluir enquanto a caixa estiver marcada e voltam
+   ao valor anterior ao desmarcar). Uso: RM/eco pediátricos, atletas, populações atípicas. Não altera frases automáticas
+   (classificação normal/alterado segue a regra do adulto: camada 2, futura). Volta a desmarcada em "Novo laudo". */
+(function(){
+  var IDS = ['incluir-referencias-txt', 'incluir-referencias-pdf', 'incluir-referencias'], salvo = {};
+  function aplicar(chk){
+    var on = chk.checked;
+    document.body.classList.toggle('sem-ref', on);
+    IDS.forEach(function(id){
+      var s = document.getElementById(id); if (!s) return;
+      if (on){ salvo[id] = s.value; s.value = 'excluir'; s.disabled = true; }
+      else { if (salvo[id] != null) s.value = salvo[id]; s.disabled = false; delete salvo[id]; }
+      s.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    var n = document.getElementById('sem-ref-nota'); if (n) n.style.display = on ? '' : 'none';
+  }
+  function iniciar(){
+    var chk = document.getElementById('chk-sem-ref'); if (!chk || chk.dataset.ok) return;
+    chk.dataset.ok = '1';
+    chk.addEventListener('change', function(){ aplicar(chk); });
+    var nv = document.getElementById('btnNovoLaudo');
+    if (nv) nv.addEventListener('click', function(){ if (chk.checked){ chk.checked = false; aplicar(chk); } });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
+  window.addEventListener('load', iniciar);
+})();
+
 /* ==COMMON:sessao== (v3 — lista de rascunhos + painel + motor único de salvamento; estreou na RMC v107. Antes: rascunho por aba / gerenciador / exportar-importar .json) */
 // LISTA DE RASCUNHOS POR EXAME (localStorage): cada laudo em andamento é um item "<chave-base>:r:<id>" (JSON v:3). Cada aba tem um item (id em sessionStorage "<base>:sid");
 // "Novo laudo" abre um item novo e MANTÉM o anterior na lista. O autosave (SESSAO.gravar, chamado pelo exame) é silencioso; o "salvar" é o motor de salvamento abaixo.
@@ -2414,7 +2569,7 @@ try{ window.SESSAO = SESSAO; }catch(e){}   // 0.3.1: também como global (em exa
 // "laudo_cac_v0.1.0.html" → "v0.1.0"; "laudo_cac_v0.1.0 (1).html" → "v0.1.0"; nomes antigos: "laudo_cac_v19.html" → "v19"; "laudo_rmc_v22_1.html" → "v22.1".
 // 0.10.3: preenchida pelo montar.js; vale mesmo que o arquivo seja renomeado (ex.: rmc.html no GitHub Pages)
 function versaoDoArquivo(){
-  var CR_VERSAO = '0.10.7';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
+  var CR_VERSAO = '0.10.11';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
   if (CR_VERSAO.indexOf('@@') < 0) return 'v' + CR_VERSAO;
   try {
     var nome = (document.location.pathname || '').split('/').pop() || '';
@@ -3531,7 +3686,7 @@ function autoStatus(key, ligado){
   const m = AUTO_M[key], g = (AUTO_CFG.msg && AUTO_CFG.msg[key]) || {};
   if (!ligado) return { cls: 'vc-st', texto: '' };
   if (m && m.editado) return { cls: 'vc-st ed', texto: g.ed || '✎ A linha no achado foi editada à mão — não acompanha mais (use ↺ Religar sob o achado).' };
-  return { cls: 'vc-st', texto: m && m.linhas.length ? (g.ok || '● O achado "' + AUTO_CFG.rot[AUTO_CFG.ta[key]] + '" acompanha estes valores.') : (g.vazio || 'Preencha os valores para a linha aparecer no achado.') };
+  return { cls: 'vc-st', texto: m && m.linhas.length ? (g.ok || '● O achado "' + AUTO_CFG.rot[AUTO_CFG.ta[key]] + '" acompanha estes valores.') : (g.vazio != null ? g.vazio : 'Preencha os valores para a linha aparecer no achado.') };
 }
 function autoReligar(k){
   const m = AUTO_M[k]; if (!m) return;
@@ -3606,7 +3761,7 @@ const AUTO_CFG = {
     'mbf-padrao': { ok: '● O achado Perfusão acompanha o padrão escolhido.', ed: AUTO_MSG_ED, vazio: 'Escolha um padrão de perfusão: a frase aparece no achado Perfusão.' },
     'sso': { ok: '● O achado Perfusão acompanha o switch-off (frase no fim).', ed: AUTO_MSG_ED, vazio: '' },
     'fluxosvolumes': { ok: '● O achado Válvulas e Fluxos acompanha as linhas marcadas.', ed: AUTO_MSG_ED, vazio: 'Preencha os fluxos e marque as linhas: elas aparecem no achado Válvulas e Fluxos.' },
-    'mapas-t1': { ok: '● O achado Caracterização tecidual acompanha estes valores.', ed: AUTO_MSG_ED, vazio: 'Preencha T1, T2 e/ou T2*: as linhas aparecem no achado Caracterização tecidual.' },
+    'mapas-t1': { ok: '● O achado Caracterização tecidual acompanha estes valores.', ed: AUTO_MSG_ED , vazio: '' },
     'mapas-t2': { ok: '● O achado Caracterização tecidual acompanha estes valores.', ed: AUTO_MSG_ED },
     'mapas-t2e': { ok: '● O achado Caracterização tecidual acompanha estes valores.', ed: AUTO_MSG_ED }
   }
@@ -3965,10 +4120,10 @@ function buildMeasureLineElement(row, labelTela){
 // calculados.
 const MEDIDAS_LAYOUT_TELA = {
   esquerda: [
+    { titulo: 'Vasos torácicos', ids: ['m-aortaasc','m-aortadesc','m-truncopulm','m-raizaorta'] },   // 0.10.8: no topo da coluna; 0.10.11: Raiz da aorta como última medida do bloco (só a tela; saídas inalteradas)
     { titulo: 'Ventrículo esquerdo', ids: ['m-ve-dd','m-ve-ds','m-ve-espsept','m-ve-pp'] },
     { titulo: 'Átrio esquerdo', ids: ['m-ae-d3cam','m-ae-d4cam','m-ae-area'] },
     { titulo: 'Átrio direito', ids: ['m-ad-d4cam','m-ad-area'] },
-    { titulo: 'Vasos torácicos', ids: ['m-raizaorta','m-aortaasc','m-aortadesc','m-truncopulm'] },
   ],
   direita: [
     { titulo: 'Ventrículo Esquerdo - Volumes', ids: [
@@ -4233,6 +4388,7 @@ function parietalGridAtiva(){
 }
 function espAtualizarUI(){
   const tem = parietalGridPreenchida();
+  ['m-ve-espsept','m-ve-pp'].forEach(function(id){ const e = document.getElementById(id); if (e) e.placeholder = tem ? '—' : ''; });   // 0.10.10: grade segmentar preenchida → "—" cinza nos campos de espessura (só marca visual; saídas inalteradas)
   const btn = document.getElementById('btnIncluirEspessuras'), st = document.getElementById('esp-status');
   if (!btn || !st) return;
   btn.disabled = !tem && !espIncluido;
@@ -5720,7 +5876,7 @@ const MBF_SEGMENTOS = [
   const wrap = document.createElement('div');
   wrap.id = 'calc-wrap-mapas';
   wrap.className = 'achado-block';
-  wrap.style.cssText = 'background:var(--ref-bg); border-radius:4px; padding:10px 12px; margin-top:-6px;';
+  wrap.style.cssText = 'background:var(--ref-bg); border-radius:6px; padding:16px; margin-top:24px; margin-bottom:24px;';   // 0.10.9 (0.10.11: sem tracejado): mesmo cartão tracejado de canto arredondado dos demais (como .template-box) e espaço de 24 px acima
   wrap.innerHTML = `
     <div class="mapa-head">
       <span class="mapa-tit">Mapas Paramétricos</span>
@@ -5745,7 +5901,7 @@ const MBF_SEGMENTOS = [
     </div>
     <div id="mapa-ecv-detalhe" style="font-size:12.5px; margin:8px 0 0; display:none;"></div>
     <div id="mapa-ecv-avisos"></div>
-    <div style="font-size:12px; color:var(--ink-soft); margin-bottom:6px; margin-top:8px;" id="mapa-preview">Preencha os campos que quiser levar ao achado.</div>
+    <div style="font-size:12px; color:var(--ink-soft); margin-bottom:6px; margin-top:8px;" id="mapa-preview"></div>
     <div class="vc-st" id="mapa-st"></div>
   `;
   anchorBlock.insertAdjacentElement('afterend', wrap);
@@ -5963,7 +6119,7 @@ const MBF_SEGMENTOS = [
     sincronizar(false);
     ecvBotao();
     const linhas = montarLinhas();
-    preview.textContent = linhas.length ? linhas.join(' ') : 'Preencha os campos que quiser levar ao achado.';
+    preview.textContent = linhas.length ? linhas.join(' ') : ''; preview.style.display = linhas.length ? '' : 'none';   // 0.10.11: sem texto-guia quando vazio
     autoRodar('mapas');   // as linhas acompanham os valores (digitação: 0,5 s depois; troca de campo: na hora)
     return linhas;
   }
@@ -6364,9 +6520,9 @@ const CONCL_TAB = {
   ["nenhuma", ""],
   ["full", "Sequências ponderadas em T2/STIR com hipossinal homogêneo, sem evidência de edema no miocárdio ou pericárdio."],
   ["full", "Aumento do sinal T2 nos segmentos _ sugestivo de edema e/ou injúria miocárdica aguda."],
-  ["full", "Mapa T1 sem sinais de fibrose intersticial difusa."],
+  ["nenhuma", ""],   // 0.10.8: Mapa T1 só nos achados
   ["nenhuma", ""],   // v103: o volume extracelular não vai para a Conclusão
-  ["full", "Mapa T2 sem sinais de edema difuso."],
+  ["nenhuma", ""],   // 0.10.8: Mapa T2 só nos achados
   ["full", "Sem evidência de deposição anormal de ferro no miocárdio."]
  ]
 };
@@ -6389,7 +6545,7 @@ const CALC_CONCL = {
   'sso': function(){ return ''; },
   'mbf-padrao': function(l){ return typeof window.mbfPadraoConclusao === 'function' ? window.mbfPadraoConclusao(l) : ''; },
   'fluxosvolumes': function(){ return ''; },
-  'mapas': function(l){ return relaxSemValores(l); }
+  'mapas': function(l){ return /^Mapa T2\*/i.test(l) ? relaxSemValores(l) : ''; }   // 0.10.8: Mapa T1, T2 e ECV só nos achados; T2* segue para a Conclusão
 };
 function calcChaveDaLinha(taId, linha){   // de qual calculadora (chave de CALC_CONCL) é esta linha do campo? (pelo registro do motor das linhas automáticas)
   const alvo = String(linha).trim();
@@ -7335,7 +7491,7 @@ function processImport(){
   const ritmoMatch = rawText.match(/Ritmo\s*:\s*([^\n|]+?)(?:\s+[A-ZÀ-Úa-zà-ú][\wÀ-ú]{0,24}\s*:|\s*\||\n|$)/i);
   if (ritmoMatch){
     const ritmoTexto = ritmoMatch[1].trim();
-    const ritmoConhecido = ['Regular','Irregular','Fibrilação atrial','Outros'].find(op => op.toLowerCase() === ritmoTexto.toLowerCase());
+    const ritmoConhecido = ['Regular','Irregular','Taquicardia','Fibrilação atrial','Extrassístoles frequentes','Outros'].find(op => op.toLowerCase() === ritmoTexto.toLowerCase());
     if (ritmoConhecido){
       setVal('h-ritmo', ritmoConhecido);
     } else {

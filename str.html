@@ -45,6 +45,21 @@
   .pv-doctor-cremers{ font-size:9.5px; color:var(--ref); text-align:center; }
   .modal-actions button{ width:100%; }
   /* ==/COMMON:css== */
+/* 0.10.10 — campos com opções do cabeçalho (COMMON:cabecalho): caixa com moldura e seta, aceita lista ou digitação */
+input[type=text].combo{ border:1px solid var(--line); border-radius:4px; background-color:#fff; box-sizing:border-box; height:32px; width:100%; padding:5px 22px 5px 6px; font-size:12.5px; font-family:var(--sans);
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1 1l5 5 5-5' fill='none' stroke='%23556' stroke-width='1.6'/></svg>"); background-repeat:no-repeat; background-position:right 7px center; }
+input[type=text].combo:focus{ outline:2px solid rgba(47,93,90,.35); border-color:var(--accent); }
+.cab-recado{ font-size:11.5px; font-style:italic; color:#7a7468; margin:2px 0 6px; }
+
+/* sem valores de referência (caixa do Gerador de Output): esconde as pílulas H/M */
+body.sem-ref .ref-pill, body.sem-ref .ref-inline{ display:none !important; }
+.sem-ref-linha{ display:flex; align-items:center; gap:8px; margin:10px 0 0; font-size:13px; color:#23282b; }
+.sem-ref-linha label{ font-weight:600; display:flex; align-items:center; gap:6px; cursor:pointer; }
+.sem-ref-linha em{ font-size:11.5px; color:#7a7468; }
+
+/* cabeçalho em linha única (ECO/STR): em tela estreita volta a quebrar linha */
+@media (max-width: 760px){ .row.cab-linha-unica{ flex-wrap:wrap !important; } .row.cab-linha-unica .field{ flex:1 1 140px !important; width:auto !important; } }
+
   /* ==COMMON:css-familia-eco== (só RMC/Eco/Ecostress; regras CSS da família Eco) */
   h1.title{ font-family: var(--serif); font-size: 22px; letter-spacing: .3px; text-align:center; margin: 0 0 6px; color: var(--ink); }
   .field{ display:flex; flex-direction:column; gap:3px; }
@@ -351,9 +366,9 @@
 
 
   <h2 class="section" style="margin-top:0;">Informações Clínicas</h2>
-  <div class="row" style="column-gap:12px;">
+  <div class="row cab-linha-unica" style="column-gap:8px; flex-wrap:nowrap;">
     <div class="field" style="width:90px;"><label style="white-space:nowrap;">Data do exame</label><input type="text" id="h-data" style="width:90px;" placeholder="DD/MM/AAAA" maxlength="10"></div>
-    <div class="field" style="width:112px;">
+    <div class="field" style="width:78px; flex:0 0 78px;">
       <label>Hospital *</label>
       <select id="h-hospital">
         <option value="">Selecione…</option>
@@ -364,31 +379,31 @@
       </select>
       <input type="text" id="h-hospital-outro" placeholder="Qual hospital?" aria-label="Qual hospital?" style="display:none; margin-top:4px;">
     </div>
-    <div class="field" style="width:112px;">
+    <div class="field" style="width:78px; flex:0 0 78px;">
       <label>Setor</label>
       <select id="h-local">
         <option value="">Selecione…</option><option>UMNI</option><option>Internação</option><option>Ambulatório</option><option>Emergência</option><option>CTI</option><option>Hemodinâmica</option><option>Outros</option>
       </select>
     </div>
-    <div class="field" style="width:112px;">
+    <div class="field" style="width:78px; flex:0 0 78px;">
       <label>Equipamento</label>
       <select id="h-equipamento">
         <option value="">Selecione…</option><option>EPIQ</option><option>AFFINITY</option><option>CX</option><option>TOSHIBA</option><option>OUTRO</option>
       </select>
     </div>
-  </div>
-  <div class="row">
-    <div class="field" style="flex:1 1 260px; min-width:0;">
+    <div class="field" style="flex:1 1 0; min-width:0;">
+      <label for="field-executor">Executor</label>
       <select id="sel-executor" aria-label="Executor" style="width:100%; font-size:12.5px; border:none; border-bottom:1px solid var(--line); background:transparent; padding:4px 2px; font-family:var(--sans);">
         <option value="">+ Executor</option>
       </select>
-      <input type="text" id="field-executor" aria-label="Executor (nome e CREMERS)" style="margin-top:4px;" placeholder="Executor - nome e CREMERS">
+      <input type="text" id="field-executor" aria-label="Executor (nome e CREMERS)" style="margin-top:4px;" placeholder="Nome - CREMERS">
     </div>
-    <div class="field" style="flex:1 1 260px; min-width:0;">
+    <div class="field" style="flex:1 1 0; min-width:0;">
+      <label for="field-medico">Responsável</label>
       <select id="sel-medico" aria-label="Responsável" style="width:100%; font-size:12.5px; border:none; border-bottom:1px solid var(--line); background:transparent; padding:4px 2px; font-family:var(--sans);">
         <option value="">+ Responsável</option>
       </select>
-      <input type="text" id="field-medico" aria-label="Responsável (nome e CREMERS)" style="margin-top:4px;" placeholder="Responsável - nome e CREMERS">
+      <input type="text" id="field-medico" aria-label="Responsável (nome e CREMERS)" style="margin-top:4px;" placeholder="Nome - CREMERS">
     </div>
   </div>
   <div class="row">
@@ -478,6 +493,7 @@
 
 <div class="template-box" style="max-width:880px; margin:24px auto 0;">
   <label>Gerador de Output</label>
+  <div class="sem-ref-linha"><label><input type="checkbox" id="chk-sem-ref"> Sem valores de referência</label><em id="sem-ref-nota" style="display:none;">Pílulas de referência ocultas e saídas sem referências (uso pediátrico/atípico). As frases automáticas continuam seguindo os cortes de adulto.</em></div>
   <div class="ref-opcao">
     <label for="incluir-referencias">Incluir valores de referência no laudo final?</label>
     <select id="incluir-referencias">
@@ -1595,6 +1611,140 @@ function motorImporta(obj, cvAntigo){
 }
 /* ==/COMMON:motor-conclusao== */
 
+/* ===== COMMON:cabecalho — campos com opções do cabeçalho (0.10.10) =====
+   Regra única: todo campo do cabeçalho com lista (Hospital, Setor, Equipamento, Ritmo, Executor, Responsável) vira uma caixa
+   com moldura e seta que aceita ESCOLHER da lista ou DIGITAR. Sexo continua lista fechada.
+   O <select> original permanece no DOM (oculto) como fonte de verdade: todo o código existente (rascunho, importador,
+   saídas, memória do último valor) continua lendo/gravando nele. Digitar algo fora da lista cria a opção na hora.
+   Médicos: o campo de texto (field-executor / field-medico) é a própria caixa; a lista vem do select oculto (sel-executor / sel-medico).
+   Recado discreto "* Obrigatórios…" antes do campo Indicação do exame. */
+(function(){
+  var descVal = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+  function ehOutro(o){ return /^(__outro__|outros?)$/i.test((o.value || o.text || '').trim()) || /^outro\b/i.test((o.text || '').trim()); }
+  function rotuloDe(el){ return (el.id && document.querySelector('label[for="' + el.id + '"]')) || (el.parentNode && el.parentNode.querySelector(':scope > label')); }
+  function refazLista(sel, dl, usarValue){
+    dl.innerHTML = '';
+    Array.prototype.forEach.call(sel.options, function(o){
+      if (o.value === '' || ehOutro(o)) return;
+      var d = document.createElement('option'); d.value = usarValue ? o.value : o.text; dl.appendChild(d);
+    });
+  }
+  function nativoSet(sel, v){ descVal.set.call(sel, v); }
+  function emite(el, tipo){ el.dispatchEvent(new Event(tipo, { bubbles: true })); }
+
+  // ---- select de lista curta (Hospital, Setor, Equipamento, Ritmo) ----
+  function comboDeSelect(sel){
+    if (!sel || sel.dataset.combo) return; sel.dataset.combo = '1';
+    var inp = document.createElement('input'); inp.type = 'text'; inp.className = 'combo'; inp.id = sel.id + '-combo';
+    inp.setAttribute('autocomplete', 'off'); inp.placeholder = '—';
+    var rot = rotuloDe(sel); inp.setAttribute('aria-label', rot ? rot.textContent.replace(/\s*\(opcional\)|\*/g, '').trim() : sel.id);
+    var dl = document.createElement('datalist'); dl.id = sel.id + '-dl'; inp.setAttribute('list', dl.id);
+    if (sel.style.width) inp.style.width = sel.style.width;
+    sel.parentNode.insertBefore(inp, sel); sel.parentNode.insertBefore(dl, sel);
+    sel.style.display = 'none'; sel.tabIndex = -1; sel.setAttribute('aria-hidden', 'true');
+    if (rot) rot.setAttribute('for', inp.id);
+    var outroInp = document.getElementById(sel.id + '-outro');
+    function mostra(){
+      var o = sel.options[sel.selectedIndex];
+      if (!o || o.value === '') inp.value = '';
+      else if (ehOutro(o)) inp.value = (outroInp && outroInp.value) || inp.value || '';
+      else inp.value = o.text;
+    }
+    function aplica(){
+      var t = inp.value.trim(), atual = sel.options[sel.selectedIndex];
+      if (!t){ if (sel.value !== ''){ nativoSet(sel, ''); emite(sel, 'change'); } return; }
+      var ach = null; Array.prototype.forEach.call(sel.options, function(o){ if (!ach && o.value !== '' && !ehOutro(o) && o.text.toLowerCase() === t.toLowerCase()) ach = o; });
+      if (!ach){   // texto livre: vira uma opção do select (as saídas passam a usar o texto digitado)
+        Array.prototype.forEach.call(sel.options, function(o){ if (!ach && o.dataset.livre && o.value === t) ach = o; });
+        if (!ach){ ach = document.createElement('option'); ach.value = t; ach.textContent = t; ach.dataset.livre = '1'; sel.appendChild(ach); }
+      }
+      if (atual !== ach){ nativoSet(sel, ach.value); emite(sel, 'change'); }
+      inp.value = ach.text;
+    }
+    // valor atribuído por código (rascunho, importador, "Novo laudo"): reflete na caixa; valor desconhecido vira opção livre
+    Object.defineProperty(sel, 'value', { configurable: true,
+      get: function(){ return descVal.get.call(this); },
+      set: function(v){
+        v = (v == null) ? '' : String(v);
+        if (v !== '' && !Array.prototype.some.call(this.options, function(o){ return o.value === v; })){
+          var n = document.createElement('option'); n.value = v; n.textContent = v; n.dataset.livre = '1'; this.appendChild(n);
+        }
+        descVal.set.call(this, v); mostra();
+      } });
+    sel.addEventListener('change', mostra);
+    inp.addEventListener('focus', function(){ refazLista(sel, dl, false); });
+    inp.addEventListener('input', function(){   // escolha na lista = texto idêntico a uma opção: aplica já; digitação segue até o "change"
+      var t = inp.value.trim().toLowerCase();
+      if (Array.prototype.some.call(sel.options, function(o){ return o.value !== '' && !ehOutro(o) && o.text.toLowerCase() === t; })) aplica();
+    });
+    inp.addEventListener('change', aplica);
+    refazLista(sel, dl, false); mostra();
+  }
+
+  // ---- médicos: o campo de texto é a caixa; a lista vem do select oculto ----
+  function comboDeMedico(selId, campoId){
+    var sel = document.getElementById(selId), campo = document.getElementById(campoId);
+    if (!sel || !campo || campo.dataset.combo) return; campo.dataset.combo = '1';
+    var dl = document.createElement('datalist'); dl.id = campoId + '-dl'; campo.setAttribute('list', dl.id);
+    campo.setAttribute('autocomplete', 'off'); campo.classList.add('combo');
+    campo.parentNode.insertBefore(dl, campo);
+    sel.style.display = 'none'; sel.tabIndex = -1; sel.setAttribute('aria-hidden', 'true');
+    var wrap = sel.parentNode; if (wrap && wrap !== campo.parentNode && wrap.children.length === 1) wrap.style.display = 'none';
+    campo.style.marginTop = '0';
+    campo.addEventListener('focus', function(){ refazLista(sel, dl, true); });
+    campo.addEventListener('input', function(){   // escolheu um nome da lista: avisa o select (os ouvintes antigos que lembram o último médico seguem valendo)
+      var v = campo.value;
+      if (Array.prototype.some.call(sel.options, function(o){ return o.value !== '' && o.value === v; })){ nativoSet(sel, v); emite(sel, 'change'); }
+    });
+    refazLista(sel, dl, true);
+  }
+
+  // ---- recado dos campos obrigatórios (antes da Indicação do exame) ----
+  function recado(){
+    var ind = document.getElementById('h-info-clinicas'); if (!ind || document.getElementById('cab-recado')) return;
+    var linha = ind.closest('.row') || ind.parentNode;
+    var d = document.createElement('div'); d.id = 'cab-recado'; d.className = 'cab-recado'; d.textContent = '* Obrigatórios para abrir as Medidas.';
+    linha.parentNode.insertBefore(d, linha);
+  }
+
+  function iniciaCabecalho(){
+    ['h-hospital', 'h-setor', 'h-local', 'h-equipamento', 'h-ritmo'].forEach(function(id){ comboDeSelect(document.getElementById(id)); });
+    comboDeMedico('sel-executor', 'field-executor'); comboDeMedico('sel-medico', 'field-medico');
+    recado();
+  }
+  if (document.readyState === 'complete') setTimeout(iniciaCabecalho, 0);
+  else window.addEventListener('load', function(){ setTimeout(iniciaCabecalho, 0); });
+})();
+
+/* ===== COMMON:sem-ref — "Sem valores de referência" (0.10.10) =====
+   Caixa no Gerador de Output (ECO, RMC, STR): esconde as pílulas de referência (H/M) na tela e força "Excluir" nas
+   saídas de texto e PDF (os seletores de referência ficam travados em Excluir enquanto a caixa estiver marcada e voltam
+   ao valor anterior ao desmarcar). Uso: RM/eco pediátricos, atletas, populações atípicas. Não altera frases automáticas
+   (classificação normal/alterado segue a regra do adulto: camada 2, futura). Volta a desmarcada em "Novo laudo". */
+(function(){
+  var IDS = ['incluir-referencias-txt', 'incluir-referencias-pdf', 'incluir-referencias'], salvo = {};
+  function aplicar(chk){
+    var on = chk.checked;
+    document.body.classList.toggle('sem-ref', on);
+    IDS.forEach(function(id){
+      var s = document.getElementById(id); if (!s) return;
+      if (on){ salvo[id] = s.value; s.value = 'excluir'; s.disabled = true; }
+      else { if (salvo[id] != null) s.value = salvo[id]; s.disabled = false; delete salvo[id]; }
+      s.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    var n = document.getElementById('sem-ref-nota'); if (n) n.style.display = on ? '' : 'none';
+  }
+  function iniciar(){
+    var chk = document.getElementById('chk-sem-ref'); if (!chk || chk.dataset.ok) return;
+    chk.dataset.ok = '1';
+    chk.addEventListener('change', function(){ aplicar(chk); });
+    var nv = document.getElementById('btnNovoLaudo');
+    if (nv) nv.addEventListener('click', function(){ if (chk.checked){ chk.checked = false; aplicar(chk); } });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
+  window.addEventListener('load', iniciar);
+})();
+
 /* ==COMMON:sessao== (v3 — lista de rascunhos + painel + motor único de salvamento; estreou na RMC v107. Antes: rascunho por aba / gerenciador / exportar-importar .json) */
 // LISTA DE RASCUNHOS POR EXAME (localStorage): cada laudo em andamento é um item "<chave-base>:r:<id>" (JSON v:3). Cada aba tem um item (id em sessionStorage "<base>:sid");
 // "Novo laudo" abre um item novo e MANTÉM o anterior na lista. O autosave (SESSAO.gravar, chamado pelo exame) é silencioso; o "salvar" é o motor de salvamento abaixo.
@@ -2197,7 +2347,7 @@ try{ window.SESSAO = SESSAO; }catch(e){}   // 0.3.1: também como global (em exa
 // "laudo_cac_v0.1.0.html" → "v0.1.0"; "laudo_cac_v0.1.0 (1).html" → "v0.1.0"; nomes antigos: "laudo_cac_v19.html" → "v19"; "laudo_rmc_v22_1.html" → "v22.1".
 // 0.10.3: preenchida pelo montar.js; vale mesmo que o arquivo seja renomeado (ex.: rmc.html no GitHub Pages)
 function versaoDoArquivo(){
-  var CR_VERSAO = '0.10.7';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
+  var CR_VERSAO = '0.10.10';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
   if (CR_VERSAO.indexOf('@@') < 0) return 'v' + CR_VERSAO;
   try {
     var nome = (document.location.pathname || '').split('/').pop() || '';
