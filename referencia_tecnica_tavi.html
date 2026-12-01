@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Referência técnica — TAVI (v0.10.12)</title>
+<style>
+:root{--bg:#fff;--fg:#1d2733;--mut:#5b6b7b;--bd:#d5dde5;--ac:#1f5fa0;--ok:#1f7a3d;--okb:#e5f4ea;--pb:#fff3d6;--p:#8a5a00;--xb:#fde6e6;--x:#a31d1d;--grp:#eef3f8}
+@media (prefers-color-scheme:dark){:root{--bg:#14191f;--fg:#e4e9ee;--mut:#9aa9b8;--bd:#2c3744;--ac:#7db4ec;--ok:#7fd49a;--okb:#14301f;--pb:#3a2f10;--p:#f0c870;--xb:#3d1717;--x:#f2a0a0;--grp:#1c242d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,Segoe UI,Arial,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:30px 0 8px;border-bottom:2px solid var(--ac);padding-bottom:3px}
+.sub{color:var(--mut);margin-bottom:12px}a{color:var(--ac)}
+.aviso{border:1px solid var(--bd);border-left:4px solid var(--ac);padding:8px 12px;margin:10px 0;background:var(--grp)}
+table{border-collapse:collapse;width:100%;margin:6px 0 4px}th,td{border:1px solid var(--bd);padding:5px 7px;vertical-align:top;text-align:left}
+th{background:var(--grp);font-weight:600}td.c{text-align:center;white-space:nowrap}.mono{font-family:Consolas,Menlo,monospace;font-size:12.5px}.peq{font-size:12px;color:var(--mut)}
+.b{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.b.ok{background:var(--okb);color:var(--ok)}.b.p{background:var(--pb);color:var(--p)}.b.x{background:var(--xb);color:var(--x)}
+.tw{overflow-x:auto}ol{padding-left:20px}li{margin:4px 0}
+@media print{main{max-width:none}a{color:inherit;text-decoration:none}}
+</style></head><body><main>
+<h1>Referência técnica — Angiotomografia para TAVI / valve-in-valve</h1>
+<div class="sub">Baseada no gerador <b>laudo_tavi_v0.10.12</b> · gerada em 2026-12-01 · documento de apoio, <b>não faz parte do laudo</b></div>
+<div class="aviso">Os valores abaixo são <b>lidos automaticamente do HTML do laudo</b>; as fontes vêm de um arquivo curado à mão. <span class="b p">Atenção</span> v28 (08/11/2026): as faixas de SAPIEN (área) e Evolut (perímetro) seguem as bulas dos fabricantes (Medtronic PRO+ Tab. 2 conferida; Edwards: faixas de área e advertência de acesso &lt;5,5 mm para 20/23/26 e &lt;6,0 mm para 29 conferidas, documento/revisão a conferir). Myval: dados mantidos como existiam, 'referências não confirmadas'. A bula não traz percentuais de sub/sobredimensionamento: os cortes usados (SAPIEN: &lt; −5% subdimensionada, até 15% usual, até 20% atenção, &gt; 20% além do limite; Evolut de perímetro: &lt; 10% subdimensionada, 10–30% faixa da bula, &gt; 30% fora da faixa) foram propostos a partir de Maeno 2017 e Mas-Peiro 2024 e aprovados pelo Murilo em 08/11/2026.</div>
+
+<h2>1. Geometria do anel</h2>
+<div class="tw"><table><tr><th>Fonte da geometria</th><th>Cálculo</th></tr>
+<tr><td>Diâmetro médio</td><td class="mono">dm = (dmín + dmáx)/2; área = π/4·dm² (círculo equivalente)</td></tr>
+<tr><td>Diâmetros (elipse)</td><td class="mono">área = π/4·dmín·dmáx; perímetro = aproximação de Ramanujan para elipse</td></tr>
+<tr><td>Perímetro</td><td class="mono">dm = P/π; área = π·(P/2π)²</td></tr>
+<tr><td>Área</td><td class="mono">dm = 2·√(A/π); perímetro = π·dm</td></tr>
+<tr><td>Automático (padrão)</td><td>usa área e perímetro medidos; o que faltar é derivado do outro ou dos diâmetros</td></tr></table></div>
+
+<h2>2. Dimensionamento por prótese</h2>
+<h3 style="font-size:14px">Edwards SAPIEN 3 / Ultra / Resilia (por área)</h3>
+<div class="tw"><table><tr><th>Prótese</th><th>Área do anel (bula)</th><th>Ø nominal de referência</th><th>Introdutor / acesso</th><th>Acesso mín.</th></tr><tr><td class="c">SAPIEN 20 mm</td><td class="c">273–345 mm²</td><td class="c">20 mm</td><td>Esfera 14 Fr (acesso mín. 5,5 mm)</td><td class="c">5,5 mm</td></tr><tr><td class="c">SAPIEN 23 mm</td><td class="c">338–430 mm²</td><td class="c">23 mm</td><td>Esfera 14 Fr / S3X 14 Fr (acesso mín. 5,5 mm)</td><td class="c">5,5 mm</td></tr><tr><td class="c">SAPIEN 26 mm</td><td class="c">430–546 mm²</td><td class="c">26 mm</td><td>Esfera 14 Fr / S3X 14 Fr (acesso mín. 5,5 mm)</td><td class="c">5,5 mm</td></tr><tr><td class="c">SAPIEN 29 mm</td><td class="c">540–683 mm²</td><td class="c">29 mm</td><td>Esfera 16 Fr (acesso mín. 6,0 mm)</td><td class="c">6 mm</td></tr></table></div>
+<p class="peq">Nas sobreposições das faixas (338–345 e 540–546 mm²) o card cita as duas próteses e vale o maior acesso mínimo; fora de 273–683 mm² avisa "área fora da faixa da bula". Sobredimensionamento = área nominal da prótese ÷ área do anel − 1: &lt; −5% subdimensionada (risco de vazamento paravalvar); até 15% faixa usual; 15–20% atenção (risco de lesão do anel); &gt; 20% além do limite de expansão.</p>
+<h3 style="font-size:14px">Medtronic Evolut FX / PRO+ (por perímetro)</h3>
+<div class="tw"><table><tr><th>Prótese</th><th>Perímetro do anel (bula)</th><th>Introdutor</th><th>Acesso mín.</th></tr><tr><td class="c">Evolut 23 mm</td><td class="c">56,5–62,8 mm</td><td>In-Line Sheath: 14 Fr equivalente (acesso mín. 5,0 mm)</td><td class="c">5 mm</td></tr><tr><td class="c">Evolut 26 mm</td><td class="c">62,8–72,3 mm</td><td>In-Line Sheath: 14 Fr equivalente (acesso mín. 5,0 mm)</td><td class="c">5 mm</td></tr><tr><td class="c">Evolut 29 mm</td><td class="c">72,3–81,7 mm</td><td>In-Line Sheath: 14 Fr equivalente (acesso mín. 5,0 mm)</td><td class="c">5 mm</td></tr><tr><td class="c">Evolut 34 mm</td><td class="c">81,7–94,2 mm</td><td>In-Line Sheath: 18 Fr equivalente (acesso mín. 6,0 mm)</td><td class="c">6 mm</td></tr></table></div>
+<p class="peq">Fora de 56,5–94,2 mm avisa "perímetro fora da faixa da bula". Sobredimensionamento de perímetro = π·tamanho ÷ perímetro do anel − 1 (arredondado a inteiro): &lt; 10% subdimensionada; 10–30% faixa da bula; &gt; 30% fora da faixa. Fonte da faixa: Medtronic PRO+ IFU (FDA P130021S174D, Tab. 2).</p>
+<h3 style="font-size:14px">Meril Myval / Octave (por área, com tamanhos intermediários)</h3>
+<div class="tw"><table><tr><th>Área do anel</th><th>Recomendação</th><th>Introdutor</th><th>Acesso mín.</th></tr><tr><td class="c">&lt; 314 mm²</td><td>Myval 20 mm</td><td>5 Fr / 6 Fr (compatível com 5,0 mm)</td><td class="c">5 mm</td></tr><tr><td class="c">&lt; 360 mm²</td><td>Myval 21,5 mm (intermediário)</td><td>6 Fr (compatível com 5,5 mm)</td><td class="c">5,5 mm</td></tr><tr><td class="c">&lt; 410 mm²</td><td>Myval 23 mm</td><td>6 Fr (compatível com 5,5 mm)</td><td class="c">5,5 mm</td></tr><tr><td class="c">&lt; 460 mm²</td><td>Myval 24,5 mm (intermediário)</td><td>6 Fr / 7 Fr (compatível com 5,5 - 6,0 mm)</td><td class="c">5,5 mm</td></tr><tr><td class="c">&lt; 510 mm²</td><td>Myval 26 mm</td><td>7 Fr (compatível com 6,0 mm)</td><td class="c">6 mm</td></tr><tr><td class="c">&lt; 570 mm²</td><td>Myval 27,5 mm (intermediário)</td><td>7 Fr (compatível com 6,0 mm)</td><td class="c">6 mm</td></tr><tr><td class="c">&lt; 700 mm²</td><td>Myval 29 mm</td><td>7 Fr / 8 Fr (compatível com 6,5 mm)</td><td class="c">6,5 mm</td></tr><tr><td class="c">≥ 700 mm²</td><td>Myval 30,5 / 32 mm (XL)</td><td>8 Fr (compatível com 7,0 mm)</td><td class="c">7 mm</td></tr></table></div>
+<p class="peq"><span class="b p">Referências não confirmadas</span> Dados mantidos como no tavicalc3.html; IFU/tabela oficial da Meril não encontrada.</p>
+
+<h2>3. Limites de alerta (constante LIM no código)</h2>
+<div class="tw"><table><tr><th>Parâmetro</th><th>Valor</th><th>Uso</th></tr>
+<tr><td>Altura do óstio coronariano — alto risco</td><td class="c">&lt; 10 mm</td><td>alerta vermelho de oclusão coronariana</td></tr>
+<tr><td>Altura do óstio coronariano — limítrofe</td><td class="c">10–12 mm</td><td>alerta âmbar</td></tr>
+<tr><td>Junção sinotubular baixa</td><td class="c">&lt; 12 mm</td><td>risco de acomodação inadequada da prótese</td></tr>
+<tr><td>Acesso ruim / limítrofe</td><td class="c">5,5 / 6 mm</td><td>constantes do código (acesso vascular)</td></tr>
+<tr><td>VSVE baixo (calcificação)</td><td class="c">4</td><td>campo VTC</td></tr>
+<tr><td>Excentricidade do anel</td><td class="c">0,25</td><td>constante do código (excentricidade = 1 − dmín/dmáx)</td></tr>
+<tr><td>Escore de cálcio da válvula (grave)</td><td class="c">M ≥ 2000 · F ≥ 1200 UA</td><td>frase de estenose grave</td></tr></table></div>
+<p class="peq">Os limites de alerta (óstio coronariano &lt; 10 mm = alto risco, 10–12 mm = limítrofe; acessos mínimos; VSVE) são valores do serviço registrados em LIM, no código. Relação com SCCT 2019 não conferida no texto.</p>
+<p class="peq">Limiares de escore de cálcio da válvula aórtica para estenose grave (UA, por sexo): ver código (cacGraveM/cacGraveF); fonte provável ESC/EACTS 2021, não reaberta.</p>
+
+<h2>4. Bibliografia</h2>
+<ol><li>Blanke P, Weir-McCall JR, Achenbach S, et al. Computed Tomography Imaging in the Context of Transcatheter Aortic Valve Implantation (TAVI)/Transcatheter Aortic Valve Replacement (TAVR): An Expert Consensus Document of the Society of Cardiovascular Computed Tomography. JACC Cardiovasc Imaging 2019;12(1):1–24. <a href="https://doi.org/10.1016/j.jcmg.2018.12.003">doi:10.1016/j.jcmg.2018.12.003</a> <span class="b p">Citação não aberta</span></li><li>Vahanian A, Beyersdorf F, Praz F, et al. 2021 ESC/EACTS Guidelines for the management of valvular heart disease. Eur Heart J 2022;43(7):561–632. <a href="https://doi.org/10.1093/eurheartj/ehab395">doi:10.1093/eurheartj/ehab395</a> <span class="b p">Citação não aberta</span></li><li>Instruções de uso (IFU) dos fabricantes: Medtronic Evolut PRO+ (FDA P130021S174D, Tab. 2, conferida) e Edwards SAPIEN 3/Ultra/RESILIA (eIFU; faixas de área conferidas; documento e revisão a conferir). Meril Myval/Octacor: IFU/tabela oficial NÃO encontrada (referências não confirmadas). <span class="b p">Citação não aberta</span></li><li>Maeno Y, Abramowitz Y, Jilaihawi H, et al. Optimal sizing for SAPIEN 3 transcatheter aortic valve replacement in patients with or without left ventricular outflow tract calcification. EuroIntervention 2017;12(18). <a href="https://doi.org/10.4244/EIJ-D-16-00806">doi:10.4244/EIJ-D-16-00806</a> <span class="b ok">Conferido na fonte</span></li><li>Mas-Peiro S, Alperi A, Avvedimento M, et al. Optimal Oversizing in Transcatheter Aortic Valve Replacement with the Self-Expanding Evolut Valve System. J Invasive Cardiol 2024;36(6). <a href="https://doi.org/10.25270/jic/24.00011">doi:10.25270/jic/24.00011</a> <span class="b ok">Conferido na fonte</span></li></ol>
+
+<h2>5. Pendências de verificação</h2>
+<ol>
+<li>Edwards: conferir número e revisão do documento (eIFU SAPIEN 3/Ultra/RESILIA) da tabela de área e da advertência de acesso mínimo.</li>
+<li>Evolut: faixas conferidas na bula PRO+; conferir a bula do FX/FX+ (rótulo Fr do introdutor e sinus de Valsalva para valva nativa não verificados).</li>
+<li>Myval: obter a IFU/tabela oficial da Meril (área, perímetro, acesso mínimo por tamanho).</li>
+<li>Percentuais de sub/sobredimensionamento: propostos a partir de Maeno 2017 e Mas-Peiro 2024, não vêm de bula.</li>
+<li>Conferir os limites de óstio coronariano, junção sinotubular e acessos no consenso SCCT 2019.</li>
+<li>Reabrir a ESC/EACTS 2021 para os limiares de cálcio valvar por sexo.</li>
+</ol>
+<p class="peq" style="margin-top:30px">Gerado por <span class="mono">gen_ref_tavi.js</span> a partir de <span class="mono">laudo_tavi_v0.10.12.html</span> e <span class="mono">fontes_tavi.json</span>.</p>
+</main></body></html>

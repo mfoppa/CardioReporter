@@ -104,6 +104,9 @@ body.sem-ref .ref-pill, body.sem-ref .ref-inline{ display:none !important; }
   .btn.secondary.bs-ativo span{ outline:1.5px solid #fff; }
   textarea.in-concl{ border-color:#6c9a45 !important; box-shadow:0 0 0 1px #6c9a45; }
   .calc-prev-ok{ border:1px solid #6c9a45 !important; box-shadow:0 0 0 1px #6c9a45; }
+  /* 0.10.12 — "Sem valores de referência": medidas fora da referência do adulto não ficam em destaque */
+  body.sem-ref .measure-line input.out-of-range, body.sem-ref .measure-line input.zona-leve, body.sem-ref .measure-line input.zona-moderado, body.sem-ref .measure-line input.zona-grave{ color:var(--ink) !important; border-bottom-color:var(--line) !important; font-weight:400 !important; }
+  body.sem-ref .measure-line input.calc-field.out-of-range, body.sem-ref .measure-line input.calc-field.zona-leve, body.sem-ref .measure-line input.calc-field.zona-moderado, body.sem-ref .measure-line input.calc-field.zona-grave{ color:var(--accent) !important; font-weight:600 !important; }
   /* ==/COMMON:css-familia-eco== */
   /* motor das linhas automáticas (v107): linha de status no cartão da calculadora e recado sob o achado */
   .vc-st{ font-size:11.5px; color:var(--accent); margin-top:4px; min-height:14px; }
@@ -122,6 +125,9 @@ body.sem-ref .ref-pill, body.sem-ref .ref-inline{ display:none !important; }
   .bs-wrap{ display:flex; gap:18px; flex-wrap:wrap; align-items:flex-start; margin-top:8px; }
   .bs-fig{ flex:0 0 auto; text-align:center; }
   .bs-score{ font-size:12px; font-weight:600; color:var(--accent); margin-top:2px; }
+  button.btn.motil-demais{ display:block; width:max-content; min-width:0; min-height:0; height:auto; margin:4px auto 0; padding:2px 8px; font-size:11px; font-weight:600; line-height:1.4; white-space:nowrap; }
+  button.btn.motil-demais:disabled{ opacity:.45; cursor:default; }
+  .motil-feseg{ font-size:11.5px; color:var(--ink-soft); margin-top:4px; }
   /* ==/COMMON:css-bullseye== */
   /* v89: campos calculados sobrescritos à mão — âmbar + ↺ (mesmo padrão do Eco v94 e do Ecostress v40) */
   .calc-rst{ display:none; border:0; background:none; color:#8a5d00; font:700 12px system-ui,sans-serif; cursor:pointer; padding:0 1px; flex:0 0 auto; }
@@ -250,7 +256,7 @@ body.sem-ref .ref-pill, body.sem-ref .ref-inline{ display:none !important; }
      da tela no momento do clique. */
   .btn.flash-highlight{ animation: flash-conclusao 1.2s ease-out; }
   .note{ font-size:11px; color:var(--ink-soft); font-style:italic; margin: -4px 0 14px; }
-  /* Campos que crescem sozinhos (Achados/Observações/Técnica/Conclusão) — caixa com borda visível
+  /* Campos que crescem sozinhos (Achados/Técnica/Conclusão) — caixa com borda visível
      + fundo branco deliberados (preferência de Murilo), sem alça manual de
      redimensionar (o JS cuida da altura). Nenhum desses campos está dentro de .field, então não
      precisa de especificidade extra pra vencer nada. */
@@ -335,7 +341,6 @@ body.sem-ref .ref-pill, body.sem-ref .ref-inline{ display:none !important; }
   .parietal input:focus{ outline:none; border-bottom-color:var(--accent); }
   .campo-importado{ background:#fff6d8 !important; box-shadow: inset 3px 0 0 #c9a227; }
   .import-counter{ position:sticky; top:8px; z-index:50; display:none; background:#fff6d8; border:1px solid #c9a227; color:#6b5710; font-size:12px; font-weight:600; padding:8px 14px; border-radius:6px; margin:0 auto 14px; max-width:880px; text-align:center; }
-  .import-counter.zerado{ background:#eaf3de; border-color:#8fae5e; color:#3d5424; }
   .warnbanner b{ color:var(--ink); }
 
   /* ---- Impressão/PDF (via window.print) — fonte sem serifa, igual ao resto da ferramenta ---- */
@@ -573,22 +578,28 @@ textarea.autogrow.ed-ok{ box-shadow: inset 4px 0 0 #8fae5e; }
     <label for="tecnica_add">Adicionar item à Técnica</label>
     <select id="tecnica_add" class="full-select" style="background:#fff;">
       <option value="">+ Selecionar para adicionar...</option>
-      <option>Ressonância morfológica sem contraste. Ressonância funcional nos planos cardíacos.</option>
-      <option>Sequências de realce tardio de gadolínio.</option>
-      <option>Estresse com dipiridamol (0,84 mg/kg IV), revertido com aminofilina IV.</option>
-      <option>Caracterização tecidual com mapas paramétricos.</option>
-      <option>Caracterização tecidual com sequências ponderadas em T2/STIR.</option>
-      <option>Quantificação de ferro miocárdico com mapa T2*.</option>
-      <option>Avaliação de fluxos com sequências em contraste de fase.</option>
-      <option>Angiorressonância torácica multifase com gadolinio.</option>
-      <option>Exame realizado com sedação e monitoramento anestésico, sem intercorrências.</option>
-      <option>Imagens obtidas sem sincronização respiratória adequada.</option>
+      <optgroup label="Técnica">
+        <option>Ressonância morfológica sem contraste. Ressonância funcional nos planos cardíacos.</option>
+        <option>Sequências de realce tardio de gadolínio.</option>
+        <option>Estresse com dipiridamol (0,84 mg/kg IV), revertido com aminofilina IV.</option>
+        <option>Caracterização tecidual com mapas paramétricos.</option>
+        <option>Caracterização tecidual com sequências ponderadas em T2/STIR.</option>
+        <option>Quantificação de ferro miocárdico com mapa T2*.</option>
+        <option>Avaliação de fluxos com sequências em contraste de fase.</option>
+        <option>Angiorressonância torácica multifase com gadolinio.</option>
+        <option>Exame realizado com sedação e monitoramento anestésico, sem intercorrências.</option>
+        <option>Imagens obtidas sem sincronização respiratória adequada.</option>
+      </optgroup>
+      <optgroup label="Particularidades do exame">
+        <option>Exame de boa qualidade técnica.</option>
+        <option>Exame de regular qualidade técnica, com artefatos de movimento/respiratórios.</option>
+        <option>Exame realizado em caráter de urgência.</option>
+        <option>Paciente em condições clínicas desfavoráveis durante o exame.</option>
+        <option>Exame limitado por arritmia durante a aquisição.</option>
+      </optgroup>
     </select>
   </div>
   <textarea id="tecnica_texto" rows="2" aria-label="Técnica"></textarea>
-
-  <h2 class="section">Observações</h2>
-  <div id="observacoes-root"></div>
 
   <div class="proto-box" id="proto-box" style="margin-top:26px;">
     <div class="proto-h"><b>Protocolo do exame</b></div>
@@ -712,7 +723,7 @@ textarea.autogrow.ed-ok{ box-shadow: inset 4px 0 0 #8fae5e; }
 
 <div class="template-box" style="max-width:880px; margin:24px auto 0;">
   <label>Gerador de Output</label>
-  <div class="sem-ref-linha"><label><input type="checkbox" id="chk-sem-ref"> Sem valores de referência</label><em id="sem-ref-nota" style="display:none;">Pílulas de referência ocultas e saídas sem referências (uso pediátrico/atípico). As frases automáticas continuam seguindo os cortes de adulto.</em></div>
+  <div class="sem-ref-linha"><label><input type="checkbox" id="chk-sem-ref"> Sem valores de referência</label><em id="sem-ref-nota" style="display:none;">Pílulas de referência ocultas e saídas sem referências (uso pediátrico/atípico). Frases automáticas que dependem da referência do adulto saem na redação normal: ajuste à mão.</em></div>
   <div style="display:flex; align-items:center; gap:10px; background:#faf8f3; border-radius:4px; padding:10px 14px; margin:12px 0 0; flex-wrap:wrap;">
     <label for="incluir-referencias-txt" style="font-size:13px; font-weight:600; color:#23282b; white-space:nowrap;">Referências no texto:</label>
     <select id="incluir-referencias-txt" style="flex:1; min-width:140px;">
@@ -1716,8 +1727,8 @@ function deslocaNormaisTxt(ta, alvosTxt, frase){
   if (removidas.length) ta.value = saida.join('\n');
   return removidas;
 }
-// Aviso com "Desfazer". Desfaz só se o campo ainda estiver como ficou após a troca. aoDesfazer(ta) = ações do exame depois de desfazer (limpar registro, ressincronizar, salvar).
-function avisoDesfazerTroca(msg, ta, anterior, aoDesfazer){
+// Aviso de 5 s com botão "Desfazer" (um só na tela). desfazer() = o que o botão faz.
+function avisoDesfazer(msg, desfazer){
   var box = document.getElementById('toast-desfazer');
   if (!box){
     box = document.createElement('div'); box.id = 'toast-desfazer'; box.setAttribute('role', 'status');
@@ -1725,20 +1736,21 @@ function avisoDesfazerTroca(msg, ta, anterior, aoDesfazer){
     box.innerHTML = '<span class="td-msg"></span><button type="button" class="td-btn" style="flex:none;background:#fff;color:#1b2430;border:0;border-radius:6px;padding:4px 10px;font:700 12.5px/1 -apple-system,Segoe UI,Roboto,Arial,sans-serif;cursor:pointer;">↩ Desfazer</button>';
     document.body.appendChild(box);
   }
-  var depois = ta.value;
   box.querySelector('.td-msg').textContent = msg;
-  box.querySelector('.td-btn').onclick = function(){
-    if (ta.value !== depois){ toast('O campo já foi alterado depois — nada desfeito.'); }
-    else {
-      ta.value = anterior;
-      if (typeof autoGrowTextarea === 'function') autoGrowTextarea(ta);
-      ta.dispatchEvent(new Event('input', { bubbles: true }));
-      if (aoDesfazer) aoDesfazer(ta);
-    }
-    box.style.display = 'none';
-  };
+  box.querySelector('.td-btn').onclick = function(){ box.style.display = 'none'; desfazer(); };
   box.style.display = 'flex';
-  clearTimeout(avisoDesfazerTroca._t); avisoDesfazerTroca._t = setTimeout(function(){ box.style.display = 'none'; }, 5000);
+  clearTimeout(avisoDesfazer._t); avisoDesfazer._t = setTimeout(function(){ box.style.display = 'none'; }, 5000);
+}
+// Aviso com "Desfazer" de uma troca num campo. Desfaz só se o campo ainda estiver como ficou após a troca. aoDesfazer(ta) = ações do exame depois de desfazer (limpar registro, ressincronizar, salvar).
+function avisoDesfazerTroca(msg, ta, anterior, aoDesfazer){
+  var depois = ta.value;
+  avisoDesfazer(msg, function(){
+    if (ta.value !== depois){ toast('O campo já foi alterado depois — nada desfeito.'); return; }
+    ta.value = anterior;
+    if (typeof autoGrowTextarea === 'function') autoGrowTextarea(ta);
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+    if (aoDesfazer) aoDesfazer(ta);
+  });
 }
 // Faz a troca; devolve true se retirou alguma normal (e então já avisou). Se não havia normal intacta, devolve false e não mexe em nada (quem chama soma a frase).
 function trocaPreenchidoTxt(ta, alvosTxt, anterior, frase, aoDesfazer){
@@ -1938,11 +1950,15 @@ function motorImporta(obj, cvAntigo){
   else window.addEventListener('load', function(){ setTimeout(iniciaCabecalho, 0); });
 })();
 
-/* ===== COMMON:sem-ref — "Sem valores de referência" (0.10.10) =====
+/* ===== COMMON:sem-ref — "Sem valores de referência" (0.10.10; 0.10.12) =====
    Caixa no Gerador de Output (ECO, RMC, STR): esconde as pílulas de referência (H/M) na tela e força "Excluir" nas
    saídas de texto e PDF (os seletores de referência ficam travados em Excluir enquanto a caixa estiver marcada e voltam
-   ao valor anterior ao desmarcar). Uso: RM/eco pediátricos, atletas, populações atípicas. Não altera frases automáticas
-   (classificação normal/alterado segue a regra do adulto: camada 2, futura). Volta a desmarcada em "Novo laudo". */
+   ao valor anterior ao desmarcar). Uso: RM/eco pediátricos, atletas, populações atípicas. Volta a desmarcada em "Novo laudo".
+   0.10.12 (opção 2): semRef() avisa as frases automáticas que dependem de referência do adulto (função sistólica pela FE,
+   padrão geométrico do VE, mapas T1/T2/ECV): com a caixa marcada elas saem na redação NORMAL (o médico ajusta à mão) e o
+   destaque vermelho das medidas some; critérios clínicos (graus valvares, T2*, MBF, CAD-RADS) não mudam. Mudou a caixa →
+   evento 'sem-ref' no document para o exame refazer as linhas. */
+function semRef(){ return document.body.classList.contains('sem-ref'); }
 (function(){
   var IDS = ['incluir-referencias-txt', 'incluir-referencias-pdf', 'incluir-referencias'], salvo = {};
   function aplicar(chk){
@@ -1955,6 +1971,7 @@ function motorImporta(obj, cvAntigo){
       s.dispatchEvent(new Event('change', { bubbles: true }));
     });
     var n = document.getElementById('sem-ref-nota'); if (n) n.style.display = on ? '' : 'none';
+    document.dispatchEvent(new Event('sem-ref'));
   }
   function iniciar(){
     var chk = document.getElementById('chk-sem-ref'); if (!chk || chk.dataset.ok) return;
@@ -2569,7 +2586,7 @@ try{ window.SESSAO = SESSAO; }catch(e){}   // 0.3.1: também como global (em exa
 // "laudo_cac_v0.1.0.html" → "v0.1.0"; "laudo_cac_v0.1.0 (1).html" → "v0.1.0"; nomes antigos: "laudo_cac_v19.html" → "v19"; "laudo_rmc_v22_1.html" → "v22.1".
 // 0.10.3: preenchida pelo montar.js; vale mesmo que o arquivo seja renomeado (ex.: rmc.html no GitHub Pages)
 function versaoDoArquivo(){
-  var CR_VERSAO = '0.10.11';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
+  var CR_VERSAO = '0.10.12';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
   if (CR_VERSAO.indexOf('@@') < 0) return 'v' + CR_VERSAO;
   try {
     var nome = (document.location.pathname || '').split('/').pop() || '';
@@ -2631,11 +2648,11 @@ window.addEventListener('unhandledrejection', function(ev){ logErro('promessa', 
 /* ==/COMMON:diagnostico== */
 
 // 0.2.0 — "Ler DICOM" (COMMON:dicom-id): identificação pelo cabeçalho de uma imagem do exame, sempre por conferência.
-window.DICOMID_CFG = { modalidade:'MR', campos:{ fc:'h-fc', magneto:'sel-magneto' } };
+window.DICOMID_CFG = { modalidade:'MR', zip:true, campos:{ fc:'h-fc', magneto:'sel-magneto' } };   // 0.10.12: zip:true = o botão aceita exame .zip (primeiro DICOM)
 // 0.2.0 — medidor de volumes (Volumetria Cine RM, artifact do claude.ai): endereço único; "Colar do medidor" fica no fim do script.
 const MEDIDOR_VOLUMES_URL = 'https://claude.ai/artifact/2Jj7ixvQaeebDMZT8rfLEB';
 const MEDIDOR_VOLUMES_VALIDADE_MIN = 15;   // bloco copiado há mais que isto (ou sem horário): aviso "pode ser do exame anterior"
-/* ==COMMON:dicom-id== (idêntico nos exames que o usam; estreou na 0.2.0; 0.10.4: leitor de SR + seções na conferência, só com cfg.sr) */
+/* ==COMMON:dicom-id== (idêntico nos exames que o usam; estreou na 0.2.0; 0.10.4: leitor de SR + seções na conferência, só com cfg.sr; 0.10.12: exame .zip, só com cfg.zip) */
 // "Extrair ID DICOM" (antes "Ler DICOM"): lê SÓ o cabeçalho de UMA imagem do exame (primeiros 4 MB, no próprio navegador; nada sai da máquina,
 // nada é gravado) e propõe a identificação numa conferência "No DICOM × No laudo agora". Nunca preenche sozinho.
 // CRConferencia: componente ÚNICO de conferência (usado pelo Extrair ID DICOM e pelo "Colar do medidor" da RMC):
@@ -2846,7 +2863,13 @@ const MEDIDOR_VOLUMES_VALIDADE_MIN = 15;   // bloco copiado há mais que isto (o
     naoDicom: 'Este arquivo não é DICOM. Escolha uma imagem do exame (qualquer corte).',
     deflate: 'Arquivo DICOM comprimido (deflate): não suportado. Exporte as imagens sem compressão.',
     semDados: 'Não encontrei dados de paciente/exame neste arquivo.',
-    naoSuportado: 'Formato DICOM não suportado para o relatório (big endian ou comprimido). Exporte o SR sem compressão.'
+    naoSuportado: 'Formato DICOM não suportado para o relatório (big endian ou comprimido). Exporte o SR sem compressão.',
+    senha: 'Este .zip tem senha. Descompacte e escolha um arquivo do exame.',
+    zip64: 'Arquivo .zip muito grande (formato estendido). Descompacte e escolha um arquivo do exame.',
+    semDicom: 'Não encontrei imagem DICOM dentro do .zip.',
+    metodo: 'Formato de .zip não suportado.',
+    zipInvalido: 'Formato de .zip não suportado.',
+    multiPac: 'O .zip contém mais de um paciente. Descompacte e escolha o arquivo do exame certo.'
   };
   function ler(buf){
     if (!buf || !buf.byteLength) throw erro('naoDicom', MSG.naoDicom);
@@ -3179,12 +3202,88 @@ const MEDIDOR_VOLUMES_VALIDADE_MIN = 15;   // bloco copiado há mais que isto (o
     }
     try { abrir(tags, { origem: origem, med: med, semMapa: cfg.srSemMapa }); } catch (e) { erroInterno('dicom-abrir', e); }
   }
-  function lerArquivo(f){
+  /* ---- 0.10.12: exame zipado (RMC e Eco, cfg.zip). Sem biblioteca: lê só o diretório central (fim do arquivo) e descompacta UM arquivo por vez
+     (DecompressionStream 'deflate-raw'); um exame de centenas de MB não é carregado inteiro. */
+  function erroZip(cod){ var e = new Error(cod); e.cod = cod; return e; }
+  async function zipEntradas(file){
+    var tam = file.size, cauda = Math.min(tam, 65557);
+    var b = new DataView(await file.slice(tam - cauda).arrayBuffer());
+    var eocd = -1; for (var i = b.byteLength - 22; i >= 0; i--) if (b.getUint32(i, true) === 0x06054b50){ eocd = i; break; }
+    if (eocd < 0) throw erroZip('zipInvalido');
+    var n = b.getUint16(eocd + 10, true), cdTam = b.getUint32(eocd + 12, true), cdOff = b.getUint32(eocd + 16, true);
+    if (n === 0xFFFF || cdOff === 0xFFFFFFFF) throw erroZip('zip64');
+    var cd = new DataView(await file.slice(cdOff, cdOff + cdTam).arrayBuffer()), dec = new TextDecoder(), out = [], p = 0;
+    for (var k = 0; k < n && p + 46 <= cd.byteLength; k++){
+      if (cd.getUint32(p, true) !== 0x02014b50) break;
+      var flag = cd.getUint16(p + 8, true), met = cd.getUint16(p + 10, true), comp = cd.getUint32(p + 20, true), orig = cd.getUint32(p + 24, true);
+      var ln = cd.getUint16(p + 28, true), lx = cd.getUint16(p + 30, true), lc = cd.getUint16(p + 32, true), loc = cd.getUint32(p + 42, true);
+      out.push({ nome: dec.decode(new Uint8Array(cd.buffer, cd.byteOffset + p + 46, ln)), cripto: !!(flag & 1), met: met, comp: comp, orig: orig, loc: loc });
+      p += 46 + ln + lx + lc;
+    }
+    return out;
+  }
+  async function zipLer(file, e, limite){
+    var h = new DataView(await file.slice(e.loc, e.loc + 30).arrayBuffer());
+    var ini = e.loc + 30 + h.getUint16(26, true) + h.getUint16(28, true);
+    var bruto = file.slice(ini, ini + e.comp);
+    if (e.met === 0) return await bruto.slice(0, limite || e.comp).arrayBuffer();
+    if (e.met !== 8) throw erroZip('metodo');
+    var leitor = bruto.stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+    var partes = [], total = 0;
+    while (true){ var r = await leitor.read(); if (r.done) break; partes.push(r.value); total += r.value.length; if (limite && total >= limite){ leitor.cancel(); break; } }
+    var u = new Uint8Array(total), o = 0; partes.forEach(function(x){ u.set(x, o); o += x.length; }); return u.buffer;
+  }
+  var PULA = /(^|\/)(DICOMDIR|__MACOSX)(\/|$)|\.(exe|dll|html?|txt|pdf|ini|inf|xml|json|jpg|jpeg|png|bat|js|css)$/i;
+  function ehDicom(buf){ var u = new Uint8Array(buf); return u.length > 132 && u[128] === 68 && u[129] === 73 && u[130] === 67 && u[131] === 77; }
+  function valorTag(buf, b0, b1, b2, b3, max){   // valor (texto) de um elemento do cabeçalho, procurando os 4 bytes da tag (VR explícito ou implícito)
+    var u = new Uint8Array(buf, 0, Math.min(buf.byteLength, 4096)), s = new TextDecoder('latin1').decode(u), i = s.indexOf(String.fromCharCode(b0, b1, b2, b3));
+    if (i < 0 || i + 8 > u.length) return '';
+    var explicito = /^[A-Z]{2}$/.test(s.substr(i + 4, 2)), len = explicito ? (u[i + 6] | (u[i + 7] << 8)) : (u[i + 4] | (u[i + 5] << 8) | (u[i + 6] << 16));
+    return s.substr(i + 8, Math.min(len, max || 64)).replace(/[\0 ]+$/, '');
+  }
+  function modalidadeBuf(buf){ return valorTag(buf, 0x08, 0x00, 0x60, 0x00, 2); }
+  function pacienteBuf(buf){ return valorTag(buf, 0x10, 0x00, 0x20, 0x00, 64); }
+  // preferirSR (Eco): examina primeiro os arquivos pequenos (o SR é pequeno), até 40; se não houver SR, usa o primeiro DICOM (só identificação).
+  async function dicomDoZip(file, preferirSR){
+    var todas = (await zipEntradas(file)).filter(function(e){ return !e.nome.endsWith('/'); });
+    if (todas.some(function(e){ return e.cripto; })) throw erroZip('senha');
+    var ents = todas.filter(function(e){ return !PULA.test(e.nome) && e.orig > 132; });
+    var ordem = preferirSR ? ents.slice().sort(function(a, b){ return a.orig - b.orig; }) : ents;
+    var primeiro = null, vistos = 0, ids = {}, nIds = 0;
+    function anota(cab){ var id = pacienteBuf(cab); if (id && !ids[id]){ ids[id] = 1; nIds++; } }
+    for (var k = 0; k < ordem.length; k++){
+      var e = ordem[k]; if (++vistos > 40) break;
+      var cab = await zipLer(file, e, 4096);
+      if (!ehDicom(cab)) continue;
+      anota(cab);
+      if (!preferirSR) return { nome: e.nome, buf: await zipLer(file, e, 4 * 1024 * 1024), multi: false };
+      if (modalidadeBuf(cab) === 'SR') return { nome: e.nome, buf: await zipLer(file, e), multi: nIds > 1 };
+      if (!primeiro) primeiro = e;
+    }
+    if (primeiro) return { nome: primeiro.nome, buf: await zipLer(file, primeiro, 4 * 1024 * 1024), multi: nIds > 1 };
+    throw erroZip('semDicom');
+  }
+  function ehZip(f){ return /\.zip$/i.test(f.name || ''); }
+  async function lerZip(f){
+    var cfg = window.DICOMID_CFG || {};
+    try {
+      var r = await dicomDoZip(f, !!cfg.preferirSR), origem = f.name + ' › ' + r.nome;
+      if (r.multi){ mostrarErro({ cod: 'multiPac' }, origem); return; }
+      processar(r.buf, origem);
+    } catch (e) { if (!e.cod) erroInterno('dicom-zip', e); mostrarErro(e, f.name); }
+  }
+  async function lerArquivo(f){
     if (!f) return;
+    var cfg = window.DICOMID_CFG || {};
+    if (cfg.zip){
+      var zip = ehZip(f);
+      if (!zip){ try { var h = new Uint8Array(await f.slice(0, 4).arrayBuffer()); zip = h[0] === 0x50 && h[1] === 0x4B && h[2] === 3 && h[3] === 4; } catch (e) { zip = false; } }
+      if (zip){ await lerZip(f); return; }
+    }
     var rd = new FileReader();
     rd.onload = function(){ processar(rd.result, f.name); };
     rd.onerror = function(){ mostrarErro(null, f.name); };
-    rd.readAsArrayBuffer(f.slice(0, ((window.DICOMID_CFG && window.DICOMID_CFG.sr) ? 16 : 4) * 1024 * 1024));   // só o começo do arquivo (o cabeçalho); com cfg.sr, até 16 MB para ler o SR inteiro
+    rd.readAsArrayBuffer(f.slice(0, (cfg.sr ? 16 : 4) * 1024 * 1024));   // só o começo do arquivo (o cabeçalho); com cfg.sr, até 16 MB para ler o SR inteiro
   }
 
   /* ------------------------------------------------------------------ botão "Extrair ID DICOM" na barra do topo */
@@ -3223,7 +3322,7 @@ const MEDIDOR_VOLUMES_VALIDADE_MIN = 15;   // bloco copiado há mais que isto (o
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 
-  window.DicomId = { ler: ler, mapear: mapear, abrir: abrir, lerArquivo: lerArquivo, processar: processar, lerArvore: lerArvore, coletarNum: coletarNum, medidasSR: medidasSR };
+  window.DicomId = { dicomDoZip: dicomDoZip, ler: ler, mapear: mapear, abrir: abrir, lerArquivo: lerArquivo, processar: processar, lerArvore: lerArvore, coletarNum: coletarNum, medidasSR: medidasSR };
 })();
 /* ==/COMMON:dicom-id== */
 
@@ -3307,13 +3406,6 @@ function agruparSegmentosPorParede(segs){
     porParede[parede].push(nivel);
   });
   return juntarComE(ordem.map(parede => parede + ' ' + juntarComE(porParede[parede])));
-}
-// Concordância singular/plural de "segmento(s)": ajusta a LINHA JÁ MONTADA, trocando "dos
-// segmentos"/"nos segmentos" (sempre no plural, como o texto é construído) por "do segmento"/"no
-// segmento" quando só 1 segmento contribuiu pra aquela linha.
-function singularizarSegmento(linha, count){
-  if (count !== 1) return linha;
-  return linha.replace(' dos segmentos ', ' do segmento ').replace(' nos segmentos ', ' no segmento ');
 }
 
 // ---- Valores de referência por sexo (tela e PDF) ----
@@ -3554,8 +3646,10 @@ function rascunhoFinalLer(d){
   custom = custom && typeof texto === 'string' && texto.trim() !== '';
   return { custom: custom, texto: custom ? texto : '', base: (custom && typeof base === 'string') ? base : null, conclBase: (custom && typeof conclBase === 'string') ? conclBase : null };
 }
+function juntarMedidas(parts){ const f = parts.filter(Boolean); return f.length ? f.join(SEP_MEDIDAS) : null; }
+function unidadeSaida(unit){ return unit ? (unit === '%' ? '%' : ' ' + unit) : ''; }
 /* ==/COMMON:familia-eco== */
-/* ==COMMON:bullseye== (RMC, Eco e Ecostress/STR; v107/v102/v48) — desenho, chips de modo e figura do PDF de TODOS os bullseyes segmentares; cada calculadora só passa estados, cores, rótulos e callbacks. A geometria (BULLSEYE_RINGS, bullseyeBuildSegments…) fica em COMMON:familia-eco. */
+/* ==COMMON:bullseye== (RMC, Eco e Ecostress/STR; v107/v102/v48; 0.10.12) — desenho, chips de modo e figura do PDF de TODOS os bullseyes segmentares; cada calculadora só passa estados, cores, rótulos e callbacks. A geometria (BULLSEYE_RINGS, bullseyeBuildSegments…) fica em COMMON:familia-eco. 0.10.12: texto da motilidade segmentar, frase da função sistólica do VE, FE por disfunção segmentar e botão "Demais → hipocinesia" (motil*). */
 const BULLSEYE_DIAM = 116;                       // diâmetro ÚNICO (px), na tela e no PDF
 const BULLSEYE_VIEWBOX = '44 44 132 132';        // geometria centrada em (110,110)
 // Extensão em %: soma dos pesos (2,5 e 5 por segmento) arredondada PARA CIMA, máx. 80 %.
@@ -3586,7 +3680,7 @@ function bullseyeFigura(c){
     c.corTexto = c.corTexto || function(s){ return st(s).txt; };
     c.clique = true;
   }
-  f.desenhar = function(){ c.svg.innerHTML = bullseyeCamadas(c.segs, c); if (c.aoMudar) c.aoMudar(); };
+  f.desenhar = function(){ c.svg.innerHTML = bullseyeCamadas(c.segs, c); if (f.extras) f.extras(); if (c.aoMudar) c.aoMudar(); };
   if (E){
     c.svg.onclick = function(e){ const p = e.target.closest('path[data-seg]'); if (p){ c.estado[p.dataset.seg] = f.modo; f.desenhar(); if (c.aoClicar) c.aoClicar(); } };
     const escolher = function(i){ f.modo = i; bullseyeChips(c.chips, E, i, escolher); };
@@ -3601,8 +3695,76 @@ function bullseyeFiguraPdf(titulo, c, x){
   return '<div class="pv-bullseye-wrap"' + (x.estilo ? ' style="' + x.estilo + '"' : '') + '><div class="pv-bullseye-title">' + escapeHtml(titulo) + '</div><svg viewBox="' + BULLSEYE_VIEWBOX + '" width="' + BULLSEYE_DIAM + '" height="' + BULLSEYE_DIAM + '">'
     + bullseyeCamadas(c.segs, Object.assign({}, c, c.pdf || {}, { clique: false, traco: 1.2, fonte: c.fontePdf || c.fonte })) + '</svg>' + (x.depois || '') + '</div>';
 }
+/* ---- Motilidade segmentar (RMC, Eco e STR) — 0.10.12 ----
+   Estados pelo NOME: Normal, Hipocinesia, Acinesia, Discinesia e (Eco/STR) Não avaliável, que não gera linha nem desconta na FE segmentar. */
+const MOTIL_ORDEM = ['Discinesia', 'Acinesia', 'Hipocinesia'];          // ordem fixa das linhas (achados e Conclusão)
+const MOTIL_PESO_FE = { Hipocinesia: 1.5, Acinesia: 3, Discinesia: 4 };  // FE por disfunção segmentar = 64 − pesos (16 segmentos)
+const MOTIL_AVISO_PONTOS = 10;                                           // FE medida ≥ 10 pontos abaixo da segmentar → aviso
+// Segmentos por estado; alterados = H + A + D; difusa = todos os avaliáveis em hipocinesia.
+function motilResumo(segs, estados, estado){
+  const r = { Normal: [], Hipocinesia: [], Acinesia: [], Discinesia: [], 'Não avaliável': [] };
+  segs.forEach(function(s){ r[estados[estado[s.id] || 0].name].push(s); });
+  r.alterados = r.Hipocinesia.length + r.Acinesia.length + r.Discinesia.length;
+  r.difusa = r.Hipocinesia.length > 0 && r.alterados === r.Hipocinesia.length && !r.Normal.length;
+  return r;
+}
+// "do segmento X" / "dos segmentos X e Y" / "… e de todos os segmentos apicais" (os 4 apicais no mesmo estado).
+function motilListaSegmentos(segs){
+  const ap = segs.filter(function(s){ return s.ring === 'apical'; }), todosAp = ap.length === 4;
+  const base = todosAp ? segs.filter(function(s){ return s.ring !== 'apical'; }) : segs;
+  const t = base.length ? (base.length === 1 ? 'do segmento ' : 'dos segmentos ') + agruparSegmentosPorParede(base) : '';
+  return todosAp ? t + (t ? ' e ' : '') + 'de todos os segmentos apicais' : t;
+}
+// Linhas da descrição: Discinesia → Acinesia → Hipocinesia; sem segmento Normal, a hipocinesia vira "dos demais segmentos"; todos hipocinéticos = "Hipocinesia difusa.".
+function motilLinhas(r){
+  if (r.difusa) return ['Hipocinesia difusa.'];
+  return MOTIL_ORDEM.filter(function(n){ return r[n].length; }).map(function(n){
+    return n === 'Hipocinesia' && !r.Normal.length ? 'Hipocinesia difusa dos demais segmentos.' : n + ' ' + motilListaSegmentos(r[n]) + '.';
+  });
+}
+// Grau da disfunção sistólica pela FE e pelos cortes do campo (cuts.H/cuts.M = [preservada, leve, moderada]); null = preservada ou sem FE. Sem sexo: cortes H.
+function motilGrau(fe, sexo, cuts){
+  if (fe == null || !isFinite(fe) || !cuts) return null;
+  const c = (sexo === 'F' ? cuts.M : cuts.H) || cuts.H;
+  return fe >= c[0] ? null : fe >= c[1] ? 'leve' : fe >= c[2] ? 'moderada' : 'grave';
+}
+// Frase da função sistólica do VE (grau, há alteração segmentar, é hipocinesia difusa).
+function motilFraseFuncao(grau, seg, difusa){
+  if (!grau) return seg ? 'Função sistólica global preservada.' : 'Função sistólica global e segmentar preservadas.';
+  return !seg || difusa ? 'Hipocinesia difusa com disfunção sistólica ' + grau + '.' : 'Disfunção sistólica global ' + grau + ' por alteração da contratilidade segmentar.';
+}
+// Linhas da motilidade no achado: com hipocinesia difusa e FE reduzida a frase da função já descreve tudo.
+function motilLinhasAchado(r, grau){ return r.difusa && grau ? [] : motilLinhas(r); }
+function motilFeSegmentar(r){ return Math.max(0, Math.round(64 - r.Hipocinesia.length * MOTIL_PESO_FE.Hipocinesia - r.Acinesia.length * MOTIL_PESO_FE.Acinesia - r.Discinesia.length * MOTIL_PESO_FE.Discinesia)); }
+function motilTextoFe(r, fe){
+  const fs = motilFeSegmentar(r);
+  if (fe == null || !isFinite(fe)) return 'FE por disfunção segmentar: ' + fs + '%';
+  return 'FE por disfunção segmentar: ' + fs + '% (vs FE medida: ' + String(Math.round(fe * 10) / 10).replace('.', ',') + '%)'
+    + (fs - fe >= MOTIL_AVISO_PONTOS ? ' — FE medida bem abaixo da estimada pelos segmentos: hipocinesia difusa não marcada?' : '');
+}
+// Extras do cartão de Motilidade: botão "Demais → hipocinesia" (Normais → Hipocinesia; aviso de 5 s com Desfazer) logo abaixo da figura e,
+// com o.fe (RMC/Eco: () → FE medida | null), a linha cinza da FE por disfunção segmentar em o.linha. fig.extras() atualiza os dois.
+function motilExtras(fig, o){
+  const c = fig.cfg, E = c.estados, iN = E.findIndex(function(s){ return s.name === 'Normal'; }), iH = E.findIndex(function(s){ return s.name === 'Hipocinesia'; });
+  const normais = function(){ return c.segs.filter(function(s){ return (c.estado[s.id] || 0) === iN; }).map(function(s){ return s.id; }); };
+  const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn secondary motil-demais'; btn.textContent = 'Demais → hipocinesia';
+  btn.title = 'Passa para Hipocinesia só os segmentos marcados como Normal (Acinesia, Discinesia e Não avaliável não mudam)';
+  c.svg.insertAdjacentElement('afterend', btn);
+  const mudar = function(ids, de, para){ ids.forEach(function(id){ if ((c.estado[id] || 0) === de) c.estado[id] = para; }); fig.desenhar(); if (c.aoClicar) c.aoClicar(); };
+  btn.addEventListener('click', function(){
+    const ids = normais(); if (!ids.length) return;
+    mudar(ids, iN, iH);
+    avisoDesfazer(ids.length + (ids.length === 1 ? ' segmento passou' : ' segmentos passaram') + ' para Hipocinesia.', function(){ mudar(ids, iH, iN); });
+  });
+  const linha = o && o.fe ? document.getElementById(o.linha) : null;
+  fig.extras = function(){
+    btn.disabled = !normais().length;
+    if (linha) linha.textContent = motilTextoFe(motilResumo(c.segs, E, c.estado), o.fe());
+  };
+  fig.extras();
+}
 /* ==/COMMON:bullseye== */
-/* ==COMMON:motor-linhas== (RMC e Eco; v107/v102) — motor único das linhas automáticas dos achados: cada fonte (calculadora, bullseye) escreve UMA linha (ou mais) num campo de achado, em posição fixa, e a acompanha enquanto o médico não a editar à mão. Configuração por exame: AUTO_CFG = { ta:{chave→id do textarea}, nome:{chave→rótulo}, rot:{id do textarea→nome do achado}, ordem:{id→[chaves na ordem fixa]}, linhas:(chave)→[linhas atuais da fonte], agenda:()→ressincroniza a Conclusão, salva:()→salva o rascunho, caps:()→redesenha os recados, trocas:{chave→{ta, tipo:'troca'|'retira', normal:string|fn(linha), alt:string|fn(linhaOriginal)}}, msg:{chave→{ok, ed, vazio}} }. API: autoSync(chave, linhas, motivo, fim), autoTroca(chave, ativo, forca), autoDesfazTroca(chave), autoReligar(chave), autoStatus(chave, ligado), autoReset(), autoExporta(), autoImporta(obj), autoLinhaConhecida(taId, linha), autoEscreve(ta, valor), autoIntacta(m). */
+/* ==COMMON:motor-linhas== (RMC e Eco; v107/v102) — motor único das linhas automáticas dos achados: cada fonte (calculadora, bullseye) escreve UMA linha (ou mais) num campo de achado, em posição fixa, e a acompanha enquanto o médico não a editar à mão. Configuração por exame: AUTO_CFG = { ta:{chave→id do textarea}, nome:{chave→rótulo}, rot:{id do textarea→nome do achado}, ordem:{id→[chaves na ordem fixa]}, linhas:(chave)→[linhas atuais da fonte], agenda:()→ressincroniza a Conclusão, salva:()→salva o rascunho, caps:()→redesenha os recados, trocas:{chave→{ta, tipo:'troca'|'retira', normal:string|fn(linha), alt:string|fn(linhaOriginal), dinamica:true (alt muda a cada rodada: autoTrocaSync), nome}}, fimDoCampo:{id→fn(linha): linhas que ficam sempre no fim do campo}, msg:{chave→{ok, ed, vazio}} }. API: autoSync(chave, linhas, motivo, fim), autoTroca(chave, ativo, forca), autoTrocaSync(chave), autoTrocaReligar(chave), autoDesfazTroca(chave), autoReligar(chave), autoStatus(chave, ligado), autoCapsPadrao(religar), autoReset(), autoExporta(), autoImporta(obj), autoLinhaConhecida(taId, linha), autoEscreve(ta, valor), autoIntacta(m). */
 var AUTO_M = {}, AUTO_TROCA = {};   // AUTO_M: chave -> { ta, linhas[], editado }  ·  AUTO_TROCA: chave -> { ta, tipo, antes, depois | linhas, idx } (o que o programa trocou/retirou da frase normal; só isso é restaurado)
 function autoLog(msg){ try { if (typeof console !== 'undefined' && window.__AUTO_DEBUG) console.log('[auto] ' + msg); } catch (e) {} }
 function autoIntacta(m){ const ta = document.getElementById(m.ta); if (!ta) return false; const L = ta.value.split('\n').map(x => x.trim()); return m.linhas.length > 0 && m.linhas.every(l => L.indexOf(l) >= 0); }
@@ -3615,7 +3777,12 @@ function autoEscreve(ta, valor){
 }
 // Posição de inserção de uma linha nova: depois da última linha das chaves que a precedem na ordem fixa do campo; senão antes da primeira das que a seguem; -1 = fim.
 function autoPosicao(key, L){
-  const taId = AUTO_CFG.ta[key], ord = (AUTO_CFG.ordem || {})[taId] || [], i0 = ord.indexOf(key); if (i0 < 0) return -1;
+  const taId = AUTO_CFG.ta[key], fim = (AUTO_CFG.fimDoCampo || {})[taId], lim = fim ? L.findIndex(x => x.trim() && fim(x.trim())) : -1;
+  const p = autoPosicaoOrdem(key, taId, L);
+  return lim >= 0 && (p < 0 || p > lim) ? lim : p;   // linhas de fim do campo (ex.: diástole do VE no Eco) ficam depois das automáticas
+}
+function autoPosicaoOrdem(key, taId, L){
+  const ord = (AUTO_CFG.ordem || {})[taId] || [], i0 = ord.indexOf(key); if (i0 < 0) return -1;
   const T = L.map(x => x.trim());
   const achadas = k2 => { const m2 = AUTO_M[k2], r = []; if (m2 && m2.ta === taId) m2.linhas.forEach(l => { const i = T.indexOf(l); if (i >= 0) r.push(i); }); return r; };
   let depois = -1, antes = -1;
@@ -3659,7 +3826,7 @@ function autoTroca(key, ativo, forca){
   if (ativo && !st){
     if (c.tipo === 'troca'){
       const i = L.findIndex(x => x.trim() && ehNormal(x)); if (i < 0) return null;
-      const antes = L[i].trim(), depois = (typeof c.alt === 'function' ? c.alt(antes) : c.alt); L[i] = depois; AUTO_TROCA[key] = { ta: c.ta, tipo: 'troca', antes: antes, depois: depois };   // alt pode ser função(linhaOriginal): troca só um trecho da linha
+      const antes = L[i].trim(), depois = (typeof c.alt === 'function' ? c.alt(antes) : c.alt); L[i] = depois; AUTO_TROCA[key] = { ta: c.ta, tipo: 'troca', antes: antes, depois: depois, idx: i };   // alt pode ser função(linhaOriginal): troca só um trecho da linha
       autoEscreve(ta, L.join('\n')); return { acao: 'trocou', antes: antes, depois: depois };
     }
     const idx = [], tx = []; L.forEach((x, i) => { if (x.trim() && ehNormal(x)){ idx.push(i); tx.push(x.trim()); } });
@@ -3681,6 +3848,42 @@ function autoTroca(key, ativo, forca){
   return null;
 }
 function autoDesfazTroca(key){ return autoTroca(key, false, true); }
+// Troca DINÂMICA (trocas[chave].dinamica): a frase normal vira alt(frase original), que pode mudar a cada rodada (ex.: grau da disfunção pela FE)
+// ou voltar a ser a própria original (restaura). Atualiza a linha no mesmo lugar; linha trocada e depois editada à mão congela até ↺ Religar.
+function autoTrocaSync(key){
+  const c = AUTO_CFG.trocas && AUTO_CFG.trocas[key]; if (!c) return null;
+  const ta = document.getElementById(c.ta); if (!ta) return null;
+  const st = AUTO_TROCA[key];
+  if (!st){
+    const ehNormal = typeof c.normal === 'function' ? c.normal : function(x){ return x.trim() === c.normal; };
+    const lin = ta.value.split('\n').find(x => x.trim() && ehNormal(x));
+    return lin && c.alt(lin.trim()) !== lin.trim() ? autoTroca(key, true) : null;
+  }
+  if (autoTrocaCongelada(key)) return null;
+  const novo = c.alt(st.antes);
+  if (novo === st.antes) return autoTroca(key, false);
+  if (novo === st.depois) return null;
+  const L = ta.value.split('\n'), i = L.findIndex(x => x.trim() === st.depois);
+  L[i] = novo; st.depois = novo; st.idx = i;
+  autoEscreve(ta, L.join('\n')); return { acao: 'trocou', antes: st.antes, depois: novo };
+}
+// A frase trocada (troca dinâmica) foi editada ou apagada à mão?
+function autoTrocaCongelada(key){
+  const st = AUTO_TROCA[key], c = AUTO_CFG.trocas && AUTO_CFG.trocas[key];
+  if (!st || st.tipo !== 'troca' || !c || !c.dinamica) return false;
+  const ta = document.getElementById(st.ta);
+  return !!ta && ta.value.split('\n').every(x => x.trim() !== st.depois);
+}
+// ↺ Religar da frase trocada: volta a linha automática na posição em que estava (a editada fica para o médico apagar).
+function autoTrocaReligar(key){
+  const st = AUTO_TROCA[key], c = AUTO_CFG.trocas[key], ta = st && document.getElementById(st.ta); if (!ta) return;
+  const L = ta.value.split('\n'), novo = c.alt(st.antes);
+  L.splice(Math.min(st.idx == null ? L.length : st.idx, L.length), 0, novo);
+  if (novo === st.antes) delete AUTO_TROCA[key]; else { st.depois = novo; st.idx = L.indexOf(novo); }
+  autoEscreve(ta, L.join('\n').replace(/^\n+/, ''));
+  if (AUTO_CFG.caps) AUTO_CFG.caps();
+  if (AUTO_CFG.salva) AUTO_CFG.salva();
+}
 // Texto de status do cartão da fonte (mesmos textos em todos os exames; cfg.msg[chave] troca ok/ed/vazio).
 function autoStatus(key, ligado){
   const m = AUTO_M[key], g = (AUTO_CFG.msg && AUTO_CFG.msg[key]) || {};
@@ -3695,6 +3898,36 @@ function autoReligar(k){
   if (novas.length) autoSync(k, novas, 'religar', true); else delete AUTO_M[k];   // linha nova ao fim; a linha editada, se ainda existir, fica para o médico apagar
   if (AUTO_CFG.caps) AUTO_CFG.caps();
   if (AUTO_CFG.salva) AUTO_CFG.salva();
+}
+// Recados sob os campos dos achados (div.auto-cap#cap-<id>, um por campo de AUTO_CFG.rot): linha automática · linha editada à mão (↺ Religar) ·
+// frase trocada editada à mão (↺ Religar). religar(chave) = o Religar do exame. Devolve { id do campo: caixa } para o exame somar os recados próprios.
+function autoCapsBox(taId){
+  let box = document.getElementById('cap-' + taId);
+  if (!box){ const ta = document.getElementById(taId); if (!ta) return null; box = document.createElement('div'); box.id = 'cap-' + taId; box.className = 'auto-cap'; ta.insertAdjacentElement('afterend', box); }
+  return box;
+}
+function autoBotaoReligar(acao, titulo){
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'btn secondary'; b.textContent = '↺ Religar';
+  b.title = titulo || 'Acrescenta uma linha nova ao fim do campo; a linha editada fica para você apagar'; b.addEventListener('click', acao);
+  return b;
+}
+function autoCapsPadrao(religar){
+  const boxes = {};
+  Object.keys(AUTO_CFG.rot).forEach(function(taId){
+    const box = autoCapsBox(taId); if (!box) return;
+    box.innerHTML = ''; boxes[taId] = box;
+    const span = function(cls, txt, botao){ const d = document.createElement('span'); d.className = cls; d.appendChild(document.createTextNode(txt)); if (botao) d.appendChild(botao); box.appendChild(d); };
+    Object.keys(AUTO_M).forEach(function(k){
+      const m = AUTO_M[k]; if (m.ta !== taId) return;
+      if (m.editado) span('ed', '✎ Linha (' + AUTO_CFG.nome[k] + ') editada à mão — o texto não acompanha mais a calculadora. ', autoBotaoReligar(function(){ religar(k); }));
+      else if (m.linhas.length) span('ok', '● Linha automática: ' + AUTO_CFG.nome[k]);
+    });
+    Object.keys(AUTO_TROCA).forEach(function(k){
+      if (AUTO_TROCA[k].ta === taId && autoTrocaCongelada(k))
+        span('ed', '✎ Frase (' + (AUTO_CFG.trocas[k].nome || AUTO_CFG.nome[k]) + ') editada à mão — não acompanha mais. ', autoBotaoReligar(function(){ autoTrocaReligar(k); }, 'Põe a frase automática de volta no lugar; a frase editada fica para você apagar'));
+    });
+  });
+  return boxes;
 }
 function autoReset(){ AUTO_M = {}; AUTO_TROCA = {}; }
 function autoExporta(){
@@ -3729,7 +3962,6 @@ document.addEventListener('input', ev => {
    Cliques e trocas de campo valem na hora; digitação, 0,5 s depois (ou ao sair do campo). ---- */
 const AUTO_CHAVES = ['motilidade', 'realce', 'perfusao-bullseye', 'mbf-quant', 'mbf-padrao', 'sso', 'fluxosvolumes', 'mapas-t1', 'mapas-t2', 'mapas-t2e'];
 const AUTO_GRUPOS = { mbf: ['mbf-quant', 'mbf-padrao'], mapas: ['mapas-t1', 'mapas-t2', 'mapas-t2e'] };
-const AUTO_EXTRA = { 'mapas-ecv': { pai: 'mapas-t1', ativo: function(){ return typeof window.mapaEcvNaLinha === 'function' && window.mapaEcvNaLinha(); } } };   // a linha do Mapa T1 pode levar o ECV: então a frase normal do ECV também sai
 function autoNormalDe(achadoId, i){ return function(l){ const it = ACHADOS.find(function(a){ return a.id === achadoId; }); return !!it && normLinha(l) === normLinha(it.options[i]); }; }
 const AUTO_MSG_ED = '✎ Linha editada à mão no achado — não acompanha mais esta calculadora.';
 const AUTO_CFG = {
@@ -3744,12 +3976,11 @@ const AUTO_CFG = {
   salva: function(){ scheduleSave(); },
   caps: function(){ autoCaps(); },
   trocas: {
-    'motilidade': { ta: 'field-ve', tipo: 'troca', normal: function(l){ return /Função sistólica global e segmentar preservadas/i.test(l); }, alt: function(l){ return l.replace(/global e segmentar preservadas/i, 'global preservada'); } },   // com segmento alterado: "…global e segmentar preservadas." vira "…global preservada."; volta ao normalizar
+    'motilidade': veTrocaFuncao(),   // 0.10.12: "…global e segmentar preservadas." vira a frase da função (bullseye + FE + sexo), recalculada a cada rodada (COMMON:familia-rmceco)
     'realce': { ta: 'field-realce', tipo: 'retira', restaura: 'sempre', normal: autoNormalDe('realce', 0) },
     'perfusao-bullseye': { ta: 'field-perfusao', tipo: 'retira', normal: autoNormalDe('perfusao', 0) },
     'fluxosvolumes': { ta: 'field-valvulas', tipo: 'retira', restaura: 'conhecidas', quando: function(){ return typeof window.fvAutoLinhas === 'function' && window.fvAutoLinhas().interp; }, normal: autoNormalDe('valvulas', 0) },   // só sai com interpretação (grau de regurgitação / shunt); volta se o campo ficar só com linhas automáticas
     'mapas-t1': { ta: 'field-realce', tipo: 'retira', restaura: 'sempre', normal: autoNormalDe('realce', 6) },
-    'mapas-ecv': { ta: 'field-realce', tipo: 'retira', restaura: 'sempre', normal: autoNormalDe('realce', 7) },
     'mapas-t2': { ta: 'field-realce', tipo: 'retira', restaura: 'sempre', normal: autoNormalDe('realce', 8) },
     'mapas-t2e': { ta: 'field-realce', tipo: 'retira', restaura: 'sempre', normal: autoNormalDe('realce', 9) }
   },
@@ -3779,7 +4010,7 @@ let AUTO_PAUSA = 0, AUTO_SEM = {}, AUTO_TIMERS = {};   // AUTO_SEM: troca "desfe
 function autoMarcado(id){ const e = document.getElementById(id); return !!(e && e.checked); }
 function autoLinhasDe(k){
   switch (k){
-    case 'motilidade': return autoMarcado('bullseye-ativar') ? montarLinhasMotilidade() : [];
+    case 'motilidade': return veFuncaoAtual().linhas;
     case 'realce': { if (!autoMarcado('bullseye-realce-ativar')) return []; const f = montarFraseRealce(); return f ? [f] : []; }
     case 'perfusao-bullseye': { if (!autoMarcado('calc-mbf-ativar')) return []; const f = bullseyePerfFrase(); return f ? [f] : []; }
     case 'mbf-quant': return (autoMarcado('calc-mbf-ativar') && autoMarcado('mbf-quant-ativar') && typeof window.mbfAutoLinhas === 'function') ? window.mbfAutoLinhas('quant') : [];
@@ -3820,8 +4051,8 @@ function autoAplica(k, semTroca){
   const antes = ta.value, L = autoLinhasDe(k);
   autoSync(k, L);
   const m = AUTO_M[k], ativo = L.length > 0 || !!(m && m.editado && m.linhas.length), c = AUTO_CFG.trocas[k];   // linha editada à mão ainda no campo: a frase normal continua fora
-  autoTrocaFluxo(k, ativo && (!c || !c.quando || c.quando()), semTroca);
-  Object.keys(AUTO_EXTRA).forEach(function(e){ if (AUTO_EXTRA[e].pai === k) autoTrocaFluxo(e, ativo && AUTO_EXTRA[e].ativo(), semTroca); });
+  if (c && c.dinamica){ if (!semTroca) autoTrocaSync(k); }   // frase da função do VE: acompanha bullseye, FE e sexo (sem aviso)
+  else autoTrocaFluxo(k, ativo && (!c || !c.quando || c.quando()), semTroca);
   return ta.value !== antes;
 }
 function autoPosRodada(mudou, realce){
@@ -3885,16 +4116,6 @@ function autoMigraAplic(ap){
 function rmcReligar(k){ autoReligar(k); if (AUTO_CFG.ta[k] === 'field-realce' && typeof rtcOrdena === 'function') rtcOrdena(); autoCaps(); }
 function autoIrAoCampo(id){ const ta = document.getElementById(id); if (!ta) return; try { ta.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} ta.focus(); }
 document.addEventListener('click', function(ev){ const a = ev.target.closest && ev.target.closest('a.auto-ir'); if (a){ ev.preventDefault(); autoIrAoCampo(a.getAttribute('data-ir')); } });
-function autoCapsBox(taId){
-  let box = document.getElementById('cap-' + taId);
-  if (!box){ const ta = document.getElementById(taId); if (!ta) return null; box = document.createElement('div'); box.id = 'cap-' + taId; box.className = 'auto-cap'; ta.insertAdjacentElement('afterend', box); }
-  return box;
-}
-function autoBotaoReligar(k){
-  const b = document.createElement('button'); b.type = 'button'; b.className = 'btn secondary'; b.textContent = '↺ Religar';
-  b.title = 'Acrescenta uma linha nova ao fim do campo; a linha editada fica para você apagar'; b.addEventListener('click', function(){ rmcReligar(k); });
-  return b;
-}
 function autoPintaCartao(c){
   const el = document.getElementById(c.st); if (!el) return;
   const lig = c.ativar ? autoMarcado(c.ativar) : true;
@@ -3905,29 +4126,14 @@ function autoPintaCartao(c){
   const st = autoStatus(ed.length ? ed[0] : (com.length ? com[0] : c.keys[0]), true);
   el.className = st.cls;
   el.appendChild(document.createTextNode(st.texto));
-  ed.forEach(function(k){ el.appendChild(autoBotaoReligar(k)); });
+  ed.forEach(function(k){ el.appendChild(autoBotaoReligar(function(){ rmcReligar(k); })); });
   if (ed.length || com.length){
     const a = document.createElement('a'); a.className = 'auto-ir'; a.href = '#'; a.setAttribute('data-ir', AUTO_CFG.ta[(ed.length ? ed : com)[0]]); a.textContent = 'ir ao campo';
     el.appendChild(a);
   }
 }
 function autoCaps(){
-  const porTa = {};
-  Object.keys(AUTO_M).forEach(function(k){ const m = AUTO_M[k]; (porTa[m.ta] = porTa[m.ta] || []).push(k); });
-  Object.keys(AUTO_CFG.rot).forEach(function(taId){
-    const box = autoCapsBox(taId); if (!box) return;
-    box.innerHTML = '';
-    (porTa[taId] || []).forEach(function(k){
-      const m = AUTO_M[k];
-      if (m.editado){
-        const d = document.createElement('span'); d.className = 'ed';
-        d.appendChild(document.createTextNode('✎ Linha (' + AUTO_CFG.nome[k] + ') editada à mão — o texto não acompanha mais a calculadora. '));
-        d.appendChild(autoBotaoReligar(k)); box.appendChild(d);
-      } else if (m.linhas.length){
-        const d = document.createElement('span'); d.className = 'ok'; d.textContent = '● Linha automática: ' + AUTO_CFG.nome[k]; box.appendChild(d);
-      }
-    });
-  });
+  autoCapsPadrao(rmcReligar);
   AUTO_CARTOES.forEach(autoPintaCartao);
 }
 
@@ -4038,7 +4244,7 @@ const MEASURES = [
     { id:'m-ve-vdf', label:'Volume diastólico final', unit:'mL', type:'num', limMin:30, limMax:600, refH:'< 204 mL', refM:'< 158 mL' },
     { id:'m-ve-vsf', label:'Volume sistólico final', unit:'mL', type:'num', limMin:5, limMax:400, refH:'< 88 mL', refM:'< 63 mL' },
     { id:'m-ve-ve', label:'Volume ejetivo', unit:'mL', type:'calc', refH:'> 53 mL', refM:'> 45 mL' },
-    { id:'m-ve-fe', label:'Fração de ejeção', unit:'%', type:'calc', refH:'> 51%', refM:'> 54%' },
+    { id:'m-ve-fe', label:'Fração de ejeção', unit:'%', type:'calc', refH:'> 51%', refM:'> 54%', cuts:{ reverse:true, H:[51.9,40.9,29.9], M:[53.9,40.9,29.9] } },   // cortes = Eco (grau da disfunção sistólica no achado do VE)
     { id:'m-ve-massa', label:'Massa', unit:'g', type:'num', limMin:20, limMax:400, refH:'< 150 g', refM:'< 101 g' },
     { id:'m-ve-vdfi', label:'Vol. diast. indexado', unit:'mL/m²', type:'calc', refH:'< 102 mL/m²', refM:'< 90 mL/m²' },
     { id:'m-ve-massaindex', label:'Massa indexada', unit:'g/m²', type:'calc', refH:'< 72 g/m²', refM:'< 56 g/m²' },
@@ -4163,15 +4369,6 @@ function scParaCalculo(){
 }
 const CALC_ROW_IDS = [];
 MEASURES.forEach(g => g.rows.forEach(r => { if (r.type === 'calc') CALC_ROW_IDS.push(r.id); }));
-function calcManual(e){ return !!e && e.value.trim() !== '' && e.value !== (e.dataset.auto || ''); }
-function marcaManual(e){ if (e) e.classList.toggle('man', calcManual(e)); }
-function refreshManual(){ CALC_ROW_IDS.forEach(id => marcaManual(document.getElementById(id))); }
-function setCalc(id, text){
-  const e = document.getElementById(id);
-  if (e){ const man = calcManual(e); e.dataset.auto = text; if (man){ marcaManual(e); return; } }   // decide ANTES de trocar o automático
-  setVal(id, text);
-  marcaManual(e);
-}
 document.addEventListener('input', function(ev){ const t = ev.target; if (t && t.classList && t.classList.contains('calc-field') && CALC_ROW_IDS.indexOf(t.id) >= 0) marcaManual(t); });
 document.addEventListener('change', function(ev){
   const t = ev.target;
@@ -4274,7 +4471,7 @@ document.getElementById('indicacao-add').addEventListener('change', function(){
   this.value = '';
   scheduleSave();
 });
-/* ==COMMON:familia-rmceco== (só RMC/Eco; funções idênticas) */
+/* ==COMMON:familia-rmceco== (só RMC/Eco; funções idênticas; 0.10.12: função sistólica do VE) */
 // Texto de saída pro Ritmo: quando "Outros" está selecionado, usa o texto livre digitado no campo
 // companheiro em vez da palavra "Outros" (que não diz nada por si só) — mesmo padrão já usado no
 // Magneto ("Outro (especificar)").
@@ -4361,6 +4558,98 @@ function motilidadeAtivaComMarca(){
   const ativo = document.getElementById('bullseye-ativar').checked;
   return ativo && Object.values(bullseyeMotilState).some(v => v > 0);
 }
+// 0.10.12 — função sistólica do VE (RMC e Eco). A frase "Função sistólica global e segmentar preservadas." do achado do VE vira a frase de
+// motilFraseFuncao (grau pela FE do campo m-ve-fe e pelos cortes dele; com "Sem valores de referência", sempre preservada); as linhas da
+// motilidade saem de motilLinhasAchado. VE_MOTIL_FIG = figura do bullseye de Motilidade (o exame a define ao criá-la).
+var VE_MOTIL_FIG = null;
+const VE_FUNCAO_NORMAL = /Função sistólica global e segmentar preservadas\./i;
+function veGrauFe(){
+  if (semRef()) return null;
+  let cuts = null; MEASURES.forEach(g => g.rows.forEach(r => { if (r.id === 'm-ve-fe') cuts = r.cuts; }));
+  return motilGrau(num('m-ve-fe'), val('h-sexo'), cuts);
+}
+function veFuncaoAtual(){
+  const c = VE_MOTIL_FIG && VE_MOTIL_FIG.cfg, ligado = !!c && document.getElementById('bullseye-ativar').checked;
+  const r = c ? motilResumo(c.segs, c.estados, c.estado) : null, grau = veGrauFe();
+  return { r: r, grau: grau, linhas: ligado ? motilLinhasAchado(r, grau) : [], frase: motilFraseFuncao(grau, ligado && r.alterados > 0, ligado && r.difusa) };
+}
+// Troca dinâmica (COMMON:motor-linhas) da frase normal do VE pela frase da função; nome = rótulo do recado "editada à mão".
+function veTrocaFuncao(){ return { ta: 'field-ve', tipo: 'troca', dinamica: true, nome: 'Função sistólica', normal: function(l){ return VE_FUNCAO_NORMAL.test(l); }, alt: function(l){ return l.replace(VE_FUNCAO_NORMAL, veFuncaoAtual().frase); } }; }
+// Frases da função escolhidas no menu do VE → Conclusão (aliases dos dicionários da Conclusão): [frase do achado, frase da Conclusão].
+const VE_FUNCAO_CONCL = [].concat.apply([], ['leve', 'moderada', 'grave'].map(function(g){ return [
+  ['Hipocinesia difusa com disfunção sistólica ' + g + '.', 'Ventrículo esquerdo com hipocinesia difusa e disfunção sistólica ' + g + '.'],
+  ['Disfunção sistólica global ' + g + ' por alteração da contratilidade segmentar.', 'Ventrículo esquerdo com disfunção sistólica ' + g + '.']]; }));
+// Cartão de Motilidade: prévia, botão "Demais → hipocinesia" e linha da FE por disfunção segmentar (abaixo de #bullseye-motil-st).
+function veMotilCartao(fig){
+  VE_MOTIL_FIG = fig;
+  const st = document.getElementById('bullseye-motil-st'), fe = document.createElement('div');
+  fe.id = 'bullseye-motil-fe'; fe.className = 'motil-feseg'; st.insertAdjacentElement('afterend', fe);
+  motilExtras(fig, { fe: function(){ return num('m-ve-fe'); }, linha: 'bullseye-motil-fe' });
+}
+function vePreviaMotil(){
+  const c = VE_MOTIL_FIG.cfg, L = motilLinhas(motilResumo(c.segs, c.estados, c.estado));
+  document.getElementById('bullseye-motil-preview').textContent = L.length ? L.join('\n') : 'Nenhuma alteração marcada.';
+}
+// Gatilhos da frase da função: FE digitada, sexo e "Sem valores de referência" (a FE recalculada chega pelo setCalc, acima).
+function veFuncaoGatilhos(aoMudar){
+  document.addEventListener('input', function(ev){ if (ev.target && ev.target.id === 'm-ve-fe') aoMudar(); });
+  document.getElementById('h-sexo').addEventListener('change', aoMudar);
+  document.addEventListener('sem-ref', aoMudar);
+}
+function calcManual(e){ return !!e && e.value.trim() !== '' && e.value !== (e.dataset.auto || ''); }
+function marcaManual(e){ if (e) e.classList.toggle('man', calcManual(e)); }
+function refreshManual(){ CALC_ROW_IDS.forEach(id => marcaManual(document.getElementById(id))); }
+function setCalc(id, text){
+  const e = document.getElementById(id);
+  if (e){ const man = calcManual(e); e.dataset.auto = text; if (man){ marcaManual(e); return; } }   // decide ANTES de trocar o automático
+  setVal(id, text);
+  marcaManual(e);
+  if (id === 'm-ve-fe') veFuncaoMudou();   // 0.10.12: FE recalculada → frase da função sistólica do VE (função de cada exame)
+}
+// A grade só vale (texto final/RTF/PDF/figura) depois de "Incluir no laudo" (digitar NÃO inclui nada)
+// E com pelo menos 1 segmento preenchido.
+function parietalGridPreenchida(){
+  return PARIETAL_IDS.some(id => val(id) !== '');
+}
+function parietalGridAtiva(){
+  return espIncluido && parietalGridPreenchida();
+}
+function bullseyeRenderEsp(){ bullseyeFigEsp.desenhar(); }
+// ---- Marcação de campos importados: destaque visual + contador ao vivo + barreira suave ----
+function aplicarDestaqueImportados(){
+  IMPORTED_FIELD_IDS.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.add('campo-importado');
+    const evs = ['input', 'change', 'click', 'keydown'];   // revisado = editou OU clicou no campo (mesmo sem alterar) OU usou o teclado nele (Tab/Shift não contam)
+    const limpar = (ev) => {
+      if (ev && ev.type === 'keydown' && /^(Tab|Shift)$/.test(ev.key)) return;
+      el.classList.remove('campo-importado');
+      IMPORTED_FIELD_IDS.delete(id);
+      evs.forEach(t => el.removeEventListener(t, limpar));
+      atualizarContadorImportados();
+    };
+    evs.forEach(t => el.addEventListener(t, limpar));
+  });
+  atualizarContadorImportados();
+}
+function atualizarContadorImportados(){
+  const counter = document.getElementById('importCounter');
+  const n = IMPORTED_FIELD_IDS.size;
+  counter.style.display = n ? 'block' : 'none';
+  if (n) counter.textContent = `${n} campo(s) importado(s) ainda não revisado(s) — clique em cada um (mesmo sem alterar) para marcar como revisado.`;
+}
+function confirmarSeImportadosPendentes(){
+  if (IMPORTED_FIELD_IDS.size === 0) return true;
+  return confirm(msgImportadosPendentes(IMPORTED_FIELD_IDS.size));
+}
+function buildBullseyeMotilidadeSvg(){
+  return !motilidadeAtivaComMarca() ? '' : bullseyeFiguraPdf('Motilidade (VE)', bullseyeFigMotil.cfg);
+}
+function capitalizeFirst(s){
+  return s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+}
+function bullseyeRenderMotil(){ bullseyeFigMotil.desenhar(); }
 /* ==/COMMON:familia-rmceco== */
 
 const MEASURE_INPUT_IDS = [];
@@ -4377,15 +4666,7 @@ function parietalRow(prefixLabel, ids, labels){
   if (parts.length === 0) return null;
   return '  ' + prefixLabel + ': ' + parts.join('; ');
 }
-// A grade só vale (texto final/RTF/PDF/figura) depois de "Incluir no laudo" (digitar NÃO inclui nada)
-// E com pelo menos 1 segmento preenchido.
-function parietalGridPreenchida(){
-  return PARIETAL_IDS.some(id => val(id) !== '');
-}
 let espIncluido = false;
-function parietalGridAtiva(){
-  return espIncluido && parietalGridPreenchida();
-}
 function espAtualizarUI(){
   const tem = parietalGridPreenchida();
   ['m-ve-espsept','m-ve-pp'].forEach(function(id){ const e = document.getElementById(id); if (e) e.placeholder = tem ? '—' : ''; });   // 0.10.10: grade segmentar preenchida → "—" cinza nos campos de espessura (só marca visual; saídas inalteradas)
@@ -4433,28 +4714,19 @@ const bullseyeSegEsp = bullseyeBuildSegments(110,110);
 const bullseyeSegRealce = bullseyeBuildSegments(110,110);
 const bullseyeMotilState = {}; bullseyeSegMotil.forEach(s => bullseyeMotilState[s.id]=0);
 const bullseyeRealceState = {}; bullseyeSegRealce.forEach(s => bullseyeRealceState[s.id]=0);
-// Linhas de Motilidade numa função só: a prévia e a linha que o achado recebe sozinho (motor das linhas automáticas) usam o mesmo texto (como em montarFraseRealce).
-function montarLinhasMotilidade(){
-  const grupos = {};
-  bullseyeSegMotil.forEach(seg => {
-    const nome = BULLSEYE_STATES[bullseyeMotilState[seg.id]].name;
-    if (nome==='Normal') return;
-    grupos[nome] = grupos[nome] || [];
-    grupos[nome].push(seg);
-  });
-  return Object.keys(grupos).map(nome => singularizarSegmento(nome+' dos segmentos '+agruparSegmentosPorParede(grupos[nome])+'.', grupos[nome].length));
-}
 const bullseyeFigMotil = bullseyeFigura({
   svg: document.getElementById('bullseye-motil-svg'), chips: document.getElementById('bullseye-mode-buttons'),
   segs: bullseyeSegMotil, estados: BULLSEYE_STATES, estado: bullseyeMotilState, fonte: 9, fontePdf: 8, adiar: true,
   aoMudar: function(){
-    const linhas = montarLinhasMotilidade();
-    document.getElementById('bullseye-motil-preview').textContent = linhas.length ? linhas.join('\n') : 'Nenhuma alteração marcada.';
-    autoRodar('motilidade', true);   // a(s) linha(s) do achado do VE acompanham o bullseye
+    vePreviaMotil();
+    autoRodar('motilidade', true);   // o achado do VE acompanha o bullseye (linhas da motilidade + frase da função)
   },
   aoClicar: function(){ scheduleSave(); }
 });
-function bullseyeRenderMotil(){ bullseyeFigMotil.desenhar(); }
+veMotilCartao(bullseyeFigMotil);   // botão "Demais → hipocinesia" + FE por disfunção segmentar (COMMON:familia-rmceco)
+// FE (digitada ou recalculada), sexo e "Sem valores de referência" mudam a frase da função sistólica no achado do VE.
+function veFuncaoMudou(){ if (VE_MOTIL_FIG) VE_MOTIL_FIG.extras(); autoRodar('motilidade'); }
+veFuncaoGatilhos(veFuncaoMudou);
 const bullseyeFigRealce = bullseyeFigura({
   svg: document.getElementById('bullseye-realce-svg'), chips: document.getElementById('bullseye-realce-mode-buttons'),
   segs: bullseyeSegRealce, estados: REALCE_STATES, estado: bullseyeRealceState, fonte: 7, fontePdf: 6, adiar: true,
@@ -4526,7 +4798,6 @@ const bullseyeFigEsp = bullseyeFigura({
     titulo: function(seg){ const mm = outNum(val(seg.parietalId)); return seg.nomeCompleto + ': ' + (mm ? mm + 'mm' : '—'); }
   }
 });
-function bullseyeRenderEsp(){ bullseyeFigEsp.desenhar(); }
 document.getElementById('bullseye-ativar').addEventListener('change', function(){
   document.getElementById('bullseye-motil-panel').style.display = this.checked ? 'block' : 'none';
   autoRodar('motilidade', true);
@@ -4589,22 +4860,14 @@ MEASURES.forEach(g => g.rows.forEach(r => { if (r.type === 'calc') document.getE
 /* ======================================================================
    ACHADOS — dicionário de frases por achado
 ====================================================================== */
-const OBSERVACOES = { id:"obs", title:"Observações", semPadrao:true, options:[
-  "Exame de boa qualidade técnica.",
-  "Exame de regular qualidade técnica, com artefatos de movimento/respiratórios.",
-  "Exame realizado em caráter de urgência.",
-  "Imagens obtidas sem sincronização respiratória adequada.",
-  "Paciente em condições clínicas desfavoráveis durante o exame.",
-  "Exame limitado por arritmia durante a aquisição.",
-  "Exame realizado com monitoramento anestésico, sem intercorrências."
-]};
-
 const ACHADOS = [
   { id:"ve", title:"Ventrículo Esquerdo", semPadrao:true, options:[
     "Volumes e espessuras normais.",
     "Função sistólica global e segmentar preservadas.",
     "Dilatado e hipertrófico.",
-    "com disfunção sistólica leve/moderada/grave."
+    "com disfunção sistólica leve/moderada/grave.",
+    "Hipocinesia difusa com disfunção sistólica leve/moderada/grave.",
+    "Disfunção sistólica global leve/moderada/grave por alteração da contratilidade segmentar."
   ] },
   // sempreNaConclusao: o VD entra sempre no "Incluir todos na Conclusão", mesmo quando normal —
   // diferente de VE/AE/AD/Válvulas/Pericárdio, que continuam sendo pulados do lote quando normais (ver
@@ -4703,7 +4966,7 @@ function condicionalDeveMostrar(gatilhoKey, tecnicaCompleta, valorCampo){
 const RTC_OPC = ACHADOS.find(function(a){ return a.id === 'realce'; }).options;
 const RTC_SEQ = [   // ordem fixa no achado (v107): realce · mapa T1 (+ECV) · edema T2/STIR · mapa T2 · T2*
   { k: 'rt',  gate: /sequências de realce tardio/i,       linhas: [RTC_OPC[0]] },
-  { k: 'map', gate: /mapas (?:paramétricos|de relaxometria)/i,             linhas: [RTC_OPC[6], RTC_OPC[8]] },   // v110: "Volume extracelular preservado." (RTC_OPC[7]) fica só no menu
+  { k: 'map', gate: /mapas (?:paramétricos|de relaxometria)/i,             linhas: [] },   // 0.10.12: Mapa T1 e Mapa T2 normais NÃO entram sozinhos (só a linha automática, quando o valor é digitado); v110: "Volume extracelular preservado." (RTC_OPC[7]) fica só no menu
   { k: 't2',  gate: /sequências ponderadas em T2\/STIR/i, linhas: [RTC_OPC[4]] },
   { k: 'fer', gate: /mapa T2\*/i,                         linhas: [RTC_OPC[9]] }
 ];
@@ -4726,7 +4989,7 @@ function rtcGrupo(l){
 // v110: só é "do realce" (grupo 0) a linha que fala de realce; qualquer outra linha não reconhecida é do médico e fica onde ele a pôs.
 function rtcGrupoConhecido(l){ const g = rtcGrupo(l); return (g > 0 || /realce|anula[çc][ãa]o|correspondendo a aproximadamente/i.test(l)) ? g : null; }
 function rtcTemRt(){ return rtcAtivos().rt || /realce tardio/i.test(val('field-realce')); }
-function rtcTemCaract(){ const on = rtcAtivos(); return !!(on.t2 || on.map || on.fer || val('field-realce').split('\n').some(function(l){ return l.trim() && rtcGrupo(l) > 0; })); }
+function rtcTemCaract(){ const on = rtcAtivos(); return !!(on.t2 || on.fer || val('field-realce').split('\n').some(function(l){ return l.trim() && rtcGrupo(l) > 0; })); }
 // Título da seção/caixa: só realce → "Realce tardio"; realce + caracterização → combinado; só caracterização → "Caracterização tecidual".
 function rtcTituloCaixa(){ return rtcTemRt() ? (rtcTemCaract() ? 'Realce tardio e caracterização tecidual' : 'Realce tardio') : 'Caracterização tecidual'; }
 function rtcTitulo(){
@@ -4873,7 +5136,7 @@ ACHADOS.forEach(function(it){ if (it.condicional) GATE_PADRAO[it.condicional] = 
 // normal, excl: true = as opções do slot se excluem entre si }. Ao escolher uma opção do slot pelo menu (ou aplicar uma calculadora), a frase
 // normal sai (e, se excl, as outras do mesmo slot também) e a nova entra NO LUGAR, com Desfazer — só se a frase retirada ainda estiver intacta.
 const SLOTS = {
-  ve: [{ o: [0, 2], n: 0 }, { o: [1, 3], n: 1 }],               // morfologia normal ↔ alterada · função preservada ↔ disfunção
+  ve: [{ o: [0, 2], n: 0 }, { o: [1, 3, 4, 5], n: 1 }],         // morfologia normal ↔ alterada · função preservada ↔ disfunção (0.10.12: + as frases da função sistólica)
   vd: [{ o: [0, 1], n: 0, excl: true }],
   ae: [{ o: [0, 1, 2], n: 0, excl: true }],                      // normal · limítrofe · aumentado: um de cada vez
   ad: [{ o: [0, 1], n: 0, excl: true }],
@@ -4954,7 +5217,6 @@ function buildAchadoBlock(item, container){
   textarea.addEventListener('input', function(){ scheduleSave(); });
 }
 
-buildAchadoBlock(OBSERVACOES, document.getElementById('observacoes-root'));
 
 /* ======================================================================
    MAGNETO + TÉCNICA — únicos do RMC.
@@ -4975,6 +5237,12 @@ document.getElementById('tecnica_add').addEventListener('change', function(){
   this.value = '';
   scheduleSave();
 });
+// 0.10.12: as Observações viraram frases da Técnica. Laudo/rascunho antigo: o texto das Observações entra no fim da Técnica (sem repetir linha).
+function tecnicaAcrescenta(texto){
+  const L = val('tecnica_texto').split('\n').filter(x => x.trim());
+  String(texto).split('\n').map(x => x.trim()).filter(Boolean).forEach(x => { if (!frasePresente(L.join('\n'), x)) L.push(x); });
+  setVal('tecnica_texto', L.join('\n'));
+}
 document.getElementById('sel-magneto').addEventListener('change', function(){
   if (!this.value) return;
   const texto = this.value === '__outro__' ? '' : this.value;
@@ -6086,34 +6354,17 @@ const MBF_SEGMENTOS = [
     const por = { t1: [], t2: [], t2e: [] };
     const ref = mapaRefAtual();
     const refT1 = ref ? ref.t1 : '950-1050';
-    const refEcv = ref ? ref.ecv : '24-29';
     const refT2 = ref ? ref.t2 : '45-55';
     const refT2e = ref ? ref.t2e : '>20';
-    if (t2.value){
-      const t2Alterado = acimaDoRange(t2.value, refT2);
-      por.t2.push(t2Alterado
-        ? 'Mapa T2 com sinais de edema difuso (T2: ' + outNum(t2.value) + ' ms; N: ' + refT2 + ').'
-        : 'Mapa T2 sem sinais de edema difuso (T2: ' + outNum(t2.value) + ' ms; N: ' + refT2 + ').');
-    }
-    if (t1.value){
-      const t1Alterado = acimaDoRange(t1.value, refT1);
-      let l = t1Alterado
-        ? 'Mapa T1 com sinais de fibrose intersticial (T1: ' + outNum(t1.value) + ' ms; N: ' + refT1 + ')'
-        : 'Mapa T1 sem sinais de fibrose intersticial (T1: ' + outNum(t1.value) + ' ms; N: ' + refT1 + ')';
-      l += '.';
-      por.t1.push(l);
-    }
-    if (t2e.value){
-      const t2eAlterado = foraDoRange(t2e.value, refT2e);
-      por.t2e.push(t2eAlterado
-        ? 'Mapa T2* com evidência de deposição anormal de ferro no miocárdio (T2*: ' + outNum(t2e.value) + ' ms; N: ' + refT2e + ').'
-        : 'Mapa T2* sem evidência de deposição anormal de ferro no miocárdio (T2*: ' + outNum(t2e.value) + ' ms; N: ' + refT2e + ').');
-    }
+    // 0.10.12 — "Sem valores de referência": T1 e T2 na redação normal e sem o "N:" (o T2* segue o critério clínico de ferro, só sem o "N:")
+    const sr = semRef(), n = function(r){ return sr ? '' : '; N: ' + r; };
+    if (t2.value) por.t2.push('Mapa T2 ' + (!sr && acimaDoRange(t2.value, refT2) ? 'com' : 'sem') + ' sinais de edema difuso (T2: ' + outNum(t2.value) + ' ms' + n(refT2) + ').');
+    if (t1.value) por.t1.push('Mapa T1 ' + (!sr && acimaDoRange(t1.value, refT1) ? 'com' : 'sem') + ' sinais de fibrose intersticial (T1: ' + outNum(t1.value) + ' ms' + n(refT1) + ').');
+    if (t2e.value) por.t2e.push('Mapa T2* ' + (foraDoRange(t2e.value, refT2e) ? 'com' : 'sem') + ' evidência de deposição anormal de ferro no miocárdio (T2*: ' + outNum(t2e.value) + ' ms' + n(refT2e) + ').');
     return por;
   }
   function montarLinhas(){ const p = montarPorChave(); return p.t1.concat(p.t2, p.t2e); }   // ordem do achado: Mapa T1 (+ECV), Mapa T2, T2*
   window.mapaAutoLinhas = function(k){ const p = montarPorChave(); return k === 'mapas-t1' ? p.t1 : k === 'mapas-t2' ? p.t2 : p.t2e; };
-  window.mapaEcvNaLinha = function(){ return false; };   // v110: o ECV nunca entra sozinho no achado (só pela caixa "Frase do ECV no achado", desmarcada de início)
   function atualizar(){
     if (hospModelos !== (val('h-hospital') || '')) montarModelos(false);
     sincronizar(false);
@@ -6131,8 +6382,9 @@ const MBF_SEGMENTOS = [
   // v110: frase do ECV só por este botão (linha comum do achado: o médico edita/apaga à vontade; clicar de novo atualiza o número)
   function fraseEcv(){
     if (!ecvAtivar.checked || !vec.value) return '';
-    const ref = mapaRefAtual(), refEcv = ref ? ref.ecv : '24-29', alt = foraDoRange(vec.value, refEcv), est = estimadoAtivo();
-    return (alt ? (est ? 'Volume extracelular aumentado, estimado em ' : 'Volume extracelular aumentado de ') : (est ? 'Volume extracelular estimado em ' : 'Volume extracelular de ')) + outNum(vec.value) + '% (N: ' + refEcv + '%).';
+    const ref = mapaRefAtual(), refEcv = ref ? ref.ecv : '24-29', est = estimadoAtivo();
+    return (est ? 'Volume extracelular estimado em ' : 'Volume extracelular de ') + outNum(vec.value)   // 0.10.12: a frase do ECV não muda pelo resultado (sem "aumentado")
+     + (semRef() ? '%.' : '% (N: ' + refEcv + '%).');   // "Sem valores de referência": sem o "N:"
   }
   // 0.10.6: caixa (desmarcada de início) + prévia no lugar do botão "+ frase do ECV no achado": marcada = a linha entra no achado Realce e acompanha o número; desmarcada (ou ECV desativado) = sai.
   var cxEcv = caixaFrase({ cb: 'mapa-ecv-incluir', prev: 'mapa-ecv-prev', ta: 'field-realce', frase: fraseEcv,
@@ -6144,6 +6396,7 @@ const MBF_SEGMENTOS = [
   setTimeout(ecvBotao, 0); window.mapaEcvBotao = ecvBotao;
   document.getElementById('h-hospital').addEventListener('change', function(){ montarModelos(true); atualizar(); });
   document.getElementById('h-sexo').addEventListener('change', atualizar);
+  document.addEventListener('sem-ref', atualizar);   // 0.10.12: linhas dos mapas e frase do ECV com/sem referência
   montarModelos(true); sincronizar(false);
 })();
 
@@ -6344,6 +6597,14 @@ const CONCL_TAB = {
   [
    "comp",
    "com disfunção sistólica leve/moderada/grave."
+  ],
+  [
+   "full",
+   "Ventrículo esquerdo com hipocinesia difusa e disfunção sistólica leve/moderada/grave."
+  ],
+  [
+   "full",
+   "Ventrículo esquerdo com disfunção sistólica leve/moderada/grave."
   ]
  ],
  "vd": [
@@ -6527,7 +6788,7 @@ const CONCL_TAB = {
  ]
 };
 // Frases antigas ainda usadas por Templates (continuam reconhecidas como do dicionário).
-const CONCL_ALIAS = { ve: [['Função sistólica global preservada.', 'full', 'Função sistólica global preservada.']],   // frase normal do VE ajustada pelo bullseye de motilidade (AUTO_CFG.trocas.motilidade)
+const CONCL_ALIAS = { ve: [['Função sistólica global preservada.', 'full', 'Função sistólica global preservada.']].concat(VE_FUNCAO_CONCL.map(function(a){ return [a[0], 'full', a[1]]; })),   // frase normal do VE ajustada pelo bullseye de motilidade (AUTO_CFG.trocas.motilidade)
   vd: [['dilatado, com hipocinesia difusa e disfunção sistólica moderada.', 'full', 'Ventrículo direito dilatado com hipocinesia difusa e disfunção sistólica moderada.']],
   perfusao: [['Hipoperfusão subendocárdica ao estresse nos segmentos _ (correspondente a _% do miocárdio).', 'full', 'Hipoperfusão subendocárdica ao estresse nos segmentos _.']] };
 const CONCL_POR_FRASE = {};
@@ -6558,7 +6819,7 @@ function partesDaLinha(l, tab){
   const ps = l.replace(/\.\s+(?=[A-ZÀ-Ú])/g, '.\u0000').split('\u0000');
   return (ps.length > 1 && ps.some(function(p){ return tab[normLinha(p)]; })) ? ps : [l];
 }
-const CV_ITENS = {}; ACHADOS.concat([OBSERVACOES]).forEach(function(it){ CV_ITENS[it.id] = it; });
+const CV_ITENS = {}; ACHADOS.forEach(function(it){ CV_ITENS[it.id] = it; });
 ACHADOS.forEach(function(it, i){ __CV_RANK[it.id] = i + 1; });   // ordem da Conclusão = ordem do laudo (COMMON:conclusao-vinculada)
 // Calcula a linha de Conclusão que UM achado contribuiria, isoladamente (botão do achado, "Incluir
 // todos na Conclusão", realce dos campos, vínculos).
@@ -6645,7 +6906,7 @@ MOTOR_CFG = { campo: 'impressao', fontes: function(){
   const tec = tecCompleta();
   return ACHADOS.map(function(it){
     return { id: it.id, rank: __CV_RANK[it.id], titulo: it.title, linha: function(modo){ return computarContribuicaoConclusao(it, tec, modo === 'tudo', modo); } };
-  }).concat(SINTESE).concat([{ id: 'obs', titulo: 'Observações', manual: true, linha: function(){ return computarContribuicaoConclusao(OBSERVACOES, tec, true, 'tudo'); } }]);
+  }).concat(SINTESE);
 } };
 function cvResyncTodos(){ const n = Object.keys(__SOLTAS).length; motorRessincroniza(); if (Object.keys(__SOLTAS).length !== n) scheduleSave(); }
 // Bloco que depende da Técnica (Perfusão, Realce tardio, Caracterização tecidual): com a ficha/sequência desligada e o texto intacto (ou vazio), o bloco SOME da tela
@@ -6712,8 +6973,6 @@ document.getElementById('btnLimparImpressao').addEventListener('click', function
    Incluir  → uma medida por linha, valor + faixa normal (H/M).
 ====================================================================== */
 const SEP_MEDIDAS = '     ';
-function juntarMedidas(parts){ const f = parts.filter(Boolean); return f.length ? f.join(SEP_MEDIDAS) : null; }
-function unidadeSaida(unit){ return unit ? (unit === '%' ? '%' : ' ' + unit) : ''; }
 function buildHeaderText(){
   const L = [];
   L.push('Arquivo: ' + buildOutputFileName());
@@ -6743,11 +7002,6 @@ function buildHeaderText(){
   ]);
   if (fcpa) L.push(fcpa);
   return L.join('\n');
-}
-
-function buildObservacoesText(){
-  const v = valSaida('field-obs');
-  return v ? 'OBSERVAÇÕES\n' + v : '';
 }
 
 function fieldDisplayValue(row){
@@ -6888,7 +7142,7 @@ function buildTecnicaText(){
 
 // Montagem PURA do texto final (sem confirmações nem efeitos colaterais) — roda a cada alteração.
 function montarTextoFinal(){
-  const secoes = [buildHeaderText(), buildTecnicaText(), buildObservacoesText(), buildMeasurementsText(), buildAchadosText(), buildPerfusaoText(), buildRealceEdemaText(), buildImpressaoText()]
+  const secoes = [buildHeaderText(), buildTecnicaText(), buildMeasurementsText(), buildAchadosText(), buildPerfusaoText(), buildRealceEdemaText(), buildImpressaoText()]
     .filter(s => s && s.trim());
   return secoes.join('\n\n').trim();
 }
@@ -6971,7 +7225,7 @@ var CONCL_CFG = {
 };
 document.getElementById('finalText').addEventListener('input', function(){
   marcarTextoFinalCustom(true);
-  scheduleSave();   // marca como alterado (arquivo salvo fica desatualizado), atualiza a prévia do PDF (lê Técnica/Observações/Conclusão deste texto) e grava o rascunho
+  scheduleSave();   // marca como alterado (arquivo salvo fica desatualizado), atualiza a prévia do PDF (lê Técnica/Conclusão deste texto) e grava o rascunho
 });
 document.getElementById('btnAtualizarLaudo').addEventListener('click', function(){
   if (!confirmarSeEditado(finalTextIsCustom, MSG_RESTAURAR_AUTOMATICO)) return;
@@ -7279,6 +7533,7 @@ function loadDraft(data){
     if (c['h-hospital']) document.getElementById('h-hospital').dispatchEvent(new Event('change'));
     // o resto (depois do 'change' do Hospital, que preenche Magneto e a concentração de Gadolínio padrão — o rascunho sobrescreve)
     rascunhoAplicarCampos(c, { somente: (id, e) => !ehCabecalho(id) && !ehEvento(id) && id !== 'template-selector' && !rascunhoCampoCalculado(e) });
+    if (c['field-obs']) tecnicaAcrescenta(c['field-obs']);   // rascunho anterior à 0.10.12 (campo Observações)
     if (c['template-selector'] && TEMPLATES[c['template-selector']]){   // só o seletor (não reaplica o Template): "Reaplicar Conclusão" e "Desfazer" voltam a falar do Template certo
       templateSel.value = c['template-selector'];
       templateSel.dataset.valorAnterior = c['template-selector'];
@@ -7422,7 +7677,6 @@ function processImport(){
   setVal('magneto_texto', ''); document.getElementById('sel-magneto').value = '';
   setVal('gado_concentracao', ''); setVal('gado_dose', '');
   setVal('tecnica_texto', TECNICA_PADRAO);
-  setVal('field-obs', defaultTextFor(OBSERVACOES));
   MEASURE_INPUT_IDS.forEach(id => setVal(id, ''));
   PARIETAL_IDS.forEach(id => setVal(id, ''));
   autoLimparTodos();
@@ -7527,7 +7781,7 @@ function processImport(){
   const observacoesText = regions.observacoes;
   const tecnicaText = regions.tecnica;
   const impressaoText = regions.impressao;
-  // Técnica/Observações/Conclusão/achados/Perfusão/Realce são fatiados com o MESMO critério do PDF
+  // Técnica/Conclusão/achados/Perfusão/Realce são fatiados com o MESMO critério do PDF
   // (blocoDoTextoFinal: da linha-título até o próximo título CONHECIDO — não corta em linha em branco
   // nem em linha MAIÚSCULA, ex.: "AVC").
   const textoBlocos = stripNoiseLines(rawText, true);
@@ -7600,7 +7854,7 @@ function processImport(){
 
   // ---- Observações (região "observacoes" se encontrada; senão busca pelo título no texto inteiro) ----
   const obsBlock = blocoSecaoImport('OBSERVAÇÕES', observacoesText !== undefined ? observacoesText.trim() : null);
-  if (obsBlock){ setVal('field-obs', obsBlock); encontrados.push('Observações'); } else naoEncontrados.push('Observações');
+  if (obsBlock){ tecnicaAcrescenta(obsBlock); encontrados.push('Observações (na Técnica)'); }   // 0.10.12: laudo antigo — as Observações entram no fim da Técnica
 
   // ---- Achados — busca restrita à região "achados" quando ela existir, para não confundir
   // com o título do mesmo nome no bloco de Medidas (ex.: "Ventrículo Esquerdo:") ----
@@ -7685,39 +7939,6 @@ function processImport(){
   summaryEl.classList.remove('note');
 }
 
-// ---- Marcação de campos importados: destaque visual + contador ao vivo + barreira suave ----
-function aplicarDestaqueImportados(){
-  IMPORTED_FIELD_IDS.forEach(id => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.classList.add('campo-importado');
-    const evs = ['input', 'change', 'click', 'keydown'];   // revisado = editou OU clicou no campo (mesmo sem alterar) OU usou o teclado nele (Tab/Shift não contam)
-    const limpar = (ev) => {
-      if (ev && ev.type === 'keydown' && /^(Tab|Shift)$/.test(ev.key)) return;
-      el.classList.remove('campo-importado');
-      IMPORTED_FIELD_IDS.delete(id);
-      evs.forEach(t => el.removeEventListener(t, limpar));
-      atualizarContadorImportados();
-    };
-    evs.forEach(t => el.addEventListener(t, limpar));
-  });
-  atualizarContadorImportados();
-}
-function atualizarContadorImportados(){
-  const counter = document.getElementById('importCounter');
-  const n = IMPORTED_FIELD_IDS.size;
-  if (n === 0){
-    counter.style.display = 'none';
-    return;
-  }
-  counter.style.display = 'block';
-  counter.classList.toggle('zerado', n === 0);
-  counter.textContent = `${n} campo(s) importado(s) ainda não revisado(s) — clique em cada um (mesmo sem alterar) para marcar como revisado.`;
-}
-function confirmarSeImportadosPendentes(){
-  if (IMPORTED_FIELD_IDS.size === 0) return true;
-  return confirm(msgImportadosPendentes(IMPORTED_FIELD_IDS.size));
-}
 
 document.getElementById('btnImportar').addEventListener('click', function(){
   document.getElementById('importPanel').style.display = 'block';
@@ -7808,11 +8029,6 @@ function buildBullseyeEspecuraSvg(){
   if (!parietalGridAtiva()) return '';   // figura só com o checkbox marcado + algum valor
   return bullseyeFiguraPdf('Espessuras (mm)', bullseyeFigEsp.cfg);
 }
-function buildBullseyeMotilidadeSvg(){
-  if (!document.getElementById('bullseye-ativar').checked) return '';
-  if (!Object.values(bullseyeMotilState).some(v => v > 0)) return '';
-  return bullseyeFiguraPdf('Motilidade (VE)', bullseyeFigMotil.cfg);
-}
 // Realce Tardio: SEMPRE aparece se o bullseye estiver ativo E algum segmento marcado — mesma
 // regra da Motilidade (não depende da grade de Espessura, que é independente).
 function buildBullseyeRealceSvg(){
@@ -7848,9 +8064,6 @@ function perfusaoIncluidaNoPdf(){
 function realceAtivoComMarca(){
   const ativo = document.getElementById('bullseye-realce-ativar').checked;
   return ativo && Object.values(bullseyeRealceState).some(v => v > 0);
-}
-function capitalizeFirst(s){
-  return s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
 }
 function buildPrintAchados(forcarQuebraAntes){
   const tecnicaCompleta = (val('magneto_texto') || '') + '\n' + (val('tecnica_texto') || '');
@@ -7910,13 +8123,11 @@ function buildPrintView(){
   const hospital = val('h-hospital') === 'OUTRO' ? '' : val('h-hospital');
   const infoClinicas = val('h-info-clinicas');
 
-  // Observações, Conclusão e Técnica (opção A) são as TRÊS seções 100% texto livre (sem tabela, régua ou
+  // Conclusão e Técnica (opção A) são as seções 100% texto livre (sem tabela, régua ou
   // bullseye) — por isso, se o texto final já foi gerado e o médico editou ele manualmente (corrigiu uma
   // frase.
   const finalTextAtual = document.getElementById('finalText').value;
   // blocoDoTextoFinal (da linha-título até o próximo título de SEÇÃO conhecido) — não corta mais em linha em branco.
-  const obsDoTextoFinal = finalTextAtual ? blocoDoTextoFinal(finalTextAtual, 'OBSERVAÇÕES', TITULOS_LAUDO) : null;
-  const obs = obsDoTextoFinal !== null ? obsDoTextoFinal : valSaida('field-obs');
   const conclusaoDoTextoFinal = finalTextAtual ? blocoDoTextoFinal(finalTextAtual, 'CONCLUSÃO', TITULOS_LAUDO) : null;
   const impressaoParaPdf = conclusaoDoTextoFinal !== null ? conclusaoDoTextoFinal : val('impressao');
   const tecnicaDoTextoFinal = finalTextAtual ? blocoDoTextoFinal(finalTextAtual, 'TÉCNICA', TITULOS_LAUDO) : null;
@@ -7948,7 +8159,6 @@ function buildPrintView(){
     ? tecnicaDoTextoFinal.split('\n').map(l => l.trim()).filter(Boolean)
     : compactarTecnica([val('magneto_texto'), ...linesOf('tecnica_texto')].filter(Boolean));
   if (tecnicaLinhas.length) html += `<div class="pv-section-title">Técnica</div><div class="pv-obs">${tecnicaLinhas.map(l => escapeHtml(l)).join('<br>')}</div>`;
-  if (obs) html += `<div class="pv-section-title">Observações</div><div class="pv-obs">${escapeHtml(obs)}</div>`;
   html += buildPrintMeasuresTable();
   if (typeof fvPdfHtml === 'function') html += fvPdfHtml();
   // Quebra de página CONDICIONAL antes de "Morfologia Cardíaca" (H17): só força se, depois do cabeçalho
@@ -7977,7 +8187,7 @@ function buildPrintView(){
 function limparPrintView(){ document.getElementById('printView').innerHTML = ''; }
 function executarGerarPdf(){
   // As checagens (importados pendentes, texto final divergente) rodam em gateExportacao()
-  // antes de chegar aqui. buildPrintView lê Técnica/Observações/Conclusão do texto final atual.
+  // antes de chegar aqui. buildPrintView lê Técnica/Conclusão do texto final atual.
   buildPrintView();
   const tituloOriginal = document.title;
   document.title = buildOutputFileName(); // sugestão de nome de arquivo na caixa "Salvar como PDF"
@@ -8102,7 +8312,7 @@ ligarFaixas(FAIXAS);
 })();
 
 // ENTER PULA PRO PRÓXIMO CAMPO — só em campos de UMA LINHA (medidas, ID, Nome, Idade etc.), nunca em
-// textarea (achados/Observações/Conclusão continuam usando Enter pra quebrar linha, senão perde a
+// textarea (achados/Técnica/Conclusão continuam usando Enter pra quebrar linha, senão perde a
 // capacidade de escrever várias frases no mesmo campo).
 document.addEventListener('keydown', function(e){
   if (e.key !== 'Enter') return;

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Referência técnica — CAC (v0.10.12)</title>
+<style>
+:root{--bg:#fff;--fg:#1d2733;--mut:#5b6b7b;--bd:#d5dde5;--ac:#1f5fa0;--ok:#1f7a3d;--okb:#e5f4ea;--pb:#fff3d6;--p:#8a5a00;--xb:#fde6e6;--x:#a31d1d;--grp:#eef3f8}
+@media (prefers-color-scheme:dark){:root{--bg:#14191f;--fg:#e4e9ee;--mut:#9aa9b8;--bd:#2c3744;--ac:#7db4ec;--ok:#7fd49a;--okb:#14301f;--pb:#3a2f10;--p:#f0c870;--xb:#3d1717;--x:#f2a0a0;--grp:#1c242d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,Segoe UI,Arial,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:30px 0 8px;border-bottom:2px solid var(--ac);padding-bottom:3px}
+.sub{color:var(--mut);margin-bottom:12px}a{color:var(--ac)}
+.aviso{border:1px solid var(--bd);border-left:4px solid var(--ac);padding:8px 12px;margin:10px 0;background:var(--grp)}
+table{border-collapse:collapse;width:100%;margin:6px 0 4px}th,td{border:1px solid var(--bd);padding:5px 7px;vertical-align:top;text-align:left}
+th{background:var(--grp);font-weight:600}td.c{text-align:center;white-space:nowrap}.mono{font-family:Consolas,Menlo,monospace;font-size:12.5px}.peq{font-size:12px;color:var(--mut)}
+.b{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.b.ok{background:var(--okb);color:var(--ok)}.b.p{background:var(--pb);color:var(--p)}.b.x{background:var(--xb);color:var(--x)}
+.tw{overflow-x:auto}ol{padding-left:20px}li{margin:4px 0}
+@media print{main{max-width:none}a{color:inherit;text-decoration:none}}
+</style></head><body><main>
+<h1>Referência técnica — Escore de Cálcio (CAC / CACAO)</h1>
+<div class="sub">Baseada no gerador <b>laudo_cac_v0.10.12</b> · gerada em 2026-12-01 · documento de apoio, <b>não faz parte do laudo</b></div>
+<div class="aviso">Os valores abaixo são <b>lidos automaticamente do HTML do laudo</b>; as fontes vêm de um arquivo curado à mão. Selo <b>Conferido</b> = comparado com o texto da fonte; <b>Citação não aberta</b> = referência conhecida, ainda sem conferência no texto. Nenhuma citação foi inventada.</div>
+
+<h2>1. Escore de Agatston — medidor embutido (DICOM)</h2>
+<div class="tw"><table><tr><th>Parâmetro</th><th>Valor no código</th><th>Observação</th></tr>
+<tr><td>Limiar de HU</td><td class="c">≥ 130 HU</td><td>Clássico do método.</td></tr>
+<tr><td>Área mínima da lesão</td><td class="c">1,0 mm²</td><td>Lesões menores são ignoradas.</td></tr>
+<tr><td>Região máxima por clique</td><td class="c">3000 px</td><td>Acima disso o medidor pede o Laço (osso/contraste).</td></tr>
+<tr><td>Fator de densidade (pico em HU)</td><td class="c">130–199: 1 · 200–299: 2 · 300–399: 3 · ≥ 400: 4</td><td>Escore = Σ (área × fator). <span class="b p">Citação não aberta</span> Agatston 1990 não foi aberto nesta pesquisa: o limiar de 130 HU, a área mínima e os fatores de densidade (1–4) seguem a definição clássica do método, mas precisam de conferência na fonte.</td></tr></table></div>
+
+<h2>2. Percentil MESA</h2>
+<div class="tw"><table><tr><th>Sexo</th><th>Idades</th><th>Dados</th></tr><tr><td>Masculino</td><td class="c">45–84</td><td class="c">99 percentis × 40 idades</td></tr><tr><td>Feminino</td><td class="c">45–84</td><td class="c">99 percentis × 40 idades</td></tr></table></div>
+<p class="peq">Tabela MESA de raça branca (M/F, 45–84 anos), 99 percentis × 40 idades por sexo. Fora dessa faixa de idade o laudo usa a idade-limite e avisa. Outras raças/etnias e idades &lt; 45 não têm tabela no laudo.</p>
+<p>Conclusão (desde a 0.9.1): uma frase por faixa do escore — 0 · 1–99 com percentil &lt; 75 · 1–99 com percentil ≥ 75 · 100–299 · ≥ 300 (o percentil só muda a frase da faixa 1–99; sem percentil, frase que não depende dele). <span class="b p">Critério do serviço</span> <span class="peq">Cortes 25 e 75 para a frase de interpretação (menor / equivalente / maior que o esperado): critério do serviço, sem fonte documentada.</span></p>
+
+<h2>3. CACAO — escore de cálcio da válvula aórtica (UA)</h2>
+<div class="tw"><table><tr><th>Sexo</th><th>Improvável</th><th>Indeterminada</th><th>Provável</th><th>Muito provável</th></tr><tr><td>Masculino</td><td class="c">&lt; 1600</td><td class="c">1600–1999</td><td class="c">2000–2999</td><td class="c">≥ 3000</td></tr><tr><td>Feminino</td><td class="c">&lt; 800</td><td class="c">800–1199</td><td class="c">1200–1599</td><td class="c">≥ 1600</td></tr></table></div>
+<p class="peq">Os limiares do CACAO (UA, por sexo) estão no código como constantes editáveis e correspondem ao que as diretrizes ESC/EACTS 2021 trazem para estenose aórtica grave (improvável / provável / muito provável). A diretriz não foi reaberta nesta sessão; conferir o texto antes de tratar como validado.</p>
+<h3 style="font-size:14px">Frases de interpretação (rascunho a revisar pelo médico)</h3>
+<div class="tw"><table><tr><th>Faixa</th><th>Frase</th></tr><tr><td>zero</td><td>Ausência de calcificação da válvula aórtica.</td></tr><tr><td>improvavel</td><td>Calcificação da válvula aórtica, com escore compatível com estenose aórtica grave improvável; correlacionar com demais exames e informações clínicas.</td></tr><tr><td>indeterminada</td><td>Calcificação da válvula aórtica, com escore em faixa indeterminada para estenose aórtica grave; correlacionar com demais exames e informações clínicas.</td></tr><tr><td>provavel</td><td>Calcificação importante da válvula aórtica, com escore compatível com estenose aórtica grave provável; correlacionar com demais exames e informações clínicas.</td></tr><tr><td>muitoProvavel</td><td>Calcificação acentuada da válvula aórtica, com escore compatível com estenose aórtica grave muito provável; correlacionar com demais exames e informações clínicas.</td></tr></table></div>
+
+<h2>4. Outros cálculos</h2>
+<div class="tw"><table><tr><th>Cálculo</th><th>Fórmula</th><th>Status</th></tr>
+<tr><td>Superfície corporal (SC)</td><td class="mono">SC (m²) = √(altura[cm] × peso[kg] / 3600)</td><td><span class="b p">Mosteller — citação não aberta</span></td></tr>
+<tr><td>IMC</td><td class="mono">peso / altura[m]²</td><td><span class="b ok">Aritmética padrão</span></td></tr></table></div>
+
+<h2>5. Bibliografia</h2>
+<ol><li>McClelland RL, Chung H, Detrano R, Post W, Kronmal RA. Distribution of coronary artery calcium by race, gender, and age: results from the Multi-Ethnic Study of Atherosclerosis (MESA). Circulation 2006;113:30–37. <a href="https://doi.org/10.1161/circulationaha.105.580696">doi:10.1161/circulationaha.105.580696</a> <span class="b ok">Conferido na fonte</span></li><li>Agatston AS, Janowitz WR, Hildner FJ, Zusmer NR, Viamonte M Jr, Detrano R. Quantification of coronary artery calcium using ultrafast computed tomography. J Am Coll Cardiol 1990;15(4):827–832. <a href="https://doi.org/10.1016/0735-1097(90)90282-T">doi:10.1016/0735-1097(90)90282-T</a> <span class="b p">Citação não aberta</span></li><li>Vahanian A, Beyersdorf F, Praz F, et al. 2021 ESC/EACTS Guidelines for the management of valvular heart disease. Eur Heart J 2022;43(7):561–632. <a href="https://doi.org/10.1093/eurheartj/ehab395">doi:10.1093/eurheartj/ehab395</a> <span class="b p">Citação não aberta</span></li><li>Mosteller RD. Simplified calculation of body-surface area. N Engl J Med 1987;317:1098. <span class="b p">Citação não aberta</span></li></ol>
+
+<h2>6. Pendências de verificação</h2>
+<ol>
+<li>Conferir no texto de Agatston 1990 o limiar, a área mínima e os fatores de densidade.</li>
+<li>Reabrir a diretriz ESC/EACTS 2021 e conferir os limiares do CACAO por sexo.</li>
+<li>Documentar a origem do corte de percentil 75 da Conclusão (ou registrar como critério do serviço).</li>
+</ol>
+<p class="peq" style="margin-top:30px">Gerado por <span class="mono">gen_ref_cac.js</span> a partir de <span class="mono">laudo_cac_v0.10.12.html</span> e <span class="mono">fontes_cac.json</span>. Para atualizar após uma nova versão do CAC, basta rodar o script novamente.</p>
+</main></body></html>

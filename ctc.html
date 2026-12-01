@@ -2644,8 +2644,8 @@ function deslocaNormaisTxt(ta, alvosTxt, frase){
   if (removidas.length) ta.value = saida.join('\n');
   return removidas;
 }
-// Aviso com "Desfazer". Desfaz só se o campo ainda estiver como ficou após a troca. aoDesfazer(ta) = ações do exame depois de desfazer (limpar registro, ressincronizar, salvar).
-function avisoDesfazerTroca(msg, ta, anterior, aoDesfazer){
+// Aviso de 5 s com botão "Desfazer" (um só na tela). desfazer() = o que o botão faz.
+function avisoDesfazer(msg, desfazer){
   var box = document.getElementById('toast-desfazer');
   if (!box){
     box = document.createElement('div'); box.id = 'toast-desfazer'; box.setAttribute('role', 'status');
@@ -2653,20 +2653,21 @@ function avisoDesfazerTroca(msg, ta, anterior, aoDesfazer){
     box.innerHTML = '<span class="td-msg"></span><button type="button" class="td-btn" style="flex:none;background:#fff;color:#1b2430;border:0;border-radius:6px;padding:4px 10px;font:700 12.5px/1 -apple-system,Segoe UI,Roboto,Arial,sans-serif;cursor:pointer;">↩ Desfazer</button>';
     document.body.appendChild(box);
   }
-  var depois = ta.value;
   box.querySelector('.td-msg').textContent = msg;
-  box.querySelector('.td-btn').onclick = function(){
-    if (ta.value !== depois){ toast('O campo já foi alterado depois — nada desfeito.'); }
-    else {
-      ta.value = anterior;
-      if (typeof autoGrowTextarea === 'function') autoGrowTextarea(ta);
-      ta.dispatchEvent(new Event('input', { bubbles: true }));
-      if (aoDesfazer) aoDesfazer(ta);
-    }
-    box.style.display = 'none';
-  };
+  box.querySelector('.td-btn').onclick = function(){ box.style.display = 'none'; desfazer(); };
   box.style.display = 'flex';
-  clearTimeout(avisoDesfazerTroca._t); avisoDesfazerTroca._t = setTimeout(function(){ box.style.display = 'none'; }, 5000);
+  clearTimeout(avisoDesfazer._t); avisoDesfazer._t = setTimeout(function(){ box.style.display = 'none'; }, 5000);
+}
+// Aviso com "Desfazer" de uma troca num campo. Desfaz só se o campo ainda estiver como ficou após a troca. aoDesfazer(ta) = ações do exame depois de desfazer (limpar registro, ressincronizar, salvar).
+function avisoDesfazerTroca(msg, ta, anterior, aoDesfazer){
+  var depois = ta.value;
+  avisoDesfazer(msg, function(){
+    if (ta.value !== depois){ toast('O campo já foi alterado depois — nada desfeito.'); return; }
+    ta.value = anterior;
+    if (typeof autoGrowTextarea === 'function') autoGrowTextarea(ta);
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+    if (aoDesfazer) aoDesfazer(ta);
+  });
 }
 // Faz a troca; devolve true se retirou alguma normal (e então já avisou). Se não havia normal intacta, devolve false e não mexe em nada (quem chama soma a frase).
 function trocaPreenchidoTxt(ta, alvosTxt, anterior, frase, aoDesfazer){
@@ -3386,7 +3387,7 @@ try{ window.SESSAO = SESSAO; }catch(e){}   // 0.3.1: também como global (em exa
 // "laudo_cac_v0.1.0.html" → "v0.1.0"; "laudo_cac_v0.1.0 (1).html" → "v0.1.0"; nomes antigos: "laudo_cac_v19.html" → "v19"; "laudo_rmc_v22_1.html" → "v22.1".
 // 0.10.3: preenchida pelo montar.js; vale mesmo que o arquivo seja renomeado (ex.: rmc.html no GitHub Pages)
 function versaoDoArquivo(){
-  var CR_VERSAO = '0.10.10';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
+  var CR_VERSAO = '0.10.12';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
   if (CR_VERSAO.indexOf('@@') < 0) return 'v' + CR_VERSAO;
   try {
     var nome = (document.location.pathname || '').split('/').pop() || '';
@@ -3449,7 +3450,7 @@ window.addEventListener('unhandledrejection', function(ev){ logErro('promessa', 
 
 // 0.2.0 — "Extrair ID DICOM" (antes "Ler DICOM"; COMMON:dicom-id): identificação pelo cabeçalho de uma imagem do exame, sempre por conferência.
 window.DICOMID_CFG = { modalidade:'CT', campos:{ fc:'tec-fc' } };   // FC só aparece nos modos com coronárias (campo oculto = não proposto)
-/* ==COMMON:dicom-id== (idêntico nos exames que o usam; estreou na 0.2.0; 0.10.4: leitor de SR + seções na conferência, só com cfg.sr) */
+/* ==COMMON:dicom-id== (idêntico nos exames que o usam; estreou na 0.2.0; 0.10.4: leitor de SR + seções na conferência, só com cfg.sr; 0.10.12: exame .zip, só com cfg.zip) */
 // "Extrair ID DICOM" (antes "Ler DICOM"): lê SÓ o cabeçalho de UMA imagem do exame (primeiros 4 MB, no próprio navegador; nada sai da máquina,
 // nada é gravado) e propõe a identificação numa conferência "No DICOM × No laudo agora". Nunca preenche sozinho.
 // CRConferencia: componente ÚNICO de conferência (usado pelo Extrair ID DICOM e pelo "Colar do medidor" da RMC):
@@ -3660,7 +3661,13 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ fc:'tec-fc' } };   // FC só ap
     naoDicom: 'Este arquivo não é DICOM. Escolha uma imagem do exame (qualquer corte).',
     deflate: 'Arquivo DICOM comprimido (deflate): não suportado. Exporte as imagens sem compressão.',
     semDados: 'Não encontrei dados de paciente/exame neste arquivo.',
-    naoSuportado: 'Formato DICOM não suportado para o relatório (big endian ou comprimido). Exporte o SR sem compressão.'
+    naoSuportado: 'Formato DICOM não suportado para o relatório (big endian ou comprimido). Exporte o SR sem compressão.',
+    senha: 'Este .zip tem senha. Descompacte e escolha um arquivo do exame.',
+    zip64: 'Arquivo .zip muito grande (formato estendido). Descompacte e escolha um arquivo do exame.',
+    semDicom: 'Não encontrei imagem DICOM dentro do .zip.',
+    metodo: 'Formato de .zip não suportado.',
+    zipInvalido: 'Formato de .zip não suportado.',
+    multiPac: 'O .zip contém mais de um paciente. Descompacte e escolha o arquivo do exame certo.'
   };
   function ler(buf){
     if (!buf || !buf.byteLength) throw erro('naoDicom', MSG.naoDicom);
@@ -3993,12 +4000,88 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ fc:'tec-fc' } };   // FC só ap
     }
     try { abrir(tags, { origem: origem, med: med, semMapa: cfg.srSemMapa }); } catch (e) { erroInterno('dicom-abrir', e); }
   }
-  function lerArquivo(f){
+  /* ---- 0.10.12: exame zipado (RMC e Eco, cfg.zip). Sem biblioteca: lê só o diretório central (fim do arquivo) e descompacta UM arquivo por vez
+     (DecompressionStream 'deflate-raw'); um exame de centenas de MB não é carregado inteiro. */
+  function erroZip(cod){ var e = new Error(cod); e.cod = cod; return e; }
+  async function zipEntradas(file){
+    var tam = file.size, cauda = Math.min(tam, 65557);
+    var b = new DataView(await file.slice(tam - cauda).arrayBuffer());
+    var eocd = -1; for (var i = b.byteLength - 22; i >= 0; i--) if (b.getUint32(i, true) === 0x06054b50){ eocd = i; break; }
+    if (eocd < 0) throw erroZip('zipInvalido');
+    var n = b.getUint16(eocd + 10, true), cdTam = b.getUint32(eocd + 12, true), cdOff = b.getUint32(eocd + 16, true);
+    if (n === 0xFFFF || cdOff === 0xFFFFFFFF) throw erroZip('zip64');
+    var cd = new DataView(await file.slice(cdOff, cdOff + cdTam).arrayBuffer()), dec = new TextDecoder(), out = [], p = 0;
+    for (var k = 0; k < n && p + 46 <= cd.byteLength; k++){
+      if (cd.getUint32(p, true) !== 0x02014b50) break;
+      var flag = cd.getUint16(p + 8, true), met = cd.getUint16(p + 10, true), comp = cd.getUint32(p + 20, true), orig = cd.getUint32(p + 24, true);
+      var ln = cd.getUint16(p + 28, true), lx = cd.getUint16(p + 30, true), lc = cd.getUint16(p + 32, true), loc = cd.getUint32(p + 42, true);
+      out.push({ nome: dec.decode(new Uint8Array(cd.buffer, cd.byteOffset + p + 46, ln)), cripto: !!(flag & 1), met: met, comp: comp, orig: orig, loc: loc });
+      p += 46 + ln + lx + lc;
+    }
+    return out;
+  }
+  async function zipLer(file, e, limite){
+    var h = new DataView(await file.slice(e.loc, e.loc + 30).arrayBuffer());
+    var ini = e.loc + 30 + h.getUint16(26, true) + h.getUint16(28, true);
+    var bruto = file.slice(ini, ini + e.comp);
+    if (e.met === 0) return await bruto.slice(0, limite || e.comp).arrayBuffer();
+    if (e.met !== 8) throw erroZip('metodo');
+    var leitor = bruto.stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+    var partes = [], total = 0;
+    while (true){ var r = await leitor.read(); if (r.done) break; partes.push(r.value); total += r.value.length; if (limite && total >= limite){ leitor.cancel(); break; } }
+    var u = new Uint8Array(total), o = 0; partes.forEach(function(x){ u.set(x, o); o += x.length; }); return u.buffer;
+  }
+  var PULA = /(^|\/)(DICOMDIR|__MACOSX)(\/|$)|\.(exe|dll|html?|txt|pdf|ini|inf|xml|json|jpg|jpeg|png|bat|js|css)$/i;
+  function ehDicom(buf){ var u = new Uint8Array(buf); return u.length > 132 && u[128] === 68 && u[129] === 73 && u[130] === 67 && u[131] === 77; }
+  function valorTag(buf, b0, b1, b2, b3, max){   // valor (texto) de um elemento do cabeçalho, procurando os 4 bytes da tag (VR explícito ou implícito)
+    var u = new Uint8Array(buf, 0, Math.min(buf.byteLength, 4096)), s = new TextDecoder('latin1').decode(u), i = s.indexOf(String.fromCharCode(b0, b1, b2, b3));
+    if (i < 0 || i + 8 > u.length) return '';
+    var explicito = /^[A-Z]{2}$/.test(s.substr(i + 4, 2)), len = explicito ? (u[i + 6] | (u[i + 7] << 8)) : (u[i + 4] | (u[i + 5] << 8) | (u[i + 6] << 16));
+    return s.substr(i + 8, Math.min(len, max || 64)).replace(/[\0 ]+$/, '');
+  }
+  function modalidadeBuf(buf){ return valorTag(buf, 0x08, 0x00, 0x60, 0x00, 2); }
+  function pacienteBuf(buf){ return valorTag(buf, 0x10, 0x00, 0x20, 0x00, 64); }
+  // preferirSR (Eco): examina primeiro os arquivos pequenos (o SR é pequeno), até 40; se não houver SR, usa o primeiro DICOM (só identificação).
+  async function dicomDoZip(file, preferirSR){
+    var todas = (await zipEntradas(file)).filter(function(e){ return !e.nome.endsWith('/'); });
+    if (todas.some(function(e){ return e.cripto; })) throw erroZip('senha');
+    var ents = todas.filter(function(e){ return !PULA.test(e.nome) && e.orig > 132; });
+    var ordem = preferirSR ? ents.slice().sort(function(a, b){ return a.orig - b.orig; }) : ents;
+    var primeiro = null, vistos = 0, ids = {}, nIds = 0;
+    function anota(cab){ var id = pacienteBuf(cab); if (id && !ids[id]){ ids[id] = 1; nIds++; } }
+    for (var k = 0; k < ordem.length; k++){
+      var e = ordem[k]; if (++vistos > 40) break;
+      var cab = await zipLer(file, e, 4096);
+      if (!ehDicom(cab)) continue;
+      anota(cab);
+      if (!preferirSR) return { nome: e.nome, buf: await zipLer(file, e, 4 * 1024 * 1024), multi: false };
+      if (modalidadeBuf(cab) === 'SR') return { nome: e.nome, buf: await zipLer(file, e), multi: nIds > 1 };
+      if (!primeiro) primeiro = e;
+    }
+    if (primeiro) return { nome: primeiro.nome, buf: await zipLer(file, primeiro, 4 * 1024 * 1024), multi: nIds > 1 };
+    throw erroZip('semDicom');
+  }
+  function ehZip(f){ return /\.zip$/i.test(f.name || ''); }
+  async function lerZip(f){
+    var cfg = window.DICOMID_CFG || {};
+    try {
+      var r = await dicomDoZip(f, !!cfg.preferirSR), origem = f.name + ' › ' + r.nome;
+      if (r.multi){ mostrarErro({ cod: 'multiPac' }, origem); return; }
+      processar(r.buf, origem);
+    } catch (e) { if (!e.cod) erroInterno('dicom-zip', e); mostrarErro(e, f.name); }
+  }
+  async function lerArquivo(f){
     if (!f) return;
+    var cfg = window.DICOMID_CFG || {};
+    if (cfg.zip){
+      var zip = ehZip(f);
+      if (!zip){ try { var h = new Uint8Array(await f.slice(0, 4).arrayBuffer()); zip = h[0] === 0x50 && h[1] === 0x4B && h[2] === 3 && h[3] === 4; } catch (e) { zip = false; } }
+      if (zip){ await lerZip(f); return; }
+    }
     var rd = new FileReader();
     rd.onload = function(){ processar(rd.result, f.name); };
     rd.onerror = function(){ mostrarErro(null, f.name); };
-    rd.readAsArrayBuffer(f.slice(0, ((window.DICOMID_CFG && window.DICOMID_CFG.sr) ? 16 : 4) * 1024 * 1024));   // só o começo do arquivo (o cabeçalho); com cfg.sr, até 16 MB para ler o SR inteiro
+    rd.readAsArrayBuffer(f.slice(0, (cfg.sr ? 16 : 4) * 1024 * 1024));   // só o começo do arquivo (o cabeçalho); com cfg.sr, até 16 MB para ler o SR inteiro
   }
 
   /* ------------------------------------------------------------------ botão "Extrair ID DICOM" na barra do topo */
@@ -4037,7 +4120,7 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ fc:'tec-fc' } };   // FC só ap
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 
-  window.DicomId = { ler: ler, mapear: mapear, abrir: abrir, lerArquivo: lerArquivo, processar: processar, lerArvore: lerArvore, coletarNum: coletarNum, medidasSR: medidasSR };
+  window.DicomId = { dicomDoZip: dicomDoZip, ler: ler, mapear: mapear, abrir: abrir, lerArquivo: lerArquivo, processar: processar, lerArvore: lerArvore, coletarNum: coletarNum, medidasSR: medidasSR };
 })();
 /* ==/COMMON:dicom-id== */
 

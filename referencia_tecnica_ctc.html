@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Referência técnica — CTC (v0.10.12)</title>
+<style>
+:root{--bg:#fff;--fg:#1d2733;--mut:#5b6b7b;--bd:#d5dde5;--ac:#1f5fa0;--ok:#1f7a3d;--okb:#e5f4ea;--pb:#fff3d6;--p:#8a5a00;--xb:#fde6e6;--x:#a31d1d;--grp:#eef3f8}
+@media (prefers-color-scheme:dark){:root{--bg:#14191f;--fg:#e4e9ee;--mut:#9aa9b8;--bd:#2c3744;--ac:#7db4ec;--ok:#7fd49a;--okb:#14301f;--pb:#3a2f10;--p:#f0c870;--xb:#3d1717;--x:#f2a0a0;--grp:#1c242d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,Segoe UI,Arial,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:30px 0 8px;border-bottom:2px solid var(--ac);padding-bottom:3px}h3{font-size:14px;margin:18px 0 6px}
+.sub{color:var(--mut);margin-bottom:12px}a{color:var(--ac)}
+.aviso{border:1px solid var(--bd);border-left:4px solid var(--ac);padding:8px 12px;margin:10px 0;background:var(--grp)}
+table{border-collapse:collapse;width:100%;margin:6px 0 4px}th,td{border:1px solid var(--bd);padding:5px 7px;vertical-align:top;text-align:left}
+th{background:var(--grp);font-weight:600}td.c{text-align:center;white-space:nowrap}
+.mono{font-family:Consolas,Menlo,monospace;font-size:12.5px}.peq{font-size:12px;color:var(--mut)}
+.b{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11.5px;font-weight:600}
+.b.ok{background:var(--okb);color:var(--ok)}.b.p{background:var(--pb);color:var(--p)}.b.x{background:var(--xb);color:var(--x)}.b.na{background:var(--grp);color:var(--mut)}
+.sw{display:inline-block;width:22px;height:14px;border:1px solid var(--bd);vertical-align:middle}
+.tw{overflow-x:auto}ol{padding-left:20px}li{margin:4px 0}
+@media print{main{max-width:none}a{color:inherit;text-decoration:none}}
+</style></head><body><main>
+<h1>Referência técnica — Angiotomografia de Coronárias (CTC)</h1>
+<div class="sub">Baseada no gerador <b>laudo_ctc_v0.10.12</b> · gerada em 2026-12-01 · documento de apoio, <b>não faz parte do laudo</b></div>
+<div class="aviso">Categorias, cortes e tabelas abaixo são <b>lidos automaticamente do HTML do laudo</b>; as fontes bibliográficas vêm de um arquivo curado à mão (<span class="mono">fontes_ctc.json</span>). <b>Conferido</b> = comparado com o texto da fonte. <b>A confirmar</b> = sem fonte verificada. Nenhuma citação foi inventada.</div>
+<div class="aviso">Resumo: 8 categorias de estenose coerentes com o CAD-RADS 2.0. Pontos a confirmar: divisão P3/P4 do SIS, Agatston 1990, nomenclatura de segmentos SCCT 2014 e Mosteller 1987.</div>
+
+<h2>1. CAD-RADS™ 2.0 — categoria de estenose</h2>
+<p class="peq">Fonte: Cury RC, Leipsic J, Abbara S, et al. CAD-RADS™ 2.0 – 2022 Coronary Artery Disease – Reporting and Data System: an expert consensus document of the SCCT, ACC, ACR and NASCI. J Cardiovasc Comput Tomogr 2022;16(6). <a href="https://doi.org/10.1016/j.jcct.2022.07.002">doi:10.1016/j.jcct.2022.07.002</a> <span class="b ok">Conferido na fonte</span></p>
+<div class="tw"><table><tr><th>Categoria</th><th>Texto no laudo</th><th>Referência</th><th>Status</th></tr><tr><td class="c">0</td><td>sem estenose (0%)</td><td>0%</td><td><span class="b ok">Coerente com a fonte</span></td></tr><tr><td class="c">1</td><td>mínima (1–24%)</td><td>1–24%</td><td><span class="b ok">Coerente com a fonte</span></td></tr><tr><td class="c">2</td><td>leve (25–49%)</td><td>25–49%</td><td><span class="b ok">Coerente com a fonte</span></td></tr><tr><td class="c">3</td><td>moderada (50–69%)</td><td>50–69%</td><td><span class="b ok">Coerente com a fonte</span></td></tr><tr><td class="c">4A</td><td>grave (70–99%, 1–2 vasos)</td><td>70–99% (1–2 vasos)</td><td><span class="b ok">Coerente com a fonte</span></td></tr><tr><td class="c">4B</td><td>TCE ≥50% ou 3 vasos ≥70%</td><td>tronco ≥50% ou 3 vasos ≥70%</td><td><span class="b ok">Coerente com a fonte</span></td></tr><tr><td class="c">5</td><td>oclusão total (100%)</td><td>100% (oclusão total)</td><td><span class="b ok">Coerente com a fonte</span></td></tr><tr><td class="c">N</td><td>não diagnóstico</td><td>não diagnóstico</td><td><span class="b ok">Coerente com a fonte</span></td></tr></table></div>
+<h3>Carga de placa (P1–P4)</h3>
+<div class="tw"><table><tr><th>Categoria</th><th>Texto no laudo (Agatston)</th><th>Fonte (CAD-RADS 2.0)</th></tr><tr><td class="c">P1</td><td>leve (1–100)</td><td>Agatston 1–100 · SIS 1–2 segmentos</td></tr><tr><td class="c">P2</td><td>moderada (101–300)</td><td>Agatston 101–300 · SIS 3–4 segmentos</td></tr><tr><td class="c">P3</td><td>grave (301–999)</td><td>Agatston 301–999 · SIS ≥5 (divisão P3/P4 por nº de segmentos: a confirmar)</td></tr><tr><td class="c">P4</td><td>extensa (≥1000)</td><td>Agatston ≥1000 · SIS ≥5 (idem)</td></tr></table></div>
+<p class="peq">Ordem dos modificadores gerada pelo laudo: N – HRP – I – S – G – E (conforme o consenso).</p>
+
+<h2>2. Gravidade e tipo de placa por segmento (diagrama)</h2>
+<div class="tw"><table style="max-width:700px"><tr><th>Cor</th><th>Rótulo</th><th>Frase no laudo</th></tr><tr><td class="c"><span class="sw" style="background:#66bb6a"></span></td><td>Normal</td><td>sem lesões significativas.</td></tr><tr><td class="c"><span class="sw" style="background:#fff2b3"></span></td><td>Mínima</td><td>com estenose mínima.</td></tr><tr><td class="c"><span class="sw" style="background:#ffcc80"></span></td><td>Leve</td><td>com estenose leve.</td></tr><tr><td class="c"><span class="sw" style="background:#fb8c00"></span></td><td>Mod</td><td>com estenose moderada.</td></tr><tr><td class="c"><span class="sw" style="background:#e53935"></span></td><td>Grave</td><td>com estenose grave.</td></tr><tr><td class="c"><span class="sw" style="background:#6a1b1a"></span></td><td>Ocluída</td><td>com oclusão total.</td></tr><tr><td class="c"><span class="sw" style="background:#8e5fb0"></span></td><td>Não diag.</td><td>não diagnóstico (limitação técnica).</td></tr><tr><td class="c"><span class="sw" style="background:#c9c9c9"></span></td><td>Ausência</td><td>ausente (variante anatômica).</td></tr></table></div>
+<div class="peq">A gravidade do diagrama corresponde às faixas da seção 1 (mínima 1–24%, leve 25–49%, moderada 50–69%, grave 70–99%, oclusão 100%). "Placa não obstrutiva" é tratada como mínima.</div>
+<h3>Tipo de placa</h3>
+<div class="tw"><table style="max-width:700px"><tr><th>Sigla</th><th>Tipo</th><th>Adjetivo no laudo</th></tr><tr><td class="c">—</td><td>Não caracterizada</td><td>—</td></tr><tr><td class="c">N</td><td>Não calcif.</td><td>não calcificadas</td></tr><tr><td class="c">P</td><td>Parcialmente calcif.</td><td>parcialmente calcificadas</td></tr><tr><td class="c">C</td><td>Calcif.</td><td>calcificadas</td></tr><tr><td class="c">D</td><td>Densamente calcif.</td><td>densamente calcificadas</td></tr></table></div>
+
+<h2>3. Segmentos coronarianos do diagrama</h2>
+<p class="peq">Fonte da nomenclatura: Leipsic J, Abbara S, Achenbach S, et al. SCCT guidelines for the interpretation and reporting of coronary CT angiographic studies. J Cardiovasc Comput Tomogr 2014;8(5). <a href="https://doi.org/10.1016/j.jcct.2014.07.003">doi:10.1016/j.jcct.2014.07.003</a> <span class="b p">Parcial (páginas/numeração a confirmar)</span>. O diagrama usa 19 segmentos (1–16 da AHA modificada, 17 ramo intermédio, 18 e 19). A numeração/nomenclatura exata das diretrizes SCCT 2014 ainda não foi conferida página a página.</p>
+<div class="tw"><table><tr><th>Seg.</th><th>Artéria</th><th>Nome no laudo</th><th>Considerado</th></tr><tr><td class="c">1</td><td>CD</td><td>Segmento proximal</td><td>sempre</td></tr><tr><td class="c">2</td><td>CD</td><td>Segmento médio</td><td>sempre</td></tr><tr><td class="c">3</td><td>CD</td><td>Segmento distal</td><td>sempre</td></tr><tr><td class="c">4</td><td>CD</td><td>Ramo descendente posterior</td><td>só se dominância direita (ou codominante)</td></tr><tr><td class="c">5</td><td>TCE</td><td>Tronco da coronária esquerda</td><td>sempre</td></tr><tr><td class="c">6</td><td>DA</td><td>Segmento proximal</td><td>sempre</td></tr><tr><td class="c">7</td><td>DA</td><td>Segmento médio</td><td>sempre</td></tr><tr><td class="c">8</td><td>DA</td><td>Segmento distal</td><td>sempre</td></tr><tr><td class="c">9</td><td>DA</td><td>Primeiro ramo diagonal</td><td>sempre</td></tr><tr><td class="c">10</td><td>DA</td><td>Segundo ramo diagonal</td><td>sempre</td></tr><tr><td class="c">11</td><td>Cx</td><td>Segmento proximal</td><td>sempre</td></tr><tr><td class="c">12</td><td>Cx</td><td>Primeiro ramo marginal</td><td>sempre</td></tr><tr><td class="c">13</td><td>Cx</td><td>Segmento distal</td><td>sempre</td></tr><tr><td class="c">14</td><td>Cx</td><td>Segundo ramo marginal</td><td>sempre</td></tr><tr><td class="c">15</td><td>Cx</td><td>Ramo descendente posterior</td><td>só se dominância esquerda (ou codominante)</td></tr><tr><td class="c">16</td><td>CD</td><td>Ramo póstero-lateral</td><td>só se dominância direita (ou codominante)</td></tr><tr><td class="c">17</td><td>TCE</td><td>Ramo intermédio</td><td>sempre</td></tr><tr><td class="c">18</td><td>Cx</td><td>Ramo póstero-lateral</td><td>só se dominância esquerda (ou codominante)</td></tr><tr><td class="c">19</td><td>CD</td><td>Ramo marginal agudo</td><td>sempre</td></tr></table></div>
+
+<h2>4. SIS — extensão da doença (segmentos com placa)</h2>
+<div class="tw"><table style="max-width:760px"><tr><th>Nº de segmentos com placa</th><th>Frase no laudo</th></tr>
+<tr><td class="c">1–2</td><td>Carga aterosclerótica <b>baixa</b></td></tr>
+<tr><td class="c">3–4</td><td>Carga aterosclerótica <b>moderada</b></td></tr>
+<tr><td class="c">≥5</td><td>Carga aterosclerótica <b>alta</b></td></tr></table></div>
+<div class="aviso" style="border-left-color:var(--p)"><span class="b p">A confirmar</span> O SIS do CAD-RADS 2.0 (P1–P4 por nº de segmentos) vem de um trabalho que conta 16 segmentos; o laudo conta os segmentos aplicáveis à dominância (até 18–19), o que pode divergir do artigo. O laudo funde P3+P4 em 'carga alta'.</div>
+<p class="peq">Conta segmento com estenose 1–5 ou "não diagnóstico" com placa; segmentos ausentes ou não diagnósticos sem placa ficam fora do denominador ("dos N segmentos avaliados"). Só entra no laudo com "Incluir SIS = Sim".</p>
+
+<h2>5. Escore de cálcio (Agatston) e percentil MESA</h2>
+<p class="peq">Medidor embutido: lesões com densidade ≥ 130 HU; escore de Agatston por artéria e total. <span class="b p">Citação não aberta</span> Agatston AS, Janowitz WR, Hildner FJ, Zusmer NR, Viamonte M Jr, Detrano R. Quantification of coronary artery calcium using ultrafast computed tomography. J Am Coll Cardiol 1990;15(4):827–832. <a href="https://doi.org/10.1016/0735-1097(90)90282-T">doi:10.1016/0735-1097(90)90282-T</a><br>Agatston 1990 não foi aberto nesta pesquisa; o limiar de 130 HU e os fatores de densidade (1–4) são a definição clássica do método, mas precisam de conferência na fonte.</p>
+<h3>Percentil por idade e sexo</h3>
+<p class="peq">McClelland RL, Chung H, Detrano R, Post W, Kronmal RA. Distribution of coronary artery calcium by race, gender, and age: results from the Multi-Ethnic Study of Atherosclerosis (MESA). Circulation 2006;113:30–37. <a href="https://doi.org/10.1161/circulationaha.105.580696">doi:10.1161/circulationaha.105.580696</a> <span class="b ok">Conferido na fonte</span></p>
+<div class="tw"><table style="max-width:700px"><tr><th>Sexo</th><th>Idades da tabela</th><th>Dimensão</th></tr><tr><td>Masculino</td><td class="c">45–84</td><td class="c">99 percentis × 40 idades</td></tr><tr><td>Feminino</td><td class="c">45–84</td><td class="c">99 percentis × 40 idades</td></tr></table></div>
+<ol>
+<li>Tabela da raça branca (MESA); Tabela MESA de raça branca (M/F, 45–84 anos). Fora dessa faixa de idade o laudo usa a idade-limite e avisa. Outras raças/etnias e idades &lt;45 não têm tabela no laudo.</li>
+<li>Interpolação linear entre percentis consecutivos, com arredondamento para baixo (floor), validado contra ~3000 casos da planilha pública do consórcio MESA (aba WHITE).</li>
+<li>Escore ≥ ao último percentil da tabela → percentil 99; abaixo do 1º percentil → proporção do 1º valor.</li>
+</ol>
+
+<h2>6. Outros cálculos</h2>
+<div class="tw"><table><tr><th>Cálculo</th><th>Fórmula</th><th>Status</th></tr>
+<tr><td>Superfície corporal</td><td class="mono">SC = √(altura[cm] × peso[kg] / 3600)</td><td><span class="b p">Citação não aberta</span> <span class="peq">Mosteller RD. Simplified calculation of body-surface area. N Engl J Med 1987;317:1098.</span></td></tr>
+<tr><td>IMC</td><td class="mono">peso / altura[m]²</td><td><span class="b na">Aritmética padrão</span></td></tr>
+<tr><td>Diâmetros da aorta</td><td>Digitados à mão (seios, ascendente, arco, descendente); sem limites nem alertas automáticos.</td><td><span class="b na">Sem referência no laudo</span></td></tr>
+</table></div>
+
+<h2>7. Bibliografia</h2>
+<ol><li>Cury RC, Leipsic J, Abbara S, et al. CAD-RADS™ 2.0 – 2022 Coronary Artery Disease – Reporting and Data System: an expert consensus document of the SCCT, ACC, ACR and NASCI. J Cardiovasc Comput Tomogr 2022;16(6). <a href="https://doi.org/10.1016/j.jcct.2022.07.002">doi:10.1016/j.jcct.2022.07.002</a></li><li>McClelland RL, Chung H, Detrano R, Post W, Kronmal RA. Distribution of coronary artery calcium by race, gender, and age: results from the Multi-Ethnic Study of Atherosclerosis (MESA). Circulation 2006;113:30–37. <a href="https://doi.org/10.1161/circulationaha.105.580696">doi:10.1161/circulationaha.105.580696</a></li><li>Leipsic J, Abbara S, Achenbach S, et al. SCCT guidelines for the interpretation and reporting of coronary CT angiographic studies. J Cardiovasc Comput Tomogr 2014;8(5). <a href="https://doi.org/10.1016/j.jcct.2014.07.003">doi:10.1016/j.jcct.2014.07.003</a></li><li>Agatston AS, Janowitz WR, Hildner FJ, Zusmer NR, Viamonte M Jr, Detrano R. Quantification of coronary artery calcium using ultrafast computed tomography. J Am Coll Cardiol 1990;15(4):827–832. <a href="https://doi.org/10.1016/0735-1097(90)90282-T">doi:10.1016/0735-1097(90)90282-T</a></li><li>Mosteller RD. Simplified calculation of body-surface area. N Engl J Med 1987;317:1098.</li></ol>
+
+<h2>8. Pendências de verificação</h2>
+<ol>
+<li>SIS: conferir no CAD-RADS 2.0 a divisão P3/P4 (nº de segmentos) e o nº de segmentos usado no denominador (artigo: 16; laudo: segmentos aplicáveis, até 19).</li>
+<li>Agatston 1990: abrir a fonte e conferir limiar de 130 HU e fatores de densidade.</li>
+<li>SCCT 2014: conferir numeração dos segmentos 17–19 e nomes.</li>
+<li>Mosteller 1987: abrir a citação.</li>
+<li>Valores de referência da aorta torácica (se o serviço quiser alertas automáticos).</li>
+<li>Percentil MESA: decidir se o serviço quer tabelas de outras raças/etnias e como tratar idade &lt;45 ou &gt;84.</li>
+</ol>
+
+<p class="peq" style="margin-top:30px">Gerado por <span class="mono">gen_ref_ctc.js</span> a partir de <span class="mono">laudo_ctc_v0.10.12.html</span> e <span class="mono">fontes_ctc.json</span>. Para atualizar após nova versão do CTC, basta rodar o script de novo.</p>
+</main></body></html>

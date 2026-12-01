@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Referência técnica — STR (v0.10.12)</title>
+<style>
+:root{--bg:#fff;--fg:#1d2733;--mut:#5b6b7b;--bd:#d5dde5;--ac:#1f5fa0;--ok:#1f7a3d;--okb:#e5f4ea;--pb:#fff3d6;--p:#8a5a00;--xb:#fde6e6;--x:#a31d1d;--grp:#eef3f8}
+@media (prefers-color-scheme:dark){:root{--bg:#14191f;--fg:#e4e9ee;--mut:#9aa9b8;--bd:#2c3744;--ac:#7db4ec;--ok:#7fd49a;--okb:#14301f;--pb:#3a2f10;--p:#f0c870;--xb:#3d1717;--x:#f2a0a0;--grp:#1c242d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,Segoe UI,Arial,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:30px 0 8px;border-bottom:2px solid var(--ac);padding-bottom:3px}
+.sub{color:var(--mut);margin-bottom:12px}a{color:var(--ac)}
+.aviso{border:1px solid var(--bd);border-left:4px solid var(--ac);padding:8px 12px;margin:10px 0;background:var(--grp)}
+table{border-collapse:collapse;width:100%;margin:6px 0 4px}th,td{border:1px solid var(--bd);padding:5px 7px;vertical-align:top;text-align:left}
+th{background:var(--grp);font-weight:600}td.c{text-align:center;white-space:nowrap}tr.grp td{background:var(--grp);font-weight:600}.mono{font-family:Consolas,Menlo,monospace;font-size:12.5px}.peq{font-size:12px;color:var(--mut)}
+.b{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.b.ok{background:var(--okb);color:var(--ok)}.b.p{background:var(--pb);color:var(--p)}.b.x{background:var(--xb);color:var(--x)}
+.tw{overflow-x:auto}ol{padding-left:20px}li{margin:4px 0}
+@media print{main{max-width:none}a{color:inherit;text-decoration:none}}
+</style></head><body><main>
+<h1>Referência técnica — Ecocardiograma sob estresse (STR)</h1>
+<div class="sub">Baseada no gerador <b>laudo_str_v0.10.12</b> · gerada em 2026-12-01 · documento de apoio, <b>não faz parte do laudo</b></div>
+<div class="aviso">Os valores abaixo são <b>lidos automaticamente do HTML do laudo</b>. <span class="b p">Atenção</span> Os limites do STR_LIM, a fórmula do VO2 estimado, a PMAP = 0,61·PSAP + 2, o fluxo-alvo de 250 mL/s da área valvar projetada e o corte de Zva ≥ 4,5 estão no código; a fonte de cada um NÃO foi conferida nesta sessão. Consulte a bibliografia como pontos de partida, sem selo de conferência.</div>
+
+<h2>1. Modalidades de estresse (texto do protocolo)</h2>
+<div class="tw"><table><tr><th>Modalidade</th><th>Texto no laudo</th></tr><tr><td class="c">dipi</td><td>Estresse farmacológico com Dipiridamol (0,84 mg/kg), revertido com aminofilina IV.</td></tr><tr><td class="c">dobuta</td><td>Estresse farmacológico com Dobutamina em doses crescentes até 40 mcg/kg/min.</td></tr><tr><td class="c">eao</td><td>Estresse farmacológico com Dobutamina em doses crescentes até 20 mcg/kg/min, para avaliação de estenose aórtica com baixo fluxo e baixo gradiente.</td></tr><tr><td class="c">bike</td><td>Estresse físico com cicloergômetro (ciclomaca) em protocolo de rampa, com incremento de 10 watts/min.</td></tr></table></div>
+<p class="peq">Doses de dobutamina nos estágios (mcg/kg/min): 5 · 10 · 20 · 30 · 40.</p>
+
+<h2>2. Limites usados nas frases e alertas (constante STR_LIM)</h2>
+<div class="tw"><table><tr><th>Parâmetro</th><th>Valor</th><th>Uso</th></tr>
+<tr><td>E/e'</td><td class="c">14</td><td>limite para frase/alerta de pressão de enchimento</td></tr>
+<tr><td>PSAP</td><td class="c">60 mmHg</td><td>limite de hipertensão pulmonar ao esforço</td></tr>
+<tr><td>Linhas B</td><td class="c">3</td><td>número de linhas B considerado alterado</td></tr>
+<tr><td>Reserva contrátil</td><td class="c">20%</td><td>presença/ausência de reserva (Δ do volume ejetivo)</td></tr>
+<tr><td>Área VAo projetada</td><td class="c">1 cm²</td><td>sugestiva de estenose aórtica significativa</td></tr>
+<tr><td>PAS / PAD hipertensiva</td><td class="c">220 / 110 mmHg</td><td>resposta hipertensiva ao esforço</td></tr>
+<tr><td>Queda da PAS</td><td class="c">10 mmHg</td><td>resposta pressórica anormal</td></tr>
+<tr><td>Reserva de fluxo coronariano (DA)</td><td class="c">&lt; 2,0</td><td>RFC reduzida (campo em vermelho)</td></tr>
+<tr><td>Zva elevada</td><td class="c">≥ 4,5 mmHg/mL/m²</td><td>sufixo ", elevada" e campo em vermelho (igual ao Eco)</td></tr></table></div>
+<p class="peq">Os usos descritos na coluna "Uso" resumem o nome das constantes; a fonte de cada corte não foi conferida.</p>
+
+<h2>3. Fórmulas das calculadoras de estágio</h2>
+<div class="tw"><table><tr><th>Cálculo</th><th>Fórmula (conforme o código)</th></tr>
+<tr><td>E/e'</td><td class="mono">onda E ÷ onda e'</td></tr>
+<tr><td>Volume ejetivo</td><td class="mono">área da VSVE × VTI da VSVE; área = (VSVE[mm]/10)² × 0,785 (cm²)</td></tr>
+<tr><td>Volume ejetivo indexado</td><td class="mono">volume ejetivo ÷ SC</td></tr>
+<tr><td>Área valvar aórtica</td><td class="mono">volume ejetivo ÷ VTI da VAo</td></tr>
+<tr><td>Fluxo (Q médio)</td><td class="mono">volume ejetivo ÷ (tempo de ejeção[ms] ÷ 1000)</td></tr>
+<tr><td>% FC máx. prevista</td><td class="mono">FC do pico ÷ (220 − idade) × 100</td></tr>
+<tr><td>Duplo produto</td><td class="mono">FC × PAS do pico</td></tr>
+<tr><td>VO2 estimado / METs</td><td class="mono">(300 + 12 × watts) ÷ peso; METs = VO2 ÷ 3,5 <span class="b p">origem não documentada</span></td></tr>
+<tr><td>Slope PMAP/DC</td><td class="mono">regressão linear PMAP × DC entre os estágios realizados; PMAP = 0,61 × PSAP + 2; DC = vol. ejetivo × FC ÷ 1000</td></tr>
+<tr><td>Reserva contrátil</td><td class="mono">(vol. ejetivo pico − repouso) ÷ vol. ejetivo pico × 100</td></tr>
+<tr><td>Área VAo projetada</td><td class="mono">área repouso + (área pico − área repouso) ÷ (Q pico − Q repouso) × (250 − Q repouso); só se Q pico &lt; 250 mL/s</td></tr>
+<tr><td>Reserva de fluxo coronariano (DA)</td><td class="mono">velocidade diastólica no pico ÷ velocidade diastólica em repouso</td></tr>
+<tr><td>Zva</td><td class="mono">(PAS do estágio + gradiente médio da VAo) ÷ volume ejetivo indexado</td></tr>
+<tr><td>SC / IMC</td><td class="mono">√(altura[cm] × peso[kg] / 3600) (Mosteller) · peso/altura[m]²</td></tr></table></div>
+<p class="peq">VO2 estimado (mL/kg/min) = (300 + 12 × carga em watts) ÷ peso, e METs = VO2 ÷ 3,5. A origem desta equação não está documentada no código.</p>
+
+<h2>4. Medidas ecocardiográficas e referências (21 linhas)</h2>
+<div class="tw"><table><tr><th>Medida</th><th>Un.</th><th>Ref. H</th><th>Ref. M</th></tr><tr class="grp"><td colspan="4">Aorta</td></tr><tr><td>Aorta (diâmetro Seios de Valsalva)</td><td>mm</td><td class="c">&lt; 39 mm</td><td class="c">&lt; 37 mm</td></tr><tr class="grp"><td colspan="4">Átrio Esquerdo (diâmetro)</td></tr><tr><td>Átrio esquerdo (diâmetro)</td><td>mm</td><td class="c">—</td><td class="c">—</td></tr><tr class="grp"><td colspan="4">Átrio Esquerdo</td></tr><tr><td>Volume</td><td>mL</td><td class="c">—</td><td class="c">—</td></tr><tr><td>Volume Indexado</td><td>mL/m²</td><td class="c">&lt; 34 mL/m²</td><td class="c">&lt; 34 mL/m²</td></tr><tr class="grp"><td colspan="4">Ventrículo Esquerdo</td></tr><tr><td>Diâmetro via de saída (VSVE)</td><td>mm</td><td class="c">—</td><td class="c">—</td></tr><tr><td>Diâmetro Diastólico (DD)</td><td>mm</td><td class="c">&lt; 59 mm</td><td class="c">&lt; 53 mm</td></tr><tr><td>Diâmetro Sistólico (DS)</td><td>mm</td><td class="c">&lt; 40 mm</td><td class="c">&lt; 40 mm</td></tr><tr><td>Espessura Septal</td><td>mm</td><td class="c">&lt; 11 mm</td><td class="c">&lt; 10 mm</td></tr><tr><td>Espessura da Parede Posterior (PP)</td><td>mm</td><td class="c">&lt; 11 mm</td><td class="c">&lt; 10 mm</td></tr><tr><td>Método</td><td></td><td class="c">—</td><td class="c">—</td></tr><tr><td>Volume diastólico</td><td>mL</td><td class="c">&lt; 150 mL</td><td class="c">&lt; 106 mL</td></tr><tr><td>Volume sistólico</td><td>mL</td><td class="c">&lt; 61 mL</td><td class="c">&lt; 42 mL</td></tr><tr><td>Volume ejetivo</td><td>mL</td><td class="c">—</td><td class="c">—</td></tr><tr><td>Fração de Ejeção</td><td>%</td><td class="c">&gt; 52%</td><td class="c">&gt; 54%</td></tr><tr><td>GLS</td><td>%</td><td class="c">&gt; 16%</td><td class="c">&gt; 16%</td></tr><tr><td>Massa (Devereux)</td><td>g</td><td class="c">&lt; 224 g</td><td class="c">&lt; 162 g</td></tr><tr><td>Massa Indexada (SC)</td><td>g/m²</td><td class="c">&lt; 115 g/m²</td><td class="c">&lt; 95 g/m²</td></tr><tr><td>Massa Indexada (alt^2,7)</td><td>g/m^2,7</td><td class="c">&lt; 49 g/m^2,7</td><td class="c">&lt; 45 g/m^2,7</td></tr><tr><td>Espessura Parietal Relativa</td><td></td><td class="c">&lt; 0,42</td><td class="c">&lt; 0,42</td></tr><tr class="grp"><td colspan="4">Ventrículo Direito</td></tr><tr><td>Diâmetro Basal</td><td>mm</td><td class="c">&lt; 41 mm</td><td class="c">&lt; 41 mm</td></tr><tr><td>TAPSE</td><td>mm</td><td class="c">&gt; 17</td><td class="c">&gt; 17</td></tr></table></div>
+
+<h2>5. Bibliografia</h2>
+<ol><li>Pellikka PA, Arruda-Olson A, Chaudhry FA, et al. Guidelines for Performance, Interpretation, and Application of Stress Echocardiography in Ischemic Heart Disease: From the American Society of Echocardiography. J Am Soc Echocardiogr 2020;33(1):1–41.e8. <a href="https://doi.org/10.1016/j.echo.2019.07.001">doi:10.1016/j.echo.2019.07.001</a> <span class="b p">Citação não aberta</span></li><li>Sicari R, Nihoyannopoulos P, Evangelista A, et al. Stress echocardiography expert consensus statement: European Association of Echocardiography (EAE). Eur J Echocardiogr 2008;9(4):415–437. <a href="https://doi.org/10.1093/ejechocard/jen175">doi:10.1093/ejechocard/jen175</a> <span class="b p">Citação não aberta</span></li><li>Baumgartner H, Hung J, Bermejo J, et al. Recommendations on the echocardiographic assessment of aortic valve stenosis: a focused update from the EACVI and the ASE. J Am Soc Echocardiogr 2017;30(4):372–392. <a href="https://doi.org/10.1016/j.echo.2017.02.009">doi:10.1016/j.echo.2017.02.009</a> <span class="b p">Citação não aberta</span></li><li>Briand M, Dumesnil JG, Kadem L, et al. Reduced systemic arterial compliance impacts significantly on left ventricular afterload and function in aortic stenosis. J Am Coll Cardiol 2005;46(2):291–298. <a href="https://doi.org/10.1016/j.jacc.2004.10.081">doi:10.1016/j.jacc.2004.10.081</a> <span class="b p">Citação não aberta</span></li><li>Mosteller RD. Simplified calculation of body-surface area. N Engl J Med 1987;317:1098. <span class="b p">Citação não aberta</span></li></ol>
+
+<h2>6. Pendências de verificação</h2>
+<ol>
+<li>Documentar a origem da equação de VO2 estimado e dos cortes de STR_LIM.</li>
+<li>Conferir o corte de Zva (≥ 4,5) e o fluxo-alvo de 250 mL/s da área projetada nas fontes.</li>
+<li>Registrar a origem dos valores de referência das medidas.</li>
+</ol>
+<p class="peq" style="margin-top:30px">Gerado por <span class="mono">gen_ref_str.js</span> a partir de <span class="mono">laudo_str_v0.10.12.html</span> e <span class="mono">fontes_str.json</span>.</p>
+</main></body></html>

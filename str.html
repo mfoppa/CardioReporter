@@ -103,6 +103,9 @@ body.sem-ref .ref-pill, body.sem-ref .ref-inline{ display:none !important; }
   .btn.secondary.bs-ativo span{ outline:1.5px solid #fff; }
   textarea.in-concl{ border-color:#6c9a45 !important; box-shadow:0 0 0 1px #6c9a45; }
   .calc-prev-ok{ border:1px solid #6c9a45 !important; box-shadow:0 0 0 1px #6c9a45; }
+  /* 0.10.12 — "Sem valores de referência": medidas fora da referência do adulto não ficam em destaque */
+  body.sem-ref .measure-line input.out-of-range, body.sem-ref .measure-line input.zona-leve, body.sem-ref .measure-line input.zona-moderado, body.sem-ref .measure-line input.zona-grave{ color:var(--ink) !important; border-bottom-color:var(--line) !important; font-weight:400 !important; }
+  body.sem-ref .measure-line input.calc-field.out-of-range, body.sem-ref .measure-line input.calc-field.zona-leve, body.sem-ref .measure-line input.calc-field.zona-moderado, body.sem-ref .measure-line input.calc-field.zona-grave{ color:var(--accent) !important; font-weight:600 !important; }
   /* ==/COMMON:css-familia-eco== */
   /* ==COMMON:css-bullseye== (RMC/Eco/STR; chips de modo e layout da figura dos bullseyes) */
   .sc-modes{ display:flex; flex-wrap:wrap; gap:3px; justify-content:center; margin-bottom:3px; }
@@ -111,6 +114,9 @@ body.sem-ref .ref-pill, body.sem-ref .ref-inline{ display:none !important; }
   .bs-wrap{ display:flex; gap:18px; flex-wrap:wrap; align-items:flex-start; margin-top:8px; }
   .bs-fig{ flex:0 0 auto; text-align:center; }
   .bs-score{ font-size:12px; font-weight:600; color:var(--accent); margin-top:2px; }
+  button.btn.motil-demais{ display:block; width:max-content; min-width:0; min-height:0; height:auto; margin:4px auto 0; padding:2px 8px; font-size:11px; font-weight:600; line-height:1.4; white-space:nowrap; }
+  button.btn.motil-demais:disabled{ opacity:.45; cursor:default; }
+  .motil-feseg{ font-size:11.5px; color:var(--ink-soft); margin-top:4px; }
   /* ==/COMMON:css-bullseye== */
   *{ box-sizing: border-box; }
   body{ margin:0; background:var(--bg); color:var(--ink); font-family: var(--sans); font-size:14px; line-height:1.5; padding: 32px 16px 96px; }
@@ -493,7 +499,7 @@ body.sem-ref .ref-pill, body.sem-ref .ref-inline{ display:none !important; }
 
 <div class="template-box" style="max-width:880px; margin:24px auto 0;">
   <label>Gerador de Output</label>
-  <div class="sem-ref-linha"><label><input type="checkbox" id="chk-sem-ref"> Sem valores de referência</label><em id="sem-ref-nota" style="display:none;">Pílulas de referência ocultas e saídas sem referências (uso pediátrico/atípico). As frases automáticas continuam seguindo os cortes de adulto.</em></div>
+  <div class="sem-ref-linha"><label><input type="checkbox" id="chk-sem-ref"> Sem valores de referência</label><em id="sem-ref-nota" style="display:none;">Pílulas de referência ocultas e saídas sem referências (uso pediátrico/atípico).</em></div>
   <div class="ref-opcao">
     <label for="incluir-referencias">Incluir valores de referência no laudo final?</label>
     <select id="incluir-referencias">
@@ -1494,8 +1500,8 @@ function deslocaNormaisTxt(ta, alvosTxt, frase){
   if (removidas.length) ta.value = saida.join('\n');
   return removidas;
 }
-// Aviso com "Desfazer". Desfaz só se o campo ainda estiver como ficou após a troca. aoDesfazer(ta) = ações do exame depois de desfazer (limpar registro, ressincronizar, salvar).
-function avisoDesfazerTroca(msg, ta, anterior, aoDesfazer){
+// Aviso de 5 s com botão "Desfazer" (um só na tela). desfazer() = o que o botão faz.
+function avisoDesfazer(msg, desfazer){
   var box = document.getElementById('toast-desfazer');
   if (!box){
     box = document.createElement('div'); box.id = 'toast-desfazer'; box.setAttribute('role', 'status');
@@ -1503,20 +1509,21 @@ function avisoDesfazerTroca(msg, ta, anterior, aoDesfazer){
     box.innerHTML = '<span class="td-msg"></span><button type="button" class="td-btn" style="flex:none;background:#fff;color:#1b2430;border:0;border-radius:6px;padding:4px 10px;font:700 12.5px/1 -apple-system,Segoe UI,Roboto,Arial,sans-serif;cursor:pointer;">↩ Desfazer</button>';
     document.body.appendChild(box);
   }
-  var depois = ta.value;
   box.querySelector('.td-msg').textContent = msg;
-  box.querySelector('.td-btn').onclick = function(){
-    if (ta.value !== depois){ toast('O campo já foi alterado depois — nada desfeito.'); }
-    else {
-      ta.value = anterior;
-      if (typeof autoGrowTextarea === 'function') autoGrowTextarea(ta);
-      ta.dispatchEvent(new Event('input', { bubbles: true }));
-      if (aoDesfazer) aoDesfazer(ta);
-    }
-    box.style.display = 'none';
-  };
+  box.querySelector('.td-btn').onclick = function(){ box.style.display = 'none'; desfazer(); };
   box.style.display = 'flex';
-  clearTimeout(avisoDesfazerTroca._t); avisoDesfazerTroca._t = setTimeout(function(){ box.style.display = 'none'; }, 5000);
+  clearTimeout(avisoDesfazer._t); avisoDesfazer._t = setTimeout(function(){ box.style.display = 'none'; }, 5000);
+}
+// Aviso com "Desfazer" de uma troca num campo. Desfaz só se o campo ainda estiver como ficou após a troca. aoDesfazer(ta) = ações do exame depois de desfazer (limpar registro, ressincronizar, salvar).
+function avisoDesfazerTroca(msg, ta, anterior, aoDesfazer){
+  var depois = ta.value;
+  avisoDesfazer(msg, function(){
+    if (ta.value !== depois){ toast('O campo já foi alterado depois — nada desfeito.'); return; }
+    ta.value = anterior;
+    if (typeof autoGrowTextarea === 'function') autoGrowTextarea(ta);
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+    if (aoDesfazer) aoDesfazer(ta);
+  });
 }
 // Faz a troca; devolve true se retirou alguma normal (e então já avisou). Se não havia normal intacta, devolve false e não mexe em nada (quem chama soma a frase).
 function trocaPreenchidoTxt(ta, alvosTxt, anterior, frase, aoDesfazer){
@@ -1716,11 +1723,15 @@ function motorImporta(obj, cvAntigo){
   else window.addEventListener('load', function(){ setTimeout(iniciaCabecalho, 0); });
 })();
 
-/* ===== COMMON:sem-ref — "Sem valores de referência" (0.10.10) =====
+/* ===== COMMON:sem-ref — "Sem valores de referência" (0.10.10; 0.10.12) =====
    Caixa no Gerador de Output (ECO, RMC, STR): esconde as pílulas de referência (H/M) na tela e força "Excluir" nas
    saídas de texto e PDF (os seletores de referência ficam travados em Excluir enquanto a caixa estiver marcada e voltam
-   ao valor anterior ao desmarcar). Uso: RM/eco pediátricos, atletas, populações atípicas. Não altera frases automáticas
-   (classificação normal/alterado segue a regra do adulto: camada 2, futura). Volta a desmarcada em "Novo laudo". */
+   ao valor anterior ao desmarcar). Uso: RM/eco pediátricos, atletas, populações atípicas. Volta a desmarcada em "Novo laudo".
+   0.10.12 (opção 2): semRef() avisa as frases automáticas que dependem de referência do adulto (função sistólica pela FE,
+   padrão geométrico do VE, mapas T1/T2/ECV): com a caixa marcada elas saem na redação NORMAL (o médico ajusta à mão) e o
+   destaque vermelho das medidas some; critérios clínicos (graus valvares, T2*, MBF, CAD-RADS) não mudam. Mudou a caixa →
+   evento 'sem-ref' no document para o exame refazer as linhas. */
+function semRef(){ return document.body.classList.contains('sem-ref'); }
 (function(){
   var IDS = ['incluir-referencias-txt', 'incluir-referencias-pdf', 'incluir-referencias'], salvo = {};
   function aplicar(chk){
@@ -1733,6 +1744,7 @@ function motorImporta(obj, cvAntigo){
       s.dispatchEvent(new Event('change', { bubbles: true }));
     });
     var n = document.getElementById('sem-ref-nota'); if (n) n.style.display = on ? '' : 'none';
+    document.dispatchEvent(new Event('sem-ref'));
   }
   function iniciar(){
     var chk = document.getElementById('chk-sem-ref'); if (!chk || chk.dataset.ok) return;
@@ -2347,7 +2359,7 @@ try{ window.SESSAO = SESSAO; }catch(e){}   // 0.3.1: também como global (em exa
 // "laudo_cac_v0.1.0.html" → "v0.1.0"; "laudo_cac_v0.1.0 (1).html" → "v0.1.0"; nomes antigos: "laudo_cac_v19.html" → "v19"; "laudo_rmc_v22_1.html" → "v22.1".
 // 0.10.3: preenchida pelo montar.js; vale mesmo que o arquivo seja renomeado (ex.: rmc.html no GitHub Pages)
 function versaoDoArquivo(){
-  var CR_VERSAO = '0.10.10';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
+  var CR_VERSAO = '0.10.12';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
   if (CR_VERSAO.indexOf('@@') < 0) return 'v' + CR_VERSAO;
   try {
     var nome = (document.location.pathname || '').split('/').pop() || '';
@@ -2502,13 +2514,6 @@ function agruparSegmentosPorParede(segs){
     porParede[parede].push(nivel);
   });
   return juntarComE(ordem.map(parede => parede + ' ' + juntarComE(porParede[parede])));
-}
-// Concordância singular/plural de "segmento(s)": ajusta a LINHA JÁ MONTADA, trocando "dos
-// segmentos"/"nos segmentos" (sempre no plural, como o texto é construído) por "do segmento"/"no
-// segmento" quando só 1 segmento contribuiu pra aquela linha.
-function singularizarSegmento(linha, count){
-  if (count !== 1) return linha;
-  return linha.replace(' dos segmentos ', ' do segmento ').replace(' nos segmentos ', ' no segmento ');
 }
 
 // ---- Valores de referência por sexo (tela e PDF) ----
@@ -2749,8 +2754,10 @@ function rascunhoFinalLer(d){
   custom = custom && typeof texto === 'string' && texto.trim() !== '';
   return { custom: custom, texto: custom ? texto : '', base: (custom && typeof base === 'string') ? base : null, conclBase: (custom && typeof conclBase === 'string') ? conclBase : null };
 }
+function juntarMedidas(parts){ const f = parts.filter(Boolean); return f.length ? f.join(SEP_MEDIDAS) : null; }
+function unidadeSaida(unit){ return unit ? (unit === '%' ? '%' : ' ' + unit) : ''; }
 /* ==/COMMON:familia-eco== */
-/* ==COMMON:bullseye== (RMC, Eco e Ecostress/STR; v107/v102/v48) — desenho, chips de modo e figura do PDF de TODOS os bullseyes segmentares; cada calculadora só passa estados, cores, rótulos e callbacks. A geometria (BULLSEYE_RINGS, bullseyeBuildSegments…) fica em COMMON:familia-eco. */
+/* ==COMMON:bullseye== (RMC, Eco e Ecostress/STR; v107/v102/v48; 0.10.12) — desenho, chips de modo e figura do PDF de TODOS os bullseyes segmentares; cada calculadora só passa estados, cores, rótulos e callbacks. A geometria (BULLSEYE_RINGS, bullseyeBuildSegments…) fica em COMMON:familia-eco. 0.10.12: texto da motilidade segmentar, frase da função sistólica do VE, FE por disfunção segmentar e botão "Demais → hipocinesia" (motil*). */
 const BULLSEYE_DIAM = 116;                       // diâmetro ÚNICO (px), na tela e no PDF
 const BULLSEYE_VIEWBOX = '44 44 132 132';        // geometria centrada em (110,110)
 // Extensão em %: soma dos pesos (2,5 e 5 por segmento) arredondada PARA CIMA, máx. 80 %.
@@ -2781,7 +2788,7 @@ function bullseyeFigura(c){
     c.corTexto = c.corTexto || function(s){ return st(s).txt; };
     c.clique = true;
   }
-  f.desenhar = function(){ c.svg.innerHTML = bullseyeCamadas(c.segs, c); if (c.aoMudar) c.aoMudar(); };
+  f.desenhar = function(){ c.svg.innerHTML = bullseyeCamadas(c.segs, c); if (f.extras) f.extras(); if (c.aoMudar) c.aoMudar(); };
   if (E){
     c.svg.onclick = function(e){ const p = e.target.closest('path[data-seg]'); if (p){ c.estado[p.dataset.seg] = f.modo; f.desenhar(); if (c.aoClicar) c.aoClicar(); } };
     const escolher = function(i){ f.modo = i; bullseyeChips(c.chips, E, i, escolher); };
@@ -2795,6 +2802,74 @@ function bullseyeFiguraPdf(titulo, c, x){
   x = x || {};
   return '<div class="pv-bullseye-wrap"' + (x.estilo ? ' style="' + x.estilo + '"' : '') + '><div class="pv-bullseye-title">' + escapeHtml(titulo) + '</div><svg viewBox="' + BULLSEYE_VIEWBOX + '" width="' + BULLSEYE_DIAM + '" height="' + BULLSEYE_DIAM + '">'
     + bullseyeCamadas(c.segs, Object.assign({}, c, c.pdf || {}, { clique: false, traco: 1.2, fonte: c.fontePdf || c.fonte })) + '</svg>' + (x.depois || '') + '</div>';
+}
+/* ---- Motilidade segmentar (RMC, Eco e STR) — 0.10.12 ----
+   Estados pelo NOME: Normal, Hipocinesia, Acinesia, Discinesia e (Eco/STR) Não avaliável, que não gera linha nem desconta na FE segmentar. */
+const MOTIL_ORDEM = ['Discinesia', 'Acinesia', 'Hipocinesia'];          // ordem fixa das linhas (achados e Conclusão)
+const MOTIL_PESO_FE = { Hipocinesia: 1.5, Acinesia: 3, Discinesia: 4 };  // FE por disfunção segmentar = 64 − pesos (16 segmentos)
+const MOTIL_AVISO_PONTOS = 10;                                           // FE medida ≥ 10 pontos abaixo da segmentar → aviso
+// Segmentos por estado; alterados = H + A + D; difusa = todos os avaliáveis em hipocinesia.
+function motilResumo(segs, estados, estado){
+  const r = { Normal: [], Hipocinesia: [], Acinesia: [], Discinesia: [], 'Não avaliável': [] };
+  segs.forEach(function(s){ r[estados[estado[s.id] || 0].name].push(s); });
+  r.alterados = r.Hipocinesia.length + r.Acinesia.length + r.Discinesia.length;
+  r.difusa = r.Hipocinesia.length > 0 && r.alterados === r.Hipocinesia.length && !r.Normal.length;
+  return r;
+}
+// "do segmento X" / "dos segmentos X e Y" / "… e de todos os segmentos apicais" (os 4 apicais no mesmo estado).
+function motilListaSegmentos(segs){
+  const ap = segs.filter(function(s){ return s.ring === 'apical'; }), todosAp = ap.length === 4;
+  const base = todosAp ? segs.filter(function(s){ return s.ring !== 'apical'; }) : segs;
+  const t = base.length ? (base.length === 1 ? 'do segmento ' : 'dos segmentos ') + agruparSegmentosPorParede(base) : '';
+  return todosAp ? t + (t ? ' e ' : '') + 'de todos os segmentos apicais' : t;
+}
+// Linhas da descrição: Discinesia → Acinesia → Hipocinesia; sem segmento Normal, a hipocinesia vira "dos demais segmentos"; todos hipocinéticos = "Hipocinesia difusa.".
+function motilLinhas(r){
+  if (r.difusa) return ['Hipocinesia difusa.'];
+  return MOTIL_ORDEM.filter(function(n){ return r[n].length; }).map(function(n){
+    return n === 'Hipocinesia' && !r.Normal.length ? 'Hipocinesia difusa dos demais segmentos.' : n + ' ' + motilListaSegmentos(r[n]) + '.';
+  });
+}
+// Grau da disfunção sistólica pela FE e pelos cortes do campo (cuts.H/cuts.M = [preservada, leve, moderada]); null = preservada ou sem FE. Sem sexo: cortes H.
+function motilGrau(fe, sexo, cuts){
+  if (fe == null || !isFinite(fe) || !cuts) return null;
+  const c = (sexo === 'F' ? cuts.M : cuts.H) || cuts.H;
+  return fe >= c[0] ? null : fe >= c[1] ? 'leve' : fe >= c[2] ? 'moderada' : 'grave';
+}
+// Frase da função sistólica do VE (grau, há alteração segmentar, é hipocinesia difusa).
+function motilFraseFuncao(grau, seg, difusa){
+  if (!grau) return seg ? 'Função sistólica global preservada.' : 'Função sistólica global e segmentar preservadas.';
+  return !seg || difusa ? 'Hipocinesia difusa com disfunção sistólica ' + grau + '.' : 'Disfunção sistólica global ' + grau + ' por alteração da contratilidade segmentar.';
+}
+// Linhas da motilidade no achado: com hipocinesia difusa e FE reduzida a frase da função já descreve tudo.
+function motilLinhasAchado(r, grau){ return r.difusa && grau ? [] : motilLinhas(r); }
+function motilFeSegmentar(r){ return Math.max(0, Math.round(64 - r.Hipocinesia.length * MOTIL_PESO_FE.Hipocinesia - r.Acinesia.length * MOTIL_PESO_FE.Acinesia - r.Discinesia.length * MOTIL_PESO_FE.Discinesia)); }
+function motilTextoFe(r, fe){
+  const fs = motilFeSegmentar(r);
+  if (fe == null || !isFinite(fe)) return 'FE por disfunção segmentar: ' + fs + '%';
+  return 'FE por disfunção segmentar: ' + fs + '% (vs FE medida: ' + String(Math.round(fe * 10) / 10).replace('.', ',') + '%)'
+    + (fs - fe >= MOTIL_AVISO_PONTOS ? ' — FE medida bem abaixo da estimada pelos segmentos: hipocinesia difusa não marcada?' : '');
+}
+// Extras do cartão de Motilidade: botão "Demais → hipocinesia" (Normais → Hipocinesia; aviso de 5 s com Desfazer) logo abaixo da figura e,
+// com o.fe (RMC/Eco: () → FE medida | null), a linha cinza da FE por disfunção segmentar em o.linha. fig.extras() atualiza os dois.
+function motilExtras(fig, o){
+  const c = fig.cfg, E = c.estados, iN = E.findIndex(function(s){ return s.name === 'Normal'; }), iH = E.findIndex(function(s){ return s.name === 'Hipocinesia'; });
+  const normais = function(){ return c.segs.filter(function(s){ return (c.estado[s.id] || 0) === iN; }).map(function(s){ return s.id; }); };
+  const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn secondary motil-demais'; btn.textContent = 'Demais → hipocinesia';
+  btn.title = 'Passa para Hipocinesia só os segmentos marcados como Normal (Acinesia, Discinesia e Não avaliável não mudam)';
+  c.svg.insertAdjacentElement('afterend', btn);
+  const mudar = function(ids, de, para){ ids.forEach(function(id){ if ((c.estado[id] || 0) === de) c.estado[id] = para; }); fig.desenhar(); if (c.aoClicar) c.aoClicar(); };
+  btn.addEventListener('click', function(){
+    const ids = normais(); if (!ids.length) return;
+    mudar(ids, iN, iH);
+    avisoDesfazer(ids.length + (ids.length === 1 ? ' segmento passou' : ' segmentos passaram') + ' para Hipocinesia.', function(){ mudar(ids, iH, iN); });
+  });
+  const linha = o && o.fe ? document.getElementById(o.linha) : null;
+  fig.extras = function(){
+    btn.disabled = !normais().length;
+    if (linha) linha.textContent = motilTextoFe(motilResumo(c.segs, E, c.estado), o.fe());
+  };
+  fig.extras();
 }
 /* ==/COMMON:bullseye== */
 
@@ -3306,28 +3381,9 @@ function textoWMSI(stateObj){
   const w = calcWMSI(stateObj);
   return 'WMSI: ' + (w === null ? '—' : fmtBR(w, 2));
 }
-function bullseyeGrupos(stateObj){
-  const grupos = {};
-  bullseyeSegsShared.forEach(seg => {
-    const nome = BULLSEYE_STATES[stateObj[seg.id] || 0].name;
-    if (nome === 'Normal') return;
-    grupos[nome] = grupos[nome] || [];
-    grupos[nome].push(seg); // segmento inteiro (não string já formatada) — precisa pra agrupar por parede
-  });
-  return grupos;
-}
-// Agrupa por parede e ajusta singular/plural ("...anterior basal e médio."). "Não avaliável" usa fraseado próprio.
-function bullseyeLinhas(stateObj){
-  const grupos = bullseyeGrupos(stateObj);
-  return Object.keys(grupos).map(nome => {
-    if (nome === 'Não avaliável'){
-      const lista = grupos[nome].map(seg => seg.nomeCompleto.toLowerCase()+(seg.ring==='basal'?' basal':seg.ring==='medio'?' médio':' apical'));
-      const plural = lista.length > 1;
-      return 'Segmento' + (plural?'s':'') + ' ' + juntarComE(lista) + ' não ' + (plural?'avaliáveis':'avaliável') + ' (limitação técnica).';
-    }
-    return singularizarSegmento(nome + ' dos segmentos ' + agruparSegmentosPorParede(grupos[nome]) + '.', grupos[nome].length);
-  });
-}
+// Linhas da motilidade de um estágio (regras comuns do COMMON:bullseye: Discinesia → Acinesia → Hipocinesia, "demais segmentos",
+// "todos os segmentos apicais", hipocinesia difusa; "Não avaliável" não gera linha).
+function bullseyeLinhas(stateObj){ return motilLinhas(motilResumo(bullseyeSegsShared, BULLSEYE_STATES, stateObj)); }
 
 const stageBullseye = {};   // stageKey -> { state:{segId:0..4}, fig }
 const bullseyeRenderFns = {};
@@ -3346,6 +3402,7 @@ function criarBullseyeEstagio(stageKey){
       agendar('texto', renderTextoFinal);   // o WMSI faz parte do texto final
     }
   });
+  motilExtras(obj.fig);   // 0.10.12: botão "Demais → hipocinesia" (sem FE por disfunção segmentar no Ecostress)
   bullseyeRenderFns[stageKey] = obj.fig.desenhar;
 }
 
@@ -4204,8 +4261,6 @@ document.getElementById('btnLimparImpressao').addEventListener('click', function
    MONTAGEM DO TEXTO DO LAUDO
 ====================================================================== */
 const SEP_MEDIDAS = '     ';
-function juntarMedidas(parts){ const f = parts.filter(Boolean); return f.length ? f.join(SEP_MEDIDAS) : null; }
-function unidadeSaida(unit){ return unit ? (unit === '%' ? '%' : ' ' + unit) : ''; }
 function fieldDisplayValue(row){
   const v = val(row.id);
   if (v === '') return null;
