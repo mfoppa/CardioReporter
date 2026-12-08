@@ -267,10 +267,19 @@ textarea.autogrow.ed-ok{ box-shadow: inset 4px 0 0 #8fae5e; }
   .measure-line input.calc-field.man:not(.out-of-range){ color:#8a5d00; }
   .measure-line input.calc-field.man ~ .calc-rst{ display:inline; }
   /* ---- v94: calculadora opcional de válvulas (aórtica / mitral / pulmonar) ---- */
-  #vc-box .measure-line{ padding:4px 0; flex-wrap:wrap; }
-  #vc-box .measure-line label{ font-weight:400; color:var(--ink); font-size:13px; text-transform:none; letter-spacing:0; margin:0; display:inline; flex:0 1 auto; }
-  #vc-box .medidas-2col > div{ min-width:0; }
-  #vc-box .vc-fml{ flex-basis:100%; font-size:10.5px; font-style:italic; color:var(--ink-soft); line-height:1.2; margin:-1px 0 0 2px; }
+  .vc-card .measure-line{ padding:4px 0; flex-wrap:wrap; }
+  .vc-card .measure-line label{ font-weight:400; color:var(--ink); font-size:13px; text-transform:none; letter-spacing:0; margin:0; display:inline; flex:0 1 auto; }
+  .vc-card .medidas-2col > div{ min-width:0; }
+  .vc-card .vc-fml{ flex-basis:100%; font-size:10.5px; font-style:italic; color:var(--ink-soft); line-height:1.2; margin:-1px 0 0 2px; }
+  .vc-card{ margin-top:6px; padding:0 !important; }
+  .vc-card .vc-sum{ display:flex; align-items:center; gap:8px; padding:6px 12px 6px 16px; cursor:pointer; font-size:12.5px; user-select:none; }
+  .vc-card .vc-sum input{ width:auto; margin:0; }
+  .vc-card .vc-sum .nm{ font-weight:600; font-size:13px; white-space:nowrap; }
+  .vc-card .vc-sum .rs{ color:var(--ink-soft); flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .vc-card .vc-sum .ab{ color:var(--accent); font-size:12px; white-space:nowrap; }
+  .vc-card .vc-corpo{ padding:0 14px 10px; border-top:1px dashed var(--line); }
+  .vc-cm{ font-size:10.5px; color:#a3600c; white-space:nowrap; }
+  .vc-card .measure-line.vc-comum input[type=text]{ border-bottom-color:#c77d1a; }
   .vc-tabs{ display:flex; gap:6px; margin:10px 0 8px; flex-wrap:wrap; }
   .vc-tabs button{ border:1px solid var(--accent); background:#fff; color:var(--accent); border-radius:4px 4px 0 0; padding:6px 16px; font-size:13px; cursor:pointer; font-family:var(--sans); }
   .vc-tabs button.on{ background:var(--accent); color:#fff; }
@@ -284,7 +293,7 @@ textarea.autogrow.ed-ok{ box-shadow: inset 4px 0 0 #8fae5e; }
   .vc-warn{ font-size:11.5px; color:#8a5a00; background:#fff2cc; border-radius:4px; padding:4px 10px; margin-top:6px; }
   .vc-st{ font-size:11.5px; color:var(--accent); margin-top:4px; min-height:14px; }
   .vc-st.ed, .auto-cap .ed{ color:#8a5a00; }
-  #vc-box select{ width:auto; font-size:13px; max-width:100%; }
+  .vc-card select{ width:auto; font-size:13px; max-width:100%; }
   .auto-cap{ font-size:11.5px; margin:2px 0 0; display:flex; flex-direction:column; gap:3px; }
   .auto-cap:empty{ display:none; }
   .auto-cap .ok{ color:var(--accent); }
@@ -295,10 +304,10 @@ textarea.autogrow.ed-ok{ box-shadow: inset 4px 0 0 #8fae5e; }
   .vc-qsrow{ display:flex; align-items:center; gap:8px; font-size:12.5px; margin-top:8px; flex-wrap:wrap; }
   .vc-onoff{ display:flex; align-items:center; gap:8px; cursor:pointer; margin:8px 0 0; font-size:13px; }
   /* v0.10.5: caixa "entra no achado" ao lado de cada variável calculada das valvas */
-  #vc-box .measure-line input.vc-inc{ width:15px; min-width:15px; height:15px; margin:0 2px 0 0; padding:0; border:0; flex:0 0 auto; accent-color:var(--accent); cursor:pointer; }
-  #vc-box .vc-incrst{ display:none; font-size:11px; color:var(--accent); cursor:pointer; text-decoration:underline; white-space:nowrap; }
-  #vc-box .vc-incrst.on{ display:inline; }
-  #vc-box .measure-line.vc-fora label, #vc-box .measure-line.vc-fora .unit{ color:var(--ink-soft); }
+  .vc-card .measure-line input.vc-inc{ width:15px; min-width:15px; height:15px; margin:0 2px 0 0; padding:0; border:0; flex:0 0 auto; accent-color:var(--accent); cursor:pointer; }
+  .vc-card .vc-incrst{ display:none; font-size:11px; color:var(--accent); cursor:pointer; text-decoration:underline; white-space:nowrap; }
+  .vc-card .vc-incrst.on{ display:inline; }
+  .vc-card .measure-line.vc-fora label, .vc-card .measure-line.vc-fora .unit{ color:var(--ink-soft); }
   .vc-stub{ font-size:12px; color:var(--ink-soft); }
 .ed-status.ed-ok{ color:#3d5424; }
 @media print{ .ed-status{ display:none !important; } }\n@media (max-width:560px){ .achado-row{ flex-wrap:wrap; } .achado-row .full-select{ flex:1 1 100%; } }
@@ -533,7 +542,7 @@ textarea.autogrow.ed-ok{ box-shadow: inset 4px 0 0 #8fae5e; }
     </div>
   </div>
 
-  <div class="template-box" id="vc-box" style="margin-top:12px;">
+  <div class="template-box" id="vc-box" style="display:none;">
     <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0;">
       <input type="checkbox" id="vc-ativar" style="width:auto;">
       <span style="font-size:13px; font-weight:600;">Válvulas — aórtica / mitral / pulmonar / tricúspide</span>
@@ -2027,13 +2036,14 @@ var SESSAO = (function(){
   function aoCopiar(){ if (!CFG || !salvarAoCopiarLigado()) return; setTimeout(function(){ try{ salvarItens([SID], { semPortao: true }); }catch(e){} }, 0); }
   // 0.10.7: botão "? Ajuda" à direita do botão do painel (0.11.0: "🗂 Laudos", que substituiu "Importar Laudo Anterior"): abre o manual do exame (arquivo manual_de_uso_<exame>.html na mesma pasta/site);
   // se não abrir (sem internet, arquivo ausente), mostra uma ajuda curta com os atalhos e o link.
-  // 0.11.1: BARRA DO TOPO = [Novo laudo | 📥 do DICOM…] [🗂 Laudos (rascunhos)] [🕶 Sem rastro] (ferramentas do exame) ……… [? Ajuda].
+  // 0.11.1: BARRA DO TOPO = [Novo laudo | 📥 Importar… (0.11.6; antes 📥 do DICOM…)] [🗂 Laudos (rascunhos)] [🕶 Sem rastro] (ferramentas do exame) ……… [? Ajuda].
   // O grupo do Novo laudo (#cr-novo-grp) é criado aqui ou pelo COMMON:dicom-id (que põe a metade "📥 do DICOM…"), quem chegar primeiro.
   function montarBarra(){
     var nv = document.getElementById('btnNovoLaudo'); if (!nv || document.getElementById('cr-barra-esq')) return;
     css();
     var g = document.getElementById('cr-novo-grp');
     if (!g){ g = document.createElement('span'); g.id = 'cr-novo-grp'; g.className = 'cr-novo-grp'; nv.parentNode.insertBefore(g, nv); g.appendChild(nv); }
+    botaoImportar(g);   // 0.11.6: "📥 Importar…" (antes "📥 do DICOM…", só nos exames com DICOM)
     var barra = g.parentNode, esq = document.createElement('div'); esq.id = 'cr-barra-esq'; esq.className = 'cr-barra-esq';
     barra.insertBefore(esq, g); esq.appendChild(g);
     var bl = document.getElementById('btnLaudos'); if (bl) esq.appendChild(bl);
@@ -2477,8 +2487,9 @@ var SESSAO = (function(){
     novoM = it.id; if (alvo !== eu){ verOutros = true; }
     return { ok: true, ex: alvo };
   }
-  async function importarArquivos(files){
-    var lista = Array.prototype.slice.call(files || []), aqui = 0, deTexto = 0, fora = 0, err = [];
+  async function importarArquivos(files, op){
+    op = op || {};
+    var lista = Array.prototype.slice.call(files || []), aqui = 0, deTexto = 0, fora = 0, err = [], rtfAqui = [];
     erroM = '';
     for (var k = 0; k < lista.length; k++){
       var f = lista[k], txt = await lerComoTexto(f); if (!txt) continue;
@@ -2490,7 +2501,7 @@ var SESSAO = (function(){
         if (ex !== exame()){
           fora++; verOutros = true; verSalvosOutros = true;
           err.push('⚠ <b>' + esc(f.name) + '</b> é um laudo de <b>' + esc(ex.toUpperCase()) + '</b> (' + esc(NOMES_EX[ex] || ex) + ') e não abre na página de ' + esc(sigla()) + '.<br>Ele foi guardado na lista do ' + esc(ex.toUpperCase()) + ': aparece em <b>Outros exames</b> abaixo e, na página do ' + esc(ex.toUpperCase()) + ', pronto para Retomar.');
-        } else aqui++;
+        } else { aqui++; rtfAqui.push(it.id); }
       } else {
         var plano = /^\s*\{\\rtf/.test(txt) ? rtfParaTexto(txt) : txt;
         var r = await receberTexto(plano, f.name, k);
@@ -2503,9 +2514,79 @@ var SESSAO = (function(){
     var m = [];
     if (aqui) m.push(aqui + ' laudo(s) entraram na lista' + (deTexto ? ' (' + deTexto + ' de texto comum: conferir)' : ''));
     if (fora) m.push(fora + ' guardado(s) na lista de outro exame');
+    var res = { aqui: aqui, fora: fora, deTexto: deTexto, rtfAqui: rtfAqui };
+    if (op.quieto) return res;
     if (m.length) avisa(m.join('; ') + '. Clique Retomar para abrir.');
-    if (ovM && ovM.classList.contains('open')) desenhaM(); else if (erroM) gerenciar(true);
+    if (ovM && ovM.classList.contains('open')) desenhaM(); else if (erroM || op.abrirPainel) gerenciar(true);
+    return res;
   }
+  // ---- 0.11.6: botão único "📥 Importar…" (barra, ao lado do Novo laudo). Reconhece pelo CONTEÚDO, não pelo nome:
+  //   DICOM (DICM no byte 128) / SR / .zip → conferência de identificação (COMMON:dicom-id; um arquivo por vez);
+  //   RTF com estado deste exame, sozinho → direto na confirmação "Retomar este laudo?" [Só guardar na lista] [Retomar];
+  //   vários RTF / RTF de outro exame / RTF ou TXT sem estado → lista do painel 🗂 Laudos (fluxo de sempre);
+  //   PDF, imagem comum… → "Arquivo não reconhecido". Também: arrastar sobre o grupo Novo laudo | Importar e colar (Ctrl+V) com o botão focado.
+  var ACEITA = 'O botão Importar aceita: DICOM ou .zip do exame, SR, RTF salvo pelo CardioReporter ou laudo em texto (TXT).';
+  async function tipoArquivo(f){
+    var b; try{ b = new Uint8Array(await f.slice(0, 4096).arrayBuffer()); }catch(e){ return 'outro'; }
+    if (b.length >= 132 && b[128] === 68 && b[129] === 73 && b[130] === 67 && b[131] === 77) return 'dicom';
+    if (b[0] === 0x50 && b[1] === 0x4B && b[2] === 3 && b[3] === 4) return 'dicom';   // zip do exame
+    if ((b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44 && b[3] === 0x46) || (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4E && b[3] === 0x47) ||
+        (b[0] === 0xFF && b[1] === 0xD8 && b[2] === 0xFF) || (b[0] === 0x47 && b[1] === 0x49 && b[2] === 0x46)) return 'outro';   // PDF, PNG, JPEG, GIF
+    if (!b.length) return 'outro';
+    if (/\.(dcm|dicom|ima)$/i.test(f.name)) return 'dicom';   // extensão DICOM: o leitor DICOM diz se não for
+    for (var i = 0; i < b.length; i++) if (b[i] === 0 || (b[i] < 9) || (b[i] > 13 && b[i] < 27)) return /\.(dcm|dicom|ima)$/i.test(f.name) || !/\.[A-Za-z0-9]{1,5}$/.test(f.name) ? 'dicom' : 'outro';
+    return 'texto';
+  }
+  async function importarTudo(files){
+    var lista = Array.prototype.slice.call(files || []); if (!lista.length) return;
+    var dic = [], tx = [], out = [], msg = [];
+    for (var k = 0; k < lista.length; k++){ var t = await tipoArquivo(lista[k]); (t === 'dicom' ? dic : t === 'texto' ? tx : out).push(lista[k]); }
+    if (out.length) msg.push('Arquivo não reconhecido: ' + out.map(function(f){ return f.name; }).join(', ') + '. ' + ACEITA);
+    if (dic.length){
+      if (!(window.DicomId && window.DICOMID_CFG)) msg.push('Este exame não lê DICOM.');
+      else { window.DicomId.lerArquivo(dic[0]); if (dic.length > 1) msg.push((dic.length - 1) + ' outro(s) DICOM/zip não lido(s): a identificação usa um arquivo por vez.'); }
+    }
+    if (tx.length){
+      if (SR) msg.push('Modo sem rastro: RTF e texto não entram na lista (nada é gravado). Desligue o modo para retomar um laudo.');
+      else {
+        var r = await importarArquivos(tx, { quieto: true });
+        if (tx.length === 1 && r.rtfAqui.length === 1){ retomar(r.rtfAqui[0], 'Só guardar na lista'); gerenciar(true); }
+        else {
+          var m = [];
+          if (r.aqui) m.push(r.aqui + ' laudo(s) entraram na lista' + (r.deTexto ? ' (' + r.deTexto + ' de texto comum: conferir)' : ''));
+          if (r.fora) m.push(r.fora + ' guardado(s) na lista de outro exame');
+          if (m.length) msg.push(m.join('; ') + '. Clique Retomar para abrir.');
+          gerenciar(true);
+        }
+      }
+    }
+    if (msg.length) avisa(msg.join(' '));
+  }
+  async function importarColado(ev){
+    var cd = ev.clipboardData; if (!cd) return;
+    ev.preventDefault();
+    if (cd.files && cd.files.length){ importarTudo(cd.files); return; }
+    var t = cd.getData('text/plain') || '';
+    if (t.trim().length < 40){ avisa('Texto curto demais para ser um laudo. Selecione e copie o texto inteiro do laudo e cole (Ctrl+V) com o botão Importar selecionado.'); return; }
+    if (SR){ avisa('Modo sem rastro: o texto não entra na lista (nada é gravado).'); return; }
+    gerenciar(true); await colarTexto(t);
+  }
+  // cria a metade direita do grupo do Novo laudo (também chamado pelo COMMON:dicom-id, quem chegar primeiro); id e input mantidos (btnLerDicom, .cr-dicom-arq)
+  function botaoImportar(g){
+    g = g || document.getElementById('cr-novo-grp'); if (!g || document.getElementById('btnLerDicom')) return;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'btn secondary cr-novo-ac'; b.id = 'btnLerDicom'; b.textContent = '📥 Importar…';
+    b.title = 'Importar: DICOM ou .zip do exame (identificação), SR (medidas), RTF salvo (retomar) ou laudo em texto (ler o texto). Também: arraste arquivos aqui ou selecione e cole (Ctrl+V) o texto de um laudo. Os arquivos são lidos só neste navegador.';
+    var arq = document.createElement('input'); arq.type = 'file'; arq.multiple = true; arq.style.display = 'none'; arq.className = 'cr-dicom-arq'; arq.setAttribute('aria-hidden', 'true'); arq.tabIndex = -1;
+    g.appendChild(b); g.appendChild(arq); g.classList.add('tem-ac');
+    b.addEventListener('click', function(){ arq.value = ''; arq.click(); });
+    arq.addEventListener('change', function(ev){ ev.stopPropagation(); var fs = Array.prototype.slice.call(arq.files || []); arq.value = ''; importarTudo(fs); });
+    arq.addEventListener('input', function(ev){ ev.stopPropagation(); });
+    b.addEventListener('paste', importarColado);
+    ['dragenter', 'dragover'].forEach(function(t){ g.addEventListener(t, function(e){ if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0){ e.preventDefault(); g.classList.add('cr-drop'); } }); });
+    g.addEventListener('dragleave', function(){ g.classList.remove('cr-drop'); });
+    g.addEventListener('drop', function(e){ g.classList.remove('cr-drop'); var fs = e.dataTransfer && e.dataTransfer.files; if (!fs || !fs.length) return; e.preventDefault(); importarTudo(fs); });
+  }
+  try{ window.CRBotaoImportar = botaoImportar; }catch(e){}
   function escolheArquivos(){
     var inp = document.getElementById('sessao-arq');
     if (!inp){ inp = document.createElement('input'); inp.type = 'file'; inp.id = 'sessao-arq'; inp.multiple = true; inp.accept = '.rtf,.txt,application/rtf,text/rtf,text/plain'; inp.style.display = 'none'; document.body.appendChild(inp); }
@@ -2571,8 +2652,8 @@ var SESSAO = (function(){
     var elig = lista.filter(function(it){ return !outraAba(it.id); }), nEl = elig.length, todos = nEl > 0 && nSel >= nEl;
     if (erroM) h += '<div class="sr-err">' + erroM + '</div>';
     if (SR) h += '<div class="sr-msr">🕶 <b>Modo sem rastro ligado</b> <span>— lista só para consulta; abrir/colar desligado.</span></div><div class="sr-desl" aria-disabled="true">';
-    h += '<div class="sr-ab" id="sr-ab"><div class="sr-ab-l"><span class="t">⬇ <b>Abrir ' + (podeColar ? 'ou colar ' : '') + 'um laudo</b> — arraste ' + (podeColar ? 'RTF/TXT' : 'o RTF salvo') + ' aqui, ou</span>' +
-      '<button type="button" class="segid-btn" data-a="abrir">Escolher arquivo(s)…</button>' + (podeColar ? '<button type="button" class="segid-btn" data-a="colar">' + (modoColar ? 'Fechar texto' : 'Colar texto') + '</button>' : '') + '</div>' +
+    h += '<div class="sr-ab" id="sr-ab"><div class="sr-ab-l"><span class="t">Arquivos: use <b>📥 Importar</b> na barra (ou arraste aqui).</span>' +
+      (podeColar ? '<button type="button" class="segid-btn" data-a="colar">' + (modoColar ? 'Fechar texto' : '📝 Importar texto') + '</button>' : '') + '</div>' +
       (podeColar && modoColar ? '<textarea class="sr-colar" aria-label="Texto do laudo a colar" placeholder="Cole aqui o texto do laudo (do PACS, e-mail, documento)…"></textarea>' +
         '<div class="sr-ab-go"><button type="button" class="segid-btn prim" data-a="ler">Pôr na lista</button><span class="sr-help">O laudo entra na lista abaixo; nada muda na tela até você clicar <b>Retomar</b>.</span></div>' : '') + '</div>';
     h += '<div class="sr-fx"><span>📁 <b>' + esc(DIRNOME || SALVANOME || (window.showDirectoryPicker ? '(escolhida ao salvar)' : 'Downloads do navegador')) + '</b>' + (!DIR && SALVANOME ? ' <span class="sr-help">(lembrada; o navegador pede permissão ao salvar)</span>' : '') + '</span>' +
@@ -2603,7 +2684,7 @@ var SESSAO = (function(){
     if (ab){
       ['dragenter', 'dragover'].forEach(function(t){ ab.addEventListener(t, function(e){ e.preventDefault(); ab.classList.add('drag'); }); });
       ab.addEventListener('dragleave', function(){ ab.classList.remove('drag'); });
-      ab.addEventListener('drop', function(e){ e.preventDefault(); ab.classList.remove('drag'); if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) importarArquivos(e.dataTransfer.files); });
+      ab.addEventListener('drop', function(e){ e.preventDefault(); ab.classList.remove('drag'); if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) importarTudo(e.dataTransfer.files); });
     }
     var tx = ovM.querySelector('.sr-colar'); if (tx) tx.focus();
     if (novoM){ var nv = ovM.querySelector('.sr-card.novo'); if (nv && nv.scrollIntoView) try{ nv.scrollIntoView({ block: 'nearest' }); }catch(e){} novoM = ''; }
@@ -2612,7 +2693,7 @@ var SESSAO = (function(){
   function refaz(){ desenhaM(); atualiza(); }
   function selecionados(){ return ativos().filter(function(it){ return sel[it.id] && !outraAba(it.id); }).map(function(it){ return it.id; }); }
   function nomeDe(it){ var i = identDoItem(it); return esc(i.nome || '(sem nome)') + (i.rid ? ' [' + esc(i.rid) + ']' : ''); }
-  function retomar(id){
+  function retomar(id, rotNao){
     var it = lerItem(id); if (!it || it.lixo) { avisa('Este laudo não está mais na lista.'); refaz(); return; }
     if (id === SID){ avisa('Este laudo já está aberto nesta aba.'); refaz(); return; }
     if (outraAba(id)){ avisa('Este laudo está aberto em outra aba: continue nela.'); refaz(); return; }
@@ -2622,6 +2703,7 @@ var SESSAO = (function(){
       try{ sessionStorage.setItem(BASE + ':sid', id); sessionStorage.setItem(BASE + ':retomar', '1'); }catch(e){}
       d(liveKey(SID)); avisaSair = false; fecharM(); CFG.recarregar();
     } };
+    if (rotNao){ pend.nao = rotNao; pend.msg = pend.msg.replace('Retomar o laudo de', 'Retomar este laudo — <b>RTF salvo</b> de'); }   // 0.11.6: vindo do botão Importar
     desenhaM();
   }
   // "Abrir no <EX> ↗": abre a página do outro exame (endereço anotado na última abertura dela) já na confirmação de Retomar
@@ -2784,7 +2866,7 @@ var SESSAO = (function(){
     chave: function(){ return rkey(SID); },
     id: function(){ return SID; },
     atualiza: atualiza, gerenciar: gerenciar, gravar: gravar, carimbar: carimbar, salvarItens: salvarItens, salvarAtual: salvarAtual, aoCopiar: aoCopiar,
-    importarArquivos: importarArquivos, abrirArquivos: escolheArquivos, colarTexto: colarTexto, exameDoTexto: exameDoTexto, itens: ativos, rtfParaTexto: rtfParaTexto, lerEstadoRtf: lerEstadoRtf,
+    importarArquivos: importarArquivos, importarTudo: importarTudo, tipoArquivo: tipoArquivo, abrirArquivos: escolheArquivos, colarTexto: colarTexto, exameDoTexto: exameDoTexto, itens: ativos, rtfParaTexto: rtfParaTexto, lerEstadoRtf: lerEstadoRtf,
     semAviso: function(){ avisaSair = false; d(liveKey(SID)); },
     semRastro: function(){ return SR; }, ligarSemRastro: function(){ ligarSR(); }, sairSemRastro: sairSR, limparTudo: limparTudo,
     iniciar: function(cfg){
@@ -2854,7 +2936,7 @@ try{ window.SESSAO = SESSAO; }catch(e){}   // 0.3.1: também como global (em exa
 // "laudo_cac_v0.1.0.html" → "v0.1.0"; "laudo_cac_v0.1.0 (1).html" → "v0.1.0"; nomes antigos: "laudo_cac_v19.html" → "v19"; "laudo_rmc_v22_1.html" → "v22.1".
 // 0.10.3: preenchida pelo montar.js; vale mesmo que o arquivo seja renomeado (ex.: rmc.html no GitHub Pages)
 function versaoDoArquivo(){
-  var CR_VERSAO = '0.11.5';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
+  var CR_VERSAO = '0.11.6';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
   if (CR_VERSAO.indexOf('@@') < 0) return 'v' + CR_VERSAO;
   try {
     var nome = (document.location.pathname || '').split('/').pop() || '';
@@ -2921,7 +3003,7 @@ window.addEventListener('unhandledrejection', function(ev){ logErro('promessa', 
 (function(){
   var V = { 'mm/s':0.1, 'cm/s':1, 'm/s':100 }, L = { mm:1, cm:10 };
   window.DICOMID_CFG = {
-    modalidade:'US', zip:true, preferirSR:true, rotulo:'📥 do DICOM/SR…', campos:{ fc:null },   // 0.10.12: aceita exame .zip (procura primeiro um SR)
+    modalidade:'US', zip:true, preferirSR:true, campos:{ fc:null },   // 0.10.12: aceita exame .zip (procura primeiro um SR)
    
     equip:{ campo:'h-equipamento', mapa:[['EPIQ','EPIQ'],['AFFINITY','AFFINITY'],['CX50','CX'],['CX ','CX'],['APLIO','TOSHIBA'],['TOSHIBA','TOSHIBA'],['CANON','TOSHIBA']] },
     srSemMapa:["TAPSE (sem código mapeado ainda)"],
@@ -3584,7 +3666,7 @@ window.addEventListener('unhandledrejection', function(ev){ logErro('promessa', 
     rd.readAsArrayBuffer(f.slice(0, (cfg.sr ? 16 : 4) * 1024 * 1024));   // só o começo do arquivo (o cabeçalho); com cfg.sr, até 16 MB para ler o SR inteiro
   }
 
-  /* ------------------------------------------------------------------ botão "📥 do DICOM…" colado ao Novo laudo (0.11.1; antes "Extrair ID DICOM" à direita) */
+  /* ------------------------------------------------------------------ botão colado ao Novo laudo (0.11.1 "📥 do DICOM…"; 0.11.6 "📥 Importar…", criado pelo COMMON:sessao) */
   // Grupo do Novo laudo (#cr-novo-grp): criado aqui ou pelo COMMON:sessao (barra do topo), quem chegar primeiro. A metade direita é o antigo
   // "Extrair ID DICOM" (mesma função e conferência); arrastar um arquivo sobre o grupo = escolher esse arquivo.
   function grupoNovo(){
@@ -3595,6 +3677,7 @@ window.addEventListener('unhandledrejection', function(ev){ logErro('promessa', 
   function montarBotao(){
     if (!window.DICOMID_CFG || el('btnLerDicom')) return;
     var g = grupoNovo(); if (!g) return;
+    if (window.CRBotaoImportar){ window.CRBotaoImportar(g); return; }   // 0.11.6: botão único "📥 Importar…" (COMMON:sessao reconhece o arquivo e chama lerArquivo aqui)
     var b = document.createElement('button'); b.type = 'button'; b.className = 'btn secondary cr-novo-ac'; b.id = 'btnLerDicom'; b.textContent = window.DICOMID_CFG.rotulo || '📥 do DICOM…';
     b.title = 'Começa o laudo pelos dados do exame (DICOM, .zip' + (window.DICOMID_CFG.sr || window.DICOMID_CFG.preferirSR ? ' ou SR' : '') + '). Também aceita arrastar o arquivo sobre o Novo laudo. O arquivo é lido só neste navegador; nada é gravado.';
     var arq = document.createElement('input'); arq.type = 'file'; arq.style.display = 'none'; arq.className = 'cr-dicom-arq'; arq.setAttribute('aria-hidden', 'true'); arq.tabIndex = -1;
@@ -5202,9 +5285,10 @@ const VC_LINHAS = {
 };
 function vcLinhas(k){ const r = VC_LINHAS[k](); return { linhas: r.map(x => x.linha).filter(Boolean), disc: r.some(x => x.disc) }; }
 const VC_NOME = { ao: 'Válvula aórtica', mi: 'Válvula mitral', tr: 'Válvula tricúspide', pu: 'Válvula pulmonar' };
+function vcOn(k){ const e = vcEl('vc-on-' + k); return e ? e.checked : vcEl('vc-ativar').checked; }
 function vcPrever(){
-  const on = vcEl('vc-ativar').checked;
   VC_KS.forEach(k => {
+    const on = vcOn(k);
     const r = vcLinhas(k), p = vcEl('vc-' + k + '-prev'), w = vcEl('vc-' + k + '-warn');
     p.textContent = r.linhas.length ? r.linhas.join('\n') : '(a linha aparece aqui conforme você preenche; valores normais não geram texto)';
     p.classList.toggle('vazio', !r.linhas.length);
@@ -5212,6 +5296,7 @@ function vcPrever(){
     if (on) autoSync(k, r.linhas, 'valores esvaziados'); else autoSync(k, [], 'calculadora desligada');
   });
   autoCaps();
+  if (vcEl('vc-card-ao')) vcAtualizarPainel();
 }
 vcEl('vc-ao-qs-btn').addEventListener('click', () => {
   const q = vcV('vc-ao-qs'); if (q == null) return;
@@ -5221,13 +5306,49 @@ vcEl('vc-ao-qs-btn').addEventListener('click', () => {
 });
 document.addEventListener('input', ev => { const t = ev.target; if (t && t.id && /^(vc-|m-vd-|h-|m-ao-seios$|m-ve-dd$)/.test(t.id)) vcRecalc(); });
 document.addEventListener('change', ev => { const t = ev.target; if (t && t.id && /^(vc-|m-vd-|h-|m-ao-seios$|m-ve-dd$)/.test(t.id)) vcRecalc(); });
-function vcAtualizarPainel(){ vcEl('vc-panel').style.display = vcEl('vc-ativar').checked ? '' : 'none'; }
-function vcAba(t){
-  document.querySelectorAll('.vc-tabs button').forEach(x => x.classList.toggle('on', x.dataset.t === t));
-  VC_KS.forEach(x => { vcEl('vc-tab-' + x).style.display = x === t ? '' : 'none'; });
+// 0.11.6: um cartão por válvula, dentro do próprio achado (título → cartão 🛠 → frases → texto), recolhido por padrão.
+// Cada cartão tem a sua chave (vc-on-<k>); #vc-ativar (escondida) = "alguma ligada" — rascunhos antigos e testes continuam valendo.
+const VC_CARD_NOME = { ao: 'Calculadora aórtica', mi: 'Calculadora mitral', tr: 'Calculadora tricúspide', pu: 'Calculadora pulmonar' };
+const VC_COMUM = [['vc-ao-vsve', 'vc-mi-vsve'], ['vc-ao-vtivsve', 'vc-mi-vtivsve']];   // mesmo valor nos cartões aórtica e mitral
+function vcMestre(){ vcEl('vc-ativar').checked = VC_KS.some(vcOn); }
+function vcAbre(k, abrir){
+  const c = vcEl('vc-card-' + k); if (!c) return;
+  c.classList.toggle('aberto', !!abrir);
+  c.querySelector('.vc-corpo').style.display = abrir ? '' : 'none';
+  c.querySelector('.vc-sum .ab').textContent = abrir ? '▾ fechar' : '▸ abrir';
 }
-vcEl('vc-ativar').addEventListener('change', () => { vcAtualizarPainel(); vcPrever(); scheduleSave(); });
-document.querySelectorAll('.vc-tabs button').forEach(b => b.addEventListener('click', () => vcAba(b.dataset.t)));
+function vcResumo(k){
+  const c = vcEl('vc-card-' + k); if (!c) return;
+  let q = 0;
+  c.querySelectorAll('.vc-corpo input[type=text]:not(.calc-field), .vc-corpo select').forEach(i => { const r = VC_R[i.id]; if (String(i.value || '').trim() && !(r && r.def && i.value === r.def)) q++; });
+  const n = vcLinhas(k).linhas.length;
+  c.querySelector('.vc-sum .rs').textContent = !q ? 'nada preenchido' : q + (q > 1 ? ' campos preenchidos' : ' campo preenchido') + (vcOn(k) ? (n ? ' · escreve no achado' : ' · sem linha (valores normais)') : ' · desligada');
+}
+function vcAtualizarPainel(){ VC_KS.forEach(vcResumo); }
+function vcAba(t){ vcAbre(t, true); }   // compatibilidade (testes antigos): "abrir a aba" = abrir o cartão daquela válvula
+(function vcMontaCartoes(){
+  VC_KS.forEach(k => {
+    const tab = vcEl('vc-tab-' + k); if (!tab) return;
+    const c = document.createElement('div'); c.className = 'template-box vc-card'; c.id = 'vc-card-' + k;
+    c.innerHTML = '<div class="vc-sum" role="button" tabindex="0"><input type="checkbox" id="vc-on-' + k + '" title="Ligada: a calculadora escreve no achado" aria-label="' + VC_CARD_NOME[k] + ' ligada"><span class="nm">' + VC_CARD_NOME[k] + '</span><span class="rs"></span><span class="ab">▸ abrir</span></div><div class="vc-corpo" style="display:none"></div>';
+    tab.style.display = ''; c.querySelector('.vc-corpo').appendChild(tab);
+    vcEl('vc-box').parentNode.insertBefore(c, vcEl('vc-box'));
+    const cb = c.querySelector('#vc-on-' + k), sum = c.querySelector('.vc-sum');
+    cb.addEventListener('click', ev => ev.stopPropagation());
+    cb.addEventListener('change', () => { if (cb.checked) vcAbre(k, true); vcMestre(); vcPrever(); vcAtualizarPainel(); scheduleSave(); });
+    const alterna = () => { const abrir = !c.classList.contains('aberto'); vcAbre(k, abrir); if (abrir && !cb.checked){ cb.checked = true; cb.dispatchEvent(new Event('change', { bubbles: true })); } };
+    sum.addEventListener('click', alterna);
+    sum.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); alterna(); } });
+  });
+  // campos comuns: digitar em um atualiza o outro
+  VC_COMUM.forEach(par => par.forEach((id, i) => {
+    const e = vcEl(id), o = vcEl(par[1 - i]); if (!e || !o) return;
+    const lin = e.closest('.measure-line'); if (lin){ lin.classList.add('vc-comum'); const m = document.createElement('span'); m.className = 'vc-cm'; m.textContent = '↔ comum'; m.title = 'Mesmo valor nas calculadoras aórtica e mitral'; lin.querySelector('.mline-fields').appendChild(m); }
+    e.addEventListener('input', () => { if (o.value !== e.value){ o.value = e.value; } });
+  }));
+  document.addEventListener('input', ev => { if (ev.target && ev.target.closest && ev.target.closest('.vc-card')) vcAtualizarPainel(); });
+})();
+vcEl('vc-ativar').addEventListener('change', () => { const on = vcEl('vc-ativar').checked; VC_KS.forEach(k => { const e = vcEl('vc-on-' + k); if (e) e.checked = on; }); vcAtualizarPainel(); vcPrever(); scheduleSave(); });
 
 /* ---- motor das linhas gerenciadas (bullseye e válvulas): o motor genérico está em COMMON:motor-linhas; aqui ficam a configuração e os recados do Eco ---- */
 const NORMAL_VE = 'Função sistólica global e segmentar preservadas.', ALT_VE = 'Função sistólica global preservada.';
@@ -5281,7 +5402,7 @@ function autoCaps(){
   });
   VC_KS.forEach(k => {
     const s = vcEl('vc-' + k + '-st'); if (!s) return;
-    const st = autoStatus(k, vcEl('vc-ativar').checked);
+    const st = autoStatus(k, vcOn(k));
     s.className = st.cls; s.textContent = st.texto;
   });
   const sg = document.getElementById('bullseye-geo-st');
@@ -5291,7 +5412,7 @@ function autoCaps(){
 }
 function autoLinhasDe(k){
   if (k === 'geo'){ const r = document.getElementById('bullseye-geo-ativar').checked ? padraoGeometricoClassificar() : null; return r ? [(semRef() ? 'Geometria normal' : r.nome) + '.'] : []; }   // 0.10.12: "Sem valores de referência" = redação normal
-  return k === 'mot' ? veFuncaoAtual().linhas : (vcEl('vc-ativar').checked ? vcLinhas(k).linhas : []); }
+  return k === 'mot' ? veFuncaoAtual().linhas : (vcOn(k) ? vcLinhas(k).linhas : []); }
 
 const HEADER_FIELD_IDS = ['h-hospital','h-hospital-outro','h-id','h-id2','h-nome','h-data-nasc','h-data','h-idade','h-sexo','h-peso','h-altura','h-fc','h-pa','h-ritmo','h-ritmo-outro','h-local','h-equipamento','h-info-clinicas'];
 document.getElementById('h-ritmo').addEventListener('change', function(){
@@ -6807,7 +6928,7 @@ function reiniciarEstadoDoLaudo(){
   ['bullseye-ativar', 'bullseye-esp-ativar', 'bullseye-geo-ativar', 'bullseye-geo-incluir-pdf', 'marca-educativo', 'marca-incompleto'].forEach(id => { document.getElementById(id).checked = false; });
   espIncluido = false;
   autoReset();
-  vcEl('vc-ativar').checked = false; Object.keys(VC_INC).forEach(id => { const m = vcEl('vc-incm-' + id); if (m) m.value = ''; }); vcAtualizarPainel();
+  vcEl('vc-ativar').checked = false; VC_KS.forEach(k => { const e = vcEl('vc-on-' + k); if (e) e.checked = false; vcAbre(k, false); }); Object.keys(VC_INC).forEach(id => { const m = vcEl('vc-incm-' + id); if (m) m.value = ''; }); vcAtualizarPainel();
   Object.keys(VC_R).forEach(id => { const e = vcEl(id); if (!e) return; e.value = e.tagName === 'SELECT' ? '' : (VC_R[id].def || ''); });
   vcRecalc();
   atualizarVisibilidadeBullseye(); espAtualizarUI(); bullseyeRenderMotil();
@@ -6998,6 +7119,8 @@ function loadDraft(data){
       rascunhoAplicarCalculados(c);
       refreshManual();   // v94: o que o médico sobrescreveu volta âmbar, com ↺
       if (c['vc-ao-zva-inc'] === false && c['vc-incm-vc-ao-zva'] === undefined){ vcEl('vc-inc-vc-ao-zva').checked = false; vcEl('vc-incm-vc-ao-zva').value = '1'; }   // rascunho antigo: "Incluir Zva na linha" desmarcada
+      if (c['vc-on-ao'] === undefined && c['vc-ativar']) VC_KS.forEach(k => { vcEl('vc-on-' + k).checked = true; });   // 0.11.6: rascunho antigo (chave única) → as quatro ligadas
+      vcMestre();
       vcAtualizarPainel(); vcRecalc();   // calculadora de válvulas: painel aberto/fechado e campos calculados
       MEASURES.forEach(g => g.rows.forEach(r => { if (r.type === 'calc') applyHighlight(r.id, r); }));
       // Texto final editado à mão volta como estava (com a trava e o aviso "Editado manualmente…")
@@ -7797,8 +7920,8 @@ function crFerrCss(){
     '.cr-pn-tit{font:700 11px var(--sans,inherit);letter-spacing:.04em;text-transform:uppercase;color:#7a6a3a}' +
     '.cr-pn-tog{display:flex;align-items:center;gap:6px;font:600 12.5px var(--sans,inherit);color:var(--accent,#2f5d5a);cursor:pointer;margin:0}.cr-pn-tog input{width:auto;margin:0}' +
     '.cr-pn-cols{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}' +
-    '.cr-pn-col{display:flex;flex-direction:column;align-items:center;gap:6px;width:124px}.cr-pn-col .cr-tb{width:100%;white-space:normal;line-height:1.2;min-height:30px;text-align:center;padding:5px 6px;gap:4px;overflow:visible}' +
-    '.cr-pn-col svg{width:72px;height:72px;display:block;cursor:pointer}.cr-pn-col.off svg{opacity:.25;filter:grayscale(1)}' +
+    '.cr-pn-col{display:flex;flex-direction:column;align-items:center;gap:6px;width:96px}.cr-pn-col .cr-tb{width:100%;white-space:normal;line-height:1.2;min-height:30px;text-align:center;padding:4px 4px;gap:3px;overflow:visible;font-size:11.5px}' +
+    '.cr-pn-col .cr-tb .d{flex:0 0 7px}.cr-pn-col svg{width:64px;height:64px;display:block;cursor:pointer}.cr-pn-col.off svg{opacity:.25;filter:grayscale(1)}' +
     '.cr-pn-col .cr-pn-ex{font-size:11px;color:#7a7158}' +
     '.cr-pn-sep{width:1px;align-self:stretch;background:#e3d9b8;margin:0 4px}' +
     '.cr-pn.sem-mini svg,.cr-pn.sem-mini .cr-pn-ex{display:none}' +
@@ -7865,7 +7988,7 @@ function crFerramentas(cfg){
   var antes = cfg.painel && byId(cfg.painel.antesDe);
   if (antes && !document.getElementById('cr-ferr-painel')){
     var pn = document.createElement('div'); pn.className = 'cr-pn'; pn.id = 'cr-ferr-painel';
-    pn.innerHTML = '<div class="cr-pn-cab"><span class="cr-pn-tit">' + (cfg.painel.titulo || '🛠 Ferramentas · comparar bullseyes') + '</span><label class="cr-pn-tog"><input type="checkbox" checked> Mostrar miniaturas</label></div><div class="cr-pn-cols"></div>';
+    pn.innerHTML = '<div class="cr-pn-cab"><span class="cr-pn-tit">' + (cfg.painel.titulo || '🛠 Resumo Ferramentas') + '</span><label class="cr-pn-tog"><input type="checkbox" checked> Mostrar miniaturas</label></div><div class="cr-pn-cols"></div>';
     var tog = pn.querySelector('.cr-pn-tog input');
     try { if (localStorage.getItem('cardioreporter-miniaturas') === '0'){ tog.checked = false; pn.classList.add('sem-mini'); } } catch (e) {}
     tog.addEventListener('change', function(){ pn.classList.toggle('sem-mini', !tog.checked); try { localStorage.setItem('cardioreporter-miniaturas', tog.checked ? '1' : '0'); } catch (e) {} });
@@ -7900,14 +8023,19 @@ function crFerramentas(cfg){
 
 // 0.11.4: cartões de ferramenta × campos do laudo (padrão de 08/12)
 crFerramentas({ secao: 'titulo-ferramentas', titulo: 'Análise segmentar e módulos',
-  cartoes: [['bullseye-motil-box', 'Motilidade', 'field-ve'], ['bullseye-esp-box', 'Espessuras', 'field-ve'], ['bullseye-geo-box', 'Padrão geométrico', 'field-ve'], ['vc-box', 'Válvulas', 'field-vao']],
+  cartoes: [['bullseye-motil-box', 'Motilidade', 'field-ve'], ['bullseye-esp-box', 'Espessuras', 'field-ve'], ['bullseye-geo-box', 'Padrão geométrico', 'field-ve'], ['vc-card-ao', 'Válvula aórtica', 'field-vao'], ['vc-card-mi', 'Válvula mitral', 'field-vmi'], ['vc-card-tr', 'Válvula tricúspide', 'field-vtr'], ['vc-card-pu', 'Válvula pulmonar', 'field-vpu']],
   marcar: ['.template-box:has(#template-selector)'],
   // 0.11.5: botões 🛠 + painel de comparação antes da Conclusão
   botoes: [{ r: 'Motilidade', cartao: 'bullseye-motil-box', caixa: 'bullseye-ativar', svg: 'bullseye-motil-svg' },
     { r: 'Espessuras', cartao: 'bullseye-esp-box', caixa: 'bullseye-esp-ativar', svg: 'bullseye-esp-svg' },
     { r: 'Padrão geométrico', cartao: 'bullseye-geo-box', caixa: 'bullseye-geo-ativar' }   /* figura pequena demais para miniatura: só botão */,
-    { r: 'Válvulas', cartao: 'vc-box', caixa: 'vc-ativar' }],
+    { r: 'Válvulas', cartao: 'vc-card-ao', caixa: 'vc-ativar' }],
   painel: { antesDe: (document.getElementById('impressao') || {}).closest ? document.getElementById('impressao').closest('.template-box') : null } });
+
+// 0.11.6: o botão 🛠 Válvulas (topo e Resumo Ferramentas) abre os cartões que já têm valor; sem valor, o da aórtica
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('.cr-tb'); if (!b || !/Válvulas/.test(b.textContent)) return;
+  const com = VC_KS.filter(k => vcOn(k) || /preenchid/.test((vcEl('vc-card-' + k).querySelector('.rs') || {}).textContent || '') && !/nada/.test(vcEl('vc-card-' + k).querySelector('.rs').textContent));
+  (com.length ? com : ['ao']).forEach(k => vcAbre(k, true)); }, true);
 </script>
 </body>
 </html>

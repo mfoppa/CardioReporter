@@ -2140,13 +2140,14 @@ var SESSAO = (function(){
   function aoCopiar(){ if (!CFG || !salvarAoCopiarLigado()) return; setTimeout(function(){ try{ salvarItens([SID], { semPortao: true }); }catch(e){} }, 0); }
   // 0.10.7: botão "? Ajuda" à direita do botão do painel (0.11.0: "🗂 Laudos", que substituiu "Importar Laudo Anterior"): abre o manual do exame (arquivo manual_de_uso_<exame>.html na mesma pasta/site);
   // se não abrir (sem internet, arquivo ausente), mostra uma ajuda curta com os atalhos e o link.
-  // 0.11.1: BARRA DO TOPO = [Novo laudo | 📥 do DICOM…] [🗂 Laudos (rascunhos)] [🕶 Sem rastro] (ferramentas do exame) ……… [? Ajuda].
+  // 0.11.1: BARRA DO TOPO = [Novo laudo | 📥 Importar… (0.11.6; antes 📥 do DICOM…)] [🗂 Laudos (rascunhos)] [🕶 Sem rastro] (ferramentas do exame) ……… [? Ajuda].
   // O grupo do Novo laudo (#cr-novo-grp) é criado aqui ou pelo COMMON:dicom-id (que põe a metade "📥 do DICOM…"), quem chegar primeiro.
   function montarBarra(){
     var nv = document.getElementById('btnNovoLaudo'); if (!nv || document.getElementById('cr-barra-esq')) return;
     css();
     var g = document.getElementById('cr-novo-grp');
     if (!g){ g = document.createElement('span'); g.id = 'cr-novo-grp'; g.className = 'cr-novo-grp'; nv.parentNode.insertBefore(g, nv); g.appendChild(nv); }
+    botaoImportar(g);   // 0.11.6: "📥 Importar…" (antes "📥 do DICOM…", só nos exames com DICOM)
     var barra = g.parentNode, esq = document.createElement('div'); esq.id = 'cr-barra-esq'; esq.className = 'cr-barra-esq';
     barra.insertBefore(esq, g); esq.appendChild(g);
     var bl = document.getElementById('btnLaudos'); if (bl) esq.appendChild(bl);
@@ -2590,8 +2591,9 @@ var SESSAO = (function(){
     novoM = it.id; if (alvo !== eu){ verOutros = true; }
     return { ok: true, ex: alvo };
   }
-  async function importarArquivos(files){
-    var lista = Array.prototype.slice.call(files || []), aqui = 0, deTexto = 0, fora = 0, err = [];
+  async function importarArquivos(files, op){
+    op = op || {};
+    var lista = Array.prototype.slice.call(files || []), aqui = 0, deTexto = 0, fora = 0, err = [], rtfAqui = [];
     erroM = '';
     for (var k = 0; k < lista.length; k++){
       var f = lista[k], txt = await lerComoTexto(f); if (!txt) continue;
@@ -2603,7 +2605,7 @@ var SESSAO = (function(){
         if (ex !== exame()){
           fora++; verOutros = true; verSalvosOutros = true;
           err.push('⚠ <b>' + esc(f.name) + '</b> é um laudo de <b>' + esc(ex.toUpperCase()) + '</b> (' + esc(NOMES_EX[ex] || ex) + ') e não abre na página de ' + esc(sigla()) + '.<br>Ele foi guardado na lista do ' + esc(ex.toUpperCase()) + ': aparece em <b>Outros exames</b> abaixo e, na página do ' + esc(ex.toUpperCase()) + ', pronto para Retomar.');
-        } else aqui++;
+        } else { aqui++; rtfAqui.push(it.id); }
       } else {
         var plano = /^\s*\{\\rtf/.test(txt) ? rtfParaTexto(txt) : txt;
         var r = await receberTexto(plano, f.name, k);
@@ -2616,9 +2618,79 @@ var SESSAO = (function(){
     var m = [];
     if (aqui) m.push(aqui + ' laudo(s) entraram na lista' + (deTexto ? ' (' + deTexto + ' de texto comum: conferir)' : ''));
     if (fora) m.push(fora + ' guardado(s) na lista de outro exame');
+    var res = { aqui: aqui, fora: fora, deTexto: deTexto, rtfAqui: rtfAqui };
+    if (op.quieto) return res;
     if (m.length) avisa(m.join('; ') + '. Clique Retomar para abrir.');
-    if (ovM && ovM.classList.contains('open')) desenhaM(); else if (erroM) gerenciar(true);
+    if (ovM && ovM.classList.contains('open')) desenhaM(); else if (erroM || op.abrirPainel) gerenciar(true);
+    return res;
   }
+  // ---- 0.11.6: botão único "📥 Importar…" (barra, ao lado do Novo laudo). Reconhece pelo CONTEÚDO, não pelo nome:
+  //   DICOM (DICM no byte 128) / SR / .zip → conferência de identificação (COMMON:dicom-id; um arquivo por vez);
+  //   RTF com estado deste exame, sozinho → direto na confirmação "Retomar este laudo?" [Só guardar na lista] [Retomar];
+  //   vários RTF / RTF de outro exame / RTF ou TXT sem estado → lista do painel 🗂 Laudos (fluxo de sempre);
+  //   PDF, imagem comum… → "Arquivo não reconhecido". Também: arrastar sobre o grupo Novo laudo | Importar e colar (Ctrl+V) com o botão focado.
+  var ACEITA = 'O botão Importar aceita: DICOM ou .zip do exame, SR, RTF salvo pelo CardioReporter ou laudo em texto (TXT).';
+  async function tipoArquivo(f){
+    var b; try{ b = new Uint8Array(await f.slice(0, 4096).arrayBuffer()); }catch(e){ return 'outro'; }
+    if (b.length >= 132 && b[128] === 68 && b[129] === 73 && b[130] === 67 && b[131] === 77) return 'dicom';
+    if (b[0] === 0x50 && b[1] === 0x4B && b[2] === 3 && b[3] === 4) return 'dicom';   // zip do exame
+    if ((b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44 && b[3] === 0x46) || (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4E && b[3] === 0x47) ||
+        (b[0] === 0xFF && b[1] === 0xD8 && b[2] === 0xFF) || (b[0] === 0x47 && b[1] === 0x49 && b[2] === 0x46)) return 'outro';   // PDF, PNG, JPEG, GIF
+    if (!b.length) return 'outro';
+    if (/\.(dcm|dicom|ima)$/i.test(f.name)) return 'dicom';   // extensão DICOM: o leitor DICOM diz se não for
+    for (var i = 0; i < b.length; i++) if (b[i] === 0 || (b[i] < 9) || (b[i] > 13 && b[i] < 27)) return /\.(dcm|dicom|ima)$/i.test(f.name) || !/\.[A-Za-z0-9]{1,5}$/.test(f.name) ? 'dicom' : 'outro';
+    return 'texto';
+  }
+  async function importarTudo(files){
+    var lista = Array.prototype.slice.call(files || []); if (!lista.length) return;
+    var dic = [], tx = [], out = [], msg = [];
+    for (var k = 0; k < lista.length; k++){ var t = await tipoArquivo(lista[k]); (t === 'dicom' ? dic : t === 'texto' ? tx : out).push(lista[k]); }
+    if (out.length) msg.push('Arquivo não reconhecido: ' + out.map(function(f){ return f.name; }).join(', ') + '. ' + ACEITA);
+    if (dic.length){
+      if (!(window.DicomId && window.DICOMID_CFG)) msg.push('Este exame não lê DICOM.');
+      else { window.DicomId.lerArquivo(dic[0]); if (dic.length > 1) msg.push((dic.length - 1) + ' outro(s) DICOM/zip não lido(s): a identificação usa um arquivo por vez.'); }
+    }
+    if (tx.length){
+      if (SR) msg.push('Modo sem rastro: RTF e texto não entram na lista (nada é gravado). Desligue o modo para retomar um laudo.');
+      else {
+        var r = await importarArquivos(tx, { quieto: true });
+        if (tx.length === 1 && r.rtfAqui.length === 1){ retomar(r.rtfAqui[0], 'Só guardar na lista'); gerenciar(true); }
+        else {
+          var m = [];
+          if (r.aqui) m.push(r.aqui + ' laudo(s) entraram na lista' + (r.deTexto ? ' (' + r.deTexto + ' de texto comum: conferir)' : ''));
+          if (r.fora) m.push(r.fora + ' guardado(s) na lista de outro exame');
+          if (m.length) msg.push(m.join('; ') + '. Clique Retomar para abrir.');
+          gerenciar(true);
+        }
+      }
+    }
+    if (msg.length) avisa(msg.join(' '));
+  }
+  async function importarColado(ev){
+    var cd = ev.clipboardData; if (!cd) return;
+    ev.preventDefault();
+    if (cd.files && cd.files.length){ importarTudo(cd.files); return; }
+    var t = cd.getData('text/plain') || '';
+    if (t.trim().length < 40){ avisa('Texto curto demais para ser um laudo. Selecione e copie o texto inteiro do laudo e cole (Ctrl+V) com o botão Importar selecionado.'); return; }
+    if (SR){ avisa('Modo sem rastro: o texto não entra na lista (nada é gravado).'); return; }
+    gerenciar(true); await colarTexto(t);
+  }
+  // cria a metade direita do grupo do Novo laudo (também chamado pelo COMMON:dicom-id, quem chegar primeiro); id e input mantidos (btnLerDicom, .cr-dicom-arq)
+  function botaoImportar(g){
+    g = g || document.getElementById('cr-novo-grp'); if (!g || document.getElementById('btnLerDicom')) return;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'btn secondary cr-novo-ac'; b.id = 'btnLerDicom'; b.textContent = '📥 Importar…';
+    b.title = 'Importar: DICOM ou .zip do exame (identificação), SR (medidas), RTF salvo (retomar) ou laudo em texto (ler o texto). Também: arraste arquivos aqui ou selecione e cole (Ctrl+V) o texto de um laudo. Os arquivos são lidos só neste navegador.';
+    var arq = document.createElement('input'); arq.type = 'file'; arq.multiple = true; arq.style.display = 'none'; arq.className = 'cr-dicom-arq'; arq.setAttribute('aria-hidden', 'true'); arq.tabIndex = -1;
+    g.appendChild(b); g.appendChild(arq); g.classList.add('tem-ac');
+    b.addEventListener('click', function(){ arq.value = ''; arq.click(); });
+    arq.addEventListener('change', function(ev){ ev.stopPropagation(); var fs = Array.prototype.slice.call(arq.files || []); arq.value = ''; importarTudo(fs); });
+    arq.addEventListener('input', function(ev){ ev.stopPropagation(); });
+    b.addEventListener('paste', importarColado);
+    ['dragenter', 'dragover'].forEach(function(t){ g.addEventListener(t, function(e){ if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0){ e.preventDefault(); g.classList.add('cr-drop'); } }); });
+    g.addEventListener('dragleave', function(){ g.classList.remove('cr-drop'); });
+    g.addEventListener('drop', function(e){ g.classList.remove('cr-drop'); var fs = e.dataTransfer && e.dataTransfer.files; if (!fs || !fs.length) return; e.preventDefault(); importarTudo(fs); });
+  }
+  try{ window.CRBotaoImportar = botaoImportar; }catch(e){}
   function escolheArquivos(){
     var inp = document.getElementById('sessao-arq');
     if (!inp){ inp = document.createElement('input'); inp.type = 'file'; inp.id = 'sessao-arq'; inp.multiple = true; inp.accept = '.rtf,.txt,application/rtf,text/rtf,text/plain'; inp.style.display = 'none'; document.body.appendChild(inp); }
@@ -2684,8 +2756,8 @@ var SESSAO = (function(){
     var elig = lista.filter(function(it){ return !outraAba(it.id); }), nEl = elig.length, todos = nEl > 0 && nSel >= nEl;
     if (erroM) h += '<div class="sr-err">' + erroM + '</div>';
     if (SR) h += '<div class="sr-msr">🕶 <b>Modo sem rastro ligado</b> <span>— lista só para consulta; abrir/colar desligado.</span></div><div class="sr-desl" aria-disabled="true">';
-    h += '<div class="sr-ab" id="sr-ab"><div class="sr-ab-l"><span class="t">⬇ <b>Abrir ' + (podeColar ? 'ou colar ' : '') + 'um laudo</b> — arraste ' + (podeColar ? 'RTF/TXT' : 'o RTF salvo') + ' aqui, ou</span>' +
-      '<button type="button" class="segid-btn" data-a="abrir">Escolher arquivo(s)…</button>' + (podeColar ? '<button type="button" class="segid-btn" data-a="colar">' + (modoColar ? 'Fechar texto' : 'Colar texto') + '</button>' : '') + '</div>' +
+    h += '<div class="sr-ab" id="sr-ab"><div class="sr-ab-l"><span class="t">Arquivos: use <b>📥 Importar</b> na barra (ou arraste aqui).</span>' +
+      (podeColar ? '<button type="button" class="segid-btn" data-a="colar">' + (modoColar ? 'Fechar texto' : '📝 Importar texto') + '</button>' : '') + '</div>' +
       (podeColar && modoColar ? '<textarea class="sr-colar" aria-label="Texto do laudo a colar" placeholder="Cole aqui o texto do laudo (do PACS, e-mail, documento)…"></textarea>' +
         '<div class="sr-ab-go"><button type="button" class="segid-btn prim" data-a="ler">Pôr na lista</button><span class="sr-help">O laudo entra na lista abaixo; nada muda na tela até você clicar <b>Retomar</b>.</span></div>' : '') + '</div>';
     h += '<div class="sr-fx"><span>📁 <b>' + esc(DIRNOME || SALVANOME || (window.showDirectoryPicker ? '(escolhida ao salvar)' : 'Downloads do navegador')) + '</b>' + (!DIR && SALVANOME ? ' <span class="sr-help">(lembrada; o navegador pede permissão ao salvar)</span>' : '') + '</span>' +
@@ -2716,7 +2788,7 @@ var SESSAO = (function(){
     if (ab){
       ['dragenter', 'dragover'].forEach(function(t){ ab.addEventListener(t, function(e){ e.preventDefault(); ab.classList.add('drag'); }); });
       ab.addEventListener('dragleave', function(){ ab.classList.remove('drag'); });
-      ab.addEventListener('drop', function(e){ e.preventDefault(); ab.classList.remove('drag'); if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) importarArquivos(e.dataTransfer.files); });
+      ab.addEventListener('drop', function(e){ e.preventDefault(); ab.classList.remove('drag'); if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) importarTudo(e.dataTransfer.files); });
     }
     var tx = ovM.querySelector('.sr-colar'); if (tx) tx.focus();
     if (novoM){ var nv = ovM.querySelector('.sr-card.novo'); if (nv && nv.scrollIntoView) try{ nv.scrollIntoView({ block: 'nearest' }); }catch(e){} novoM = ''; }
@@ -2725,7 +2797,7 @@ var SESSAO = (function(){
   function refaz(){ desenhaM(); atualiza(); }
   function selecionados(){ return ativos().filter(function(it){ return sel[it.id] && !outraAba(it.id); }).map(function(it){ return it.id; }); }
   function nomeDe(it){ var i = identDoItem(it); return esc(i.nome || '(sem nome)') + (i.rid ? ' [' + esc(i.rid) + ']' : ''); }
-  function retomar(id){
+  function retomar(id, rotNao){
     var it = lerItem(id); if (!it || it.lixo) { avisa('Este laudo não está mais na lista.'); refaz(); return; }
     if (id === SID){ avisa('Este laudo já está aberto nesta aba.'); refaz(); return; }
     if (outraAba(id)){ avisa('Este laudo está aberto em outra aba: continue nela.'); refaz(); return; }
@@ -2735,6 +2807,7 @@ var SESSAO = (function(){
       try{ sessionStorage.setItem(BASE + ':sid', id); sessionStorage.setItem(BASE + ':retomar', '1'); }catch(e){}
       d(liveKey(SID)); avisaSair = false; fecharM(); CFG.recarregar();
     } };
+    if (rotNao){ pend.nao = rotNao; pend.msg = pend.msg.replace('Retomar o laudo de', 'Retomar este laudo — <b>RTF salvo</b> de'); }   // 0.11.6: vindo do botão Importar
     desenhaM();
   }
   // "Abrir no <EX> ↗": abre a página do outro exame (endereço anotado na última abertura dela) já na confirmação de Retomar
@@ -2897,7 +2970,7 @@ var SESSAO = (function(){
     chave: function(){ return rkey(SID); },
     id: function(){ return SID; },
     atualiza: atualiza, gerenciar: gerenciar, gravar: gravar, carimbar: carimbar, salvarItens: salvarItens, salvarAtual: salvarAtual, aoCopiar: aoCopiar,
-    importarArquivos: importarArquivos, abrirArquivos: escolheArquivos, colarTexto: colarTexto, exameDoTexto: exameDoTexto, itens: ativos, rtfParaTexto: rtfParaTexto, lerEstadoRtf: lerEstadoRtf,
+    importarArquivos: importarArquivos, importarTudo: importarTudo, tipoArquivo: tipoArquivo, abrirArquivos: escolheArquivos, colarTexto: colarTexto, exameDoTexto: exameDoTexto, itens: ativos, rtfParaTexto: rtfParaTexto, lerEstadoRtf: lerEstadoRtf,
     semAviso: function(){ avisaSair = false; d(liveKey(SID)); },
     semRastro: function(){ return SR; }, ligarSemRastro: function(){ ligarSR(); }, sairSemRastro: sairSR, limparTudo: limparTudo,
     iniciar: function(cfg){
@@ -2967,7 +3040,7 @@ try{ window.SESSAO = SESSAO; }catch(e){}   // 0.3.1: também como global (em exa
 // "laudo_cac_v0.1.0.html" → "v0.1.0"; "laudo_cac_v0.1.0 (1).html" → "v0.1.0"; nomes antigos: "laudo_cac_v19.html" → "v19"; "laudo_rmc_v22_1.html" → "v22.1".
 // 0.10.3: preenchida pelo montar.js; vale mesmo que o arquivo seja renomeado (ex.: rmc.html no GitHub Pages)
 function versaoDoArquivo(){
-  var CR_VERSAO = '0.11.4';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
+  var CR_VERSAO = '0.11.6';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
   if (CR_VERSAO.indexOf('@@') < 0) return 'v' + CR_VERSAO;
   try {
     var nome = (document.location.pathname || '').split('/').pop() || '';
@@ -3664,7 +3737,7 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ fc:'tec-fc', id2:null } };
     rd.readAsArrayBuffer(f.slice(0, (cfg.sr ? 16 : 4) * 1024 * 1024));   // só o começo do arquivo (o cabeçalho); com cfg.sr, até 16 MB para ler o SR inteiro
   }
 
-  /* ------------------------------------------------------------------ botão "📥 do DICOM…" colado ao Novo laudo (0.11.1; antes "Extrair ID DICOM" à direita) */
+  /* ------------------------------------------------------------------ botão colado ao Novo laudo (0.11.1 "📥 do DICOM…"; 0.11.6 "📥 Importar…", criado pelo COMMON:sessao) */
   // Grupo do Novo laudo (#cr-novo-grp): criado aqui ou pelo COMMON:sessao (barra do topo), quem chegar primeiro. A metade direita é o antigo
   // "Extrair ID DICOM" (mesma função e conferência); arrastar um arquivo sobre o grupo = escolher esse arquivo.
   function grupoNovo(){
@@ -3675,6 +3748,7 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ fc:'tec-fc', id2:null } };
   function montarBotao(){
     if (!window.DICOMID_CFG || el('btnLerDicom')) return;
     var g = grupoNovo(); if (!g) return;
+    if (window.CRBotaoImportar){ window.CRBotaoImportar(g); return; }   // 0.11.6: botão único "📥 Importar…" (COMMON:sessao reconhece o arquivo e chama lerArquivo aqui)
     var b = document.createElement('button'); b.type = 'button'; b.className = 'btn secondary cr-novo-ac'; b.id = 'btnLerDicom'; b.textContent = window.DICOMID_CFG.rotulo || '📥 do DICOM…';
     b.title = 'Começa o laudo pelos dados do exame (DICOM, .zip' + (window.DICOMID_CFG.sr || window.DICOMID_CFG.preferirSR ? ' ou SR' : '') + '). Também aceita arrastar o arquivo sobre o Novo laudo. O arquivo é lido só neste navegador; nada é gravado.';
     var arq = document.createElement('input'); arq.type = 'file'; arq.style.display = 'none'; arq.className = 'cr-dicom-arq'; arq.setAttribute('aria-hidden', 'true'); arq.tabIndex = -1;
@@ -5145,29 +5219,47 @@ laudoSalvoDesdeUltimaAlteracao=true; laudoCopiadoDesdeUltimaAlteracao=true;
 /* ==/COMMON:folha== */
 </script>
 <script>
-/* ==COMMON:ferramentas== (0.11.4; idêntico nos exames que o usam) */
-// Ferramentas de preenchimento (cartões) × campos do laudo — padrão aprovado em 08/12 (mockup da RMC):
-//  · seção com título (h2) + chips (um por ferramenta, na ordem dos achados) + nota "🛠 ferramenta para achados (não vai para o laudo)";
+/* ==COMMON:ferramentas== (0.11.4; 0.11.5: botões 🛠 + painel de comparação; idêntico nos exames que o usam) */
+// Ferramentas de preenchimento (cartões) × campos do laudo — padrão aprovado em 08/12 (mockups da RMC):
+//  · seção com título (h2) + linha de BOTÕES 🛠 (retangulares, bege — nunca pílula: pílula é só do Protocolo) + nota em destaque;
 //  · cada cartão dentro do achado que preenche, logo abaixo do título do achado, só com o ícone 🛠 no canto;
-//  · links "↥ …" (achado → cartão) e "↧ ir ao achado" (cartão → achado) saem: o cartão já está junto do achado;
+//  · links "↥ …", "↧ ir ao achado" e "ir ao campo" saem: o cartão já está junto do achado;
+//  · painel antes da Conclusão: os mesmos botões, cada um em cima da miniatura do seu bullseye (comparação rápida;
+//    "Mostrar miniaturas" liga/desliga); clicar leva ao cartão a corrigir;
+//  · botão apagado quando a sequência/estágio não foi feito (RMC: Protocolo do exame; STR: estágio desmarcado);
 //  · seções próprias para achados que o laudo separa (RMC: Perfusão; Realce tardio e caracterização tecidual).
-// crFerramentas({ secao: elemento/id onde ficam o título e os chips, titulo, cartoes: [[idCartao, rotuloChip, idCampoAchado]],
-//                 secoes: [[idCampo, titulo, idH2]], marcar: [seletores só com o 🛠] })
+// crFerramentas({ secao, titulo, cartoes: [[idCartao, rotulo, idCampoAchado]], secoes: [[idCampo, titulo, idH2]],
+//   botoes: [{ r: rótulo, cartao: id|elemento, caixa: id|elemento|null (null = ligado se tiver valor digitado), svg: id|null,
+//              seq: chave|null, extra: id|null (texto sob a miniatura) }]   ← ordem dos botões (frequência de uso),
+//   topo: true (linha de botões sob o título), painel: { antesDe: id|elemento, titulo }, feita: function(seq) → bool,
+//   marcar: [seletores só com o 🛠], nota: { depoisDe, html } })
 var CR_FERR_NOTA = '🛠 ferramenta para achados (não vai para o laudo)';
 function crFerrCss(){
   if (document.getElementById('cr-ferr-css')) return;
   var st = document.createElement('style'); st.id = 'cr-ferr-css';
   st.textContent =
-    '.cr-chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}' +
-    '.cr-chip{font:600 12.5px var(--sans,inherit);border:1px solid #cfc6a8;background:#f3efe3;color:#5a4e2a;border-radius:999px;padding:4px 12px;cursor:pointer}' +
-    '.cr-chip.on{background:var(--accent,#2f5d5a);border-color:var(--accent,#2f5d5a);color:#fff}' +
-    '.cr-chip .d{display:inline-block;width:7px;height:7px;border-radius:50%;background:#bdb393;margin-right:6px;vertical-align:1px}.cr-chip.on .d{background:#9fe0c0}' +
+    '.cr-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 6px}' +
+    '.cr-tb{font:600 12.5px var(--sans,inherit);border:1px solid #cdbf93;background:#f6f1e2;color:#5a4e2a;border-radius:6px;padding:5px 10px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px}' +
+    '.cr-tb .ic{font-size:12px}.cr-tb .d{width:7px;height:7px;border-radius:50%;background:#c9bd96;display:inline-block}' +
+    '.cr-tb.on{background:#efe4c2;border-color:#a8945a;color:#3f361c}.cr-tb.on .d{background:#2f8a5a}' +
+    '.cr-tb.na{opacity:.45;border-style:dashed}' +
     '.cr-ferr-nota{font-size:12.5px;color:#5a4e2a;background:#f3efe3;border:1px solid #e3d9b8;border-radius:6px;padding:6px 10px;margin:8px 0 16px;display:inline-block}' +
     '.cr-tool{position:relative;margin:10px 0 8px!important}' +
     '.cr-tool-ic{position:absolute;top:-10px;left:-8px;font-size:13px;line-height:1;background:#fff;border:1px solid #d9cfae;border-radius:999px;padding:3px 5px;z-index:2}' +
+    '.cr-tool .auto-ir{display:none!important}' +
     '.cr-titlinha{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.cr-titlinha .ach-seq{margin:0!important;font-size:12px}' +
     '.cr-titlinha.so-seq{justify-content:flex-start;margin:4px 0 2px}' +
-    '@media print{.cr-chips,.cr-ferr-nota,.cr-tool-ic{display:none!important}}';
+    '.cr-pn{border:1px solid #e3d9b8;border-radius:8px;background:#fbf9f2;padding:10px 12px;margin:0 0 14px}' +
+    '.cr-pn-cab{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}' +
+    '.cr-pn-tit{font:700 11px var(--sans,inherit);letter-spacing:.04em;text-transform:uppercase;color:#7a6a3a}' +
+    '.cr-pn-tog{display:flex;align-items:center;gap:6px;font:600 12.5px var(--sans,inherit);color:var(--accent,#2f5d5a);cursor:pointer;margin:0}.cr-pn-tog input{width:auto;margin:0}' +
+    '.cr-pn-cols{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}' +
+    '.cr-pn-col{display:flex;flex-direction:column;align-items:center;gap:6px;width:96px}.cr-pn-col .cr-tb{width:100%;white-space:normal;line-height:1.2;min-height:30px;text-align:center;padding:4px 4px;gap:3px;overflow:visible;font-size:11.5px}' +
+    '.cr-pn-col .cr-tb .d{flex:0 0 7px}.cr-pn-col svg{width:64px;height:64px;display:block;cursor:pointer}.cr-pn-col.off svg{opacity:.25;filter:grayscale(1)}' +
+    '.cr-pn-col .cr-pn-ex{font-size:11px;color:#7a7158}' +
+    '.cr-pn-sep{width:1px;align-self:stretch;background:#e3d9b8;margin:0 4px}' +
+    '.cr-pn.sem-mini svg,.cr-pn.sem-mini .cr-pn-ex{display:none}' +
+    '@media print{.cr-chips,.cr-ferr-nota,.cr-tool-ic,.cr-pn{display:none!important}}';
   document.head.appendChild(st);
 }
 function crMarcaFerramenta(el){
@@ -5176,44 +5268,28 @@ function crMarcaFerramenta(el){
   var ic = document.createElement('span'); ic.className = 'cr-tool-ic'; ic.textContent = '🛠'; ic.title = 'ferramenta para achados (não vai para o laudo)'; ic.setAttribute('aria-hidden', 'true');
   el.appendChild(ic);
 }
+var crFerrSync = function(){};
 function crFerramentas(cfg){
   crFerrCss();
   var byId = function(x){ return typeof x === 'string' ? document.getElementById(x) : x; };
   (cfg.marcar || []).forEach(function(sel){ document.querySelectorAll(sel).forEach(crMarcaFerramenta); });
   if (cfg.nota){ var n0 = byId(cfg.nota.depoisDe); if (n0 && !document.getElementById('cr-ferr-nota')){ var nn = document.createElement('div'); nn.className = 'cr-ferr-nota'; nn.id = 'cr-ferr-nota'; nn.innerHTML = cfg.nota.html; n0.parentNode.insertBefore(nn, n0.nextSibling); } }
-  if (!cfg.cartoes || !cfg.cartoes.length) return;
-  // seção: título h2 (o existente vira h2 se precisar) + chips + nota
-  var sec = byId(cfg.secao), h2 = sec;
-  if (sec && !sec.matches('h2')){ h2 = document.createElement('h2'); h2.className = 'section'; h2.id = sec.id; sec.parentNode.replaceChild(h2, sec); }
-  if (h2 && cfg.titulo) h2.textContent = cfg.titulo;
-  var chips = document.createElement('div'); chips.className = 'cr-chips'; chips.id = 'cr-ferr-chips';
-  var nota = document.createElement('div'); nota.className = 'cr-ferr-nota'; nota.innerHTML = '<b>' + CR_FERR_NOTA + '</b> — cada uma fica dentro do achado que preenche; o chip leva até ela.';
-  if (h2){ h2.parentNode.insertBefore(nota, h2.nextSibling); h2.parentNode.insertBefore(chips, h2.nextSibling); }
-  cfg.cartoes.forEach(function(m){
+  // 1) cartões dentro dos achados
+  (cfg.cartoes || []).forEach(function(m){
     var card = byId(m[0]), campo = byId(m[2]); if (!card || !campo) return;
     var alvo = campo.closest('.achado-block') || campo.parentNode;
     crMarcaFerramenta(card);
     var tools = alvo.querySelectorAll(':scope > .cr-tool'), ref = tools.length ? tools[tools.length - 1] : (alvo.querySelector(':scope > .cr-titlinha') || alvo.querySelector(':scope > label.field-inline-label'));
     alvo.insertBefore(card, ref ? ref.nextSibling : alvo.firstChild);
     card.querySelectorAll('a,button').forEach(function(a){ if (/ir ao achado/i.test(a.textContent)){ a.style.display = 'none'; var pv = a.closest('.calc-volta'); if (pv) pv.style.display = 'none'; } });
-    var c = document.createElement('button'); c.type = 'button'; c.className = 'cr-chip'; c.dataset.cartao = card.id; c.innerHTML = '<span class="d"></span>' + m[1];
-    c.title = 'Ir até a ferramenta ' + m[1];
-    c.addEventListener('click', function(){ card.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
-    chips.appendChild(c);
-    var cb = card.querySelector('input[type=checkbox]');
-    var temCaixa = cb && card.firstElementChild && card.firstElementChild.contains(cb);
-    function st(){ var on = temCaixa ? cb.checked : [].some.call(card.querySelectorAll('input[type=number],input[type=text]'), function(i){ return i.value; }); c.classList.toggle('on', !!on); }
-    card.addEventListener('change', st); card.addEventListener('input', st); st();
-    c._st = st;
   });
-  crFerrSync = function(){ document.querySelectorAll('#cr-ferr-chips .cr-chip').forEach(function(c){ if (c._st) c._st(); }); };
-  // linha "Sequência(s) deste achado": os links ↥ saem; as sequências sobem para a linha do título do achado
+  // 2) sequências do achado sobem para a linha do título; links ↥ saem
   document.querySelectorAll('.ach-seq').forEach(function(q){
     q.querySelectorAll('a,button').forEach(function(a){ if (/↥/.test(a.textContent)) a.style.display = 'none'; });
     var blk = q.closest('.achado-block'), lab = blk && blk.querySelector(':scope > label.field-inline-label');
     if (lab && !lab.parentNode.classList.contains('cr-titlinha')){ var w = document.createElement('div'); w.className = 'cr-titlinha'; blk.insertBefore(w, lab); w.appendChild(lab); w.appendChild(q); }
   });
-  // achados com seção própria (o rótulo sai: o título da seção já diz)
+  // 3) achados com seção própria (o rótulo sai: o título da seção já diz)
   (cfg.secoes || []).forEach(function(x){
     var campo = byId(x[0]); if (!campo) return; var blk = campo.closest('.achado-block'); if (!blk || document.getElementById(x[2])) return;
     var h = document.createElement('h2'); h.className = 'section'; h.id = x[2]; h.textContent = x[1]; blk.parentNode.insertBefore(h, blk);
@@ -5221,8 +5297,62 @@ function crFerramentas(cfg){
     if (lab) lab.style.display = 'none';
     if (lin) lin.classList.add('so-seq');
   });
+  var B = (cfg.botoes || []).filter(function(b){ return byId(b.cartao); });
+  if (!B.length) return;
+  var feita = cfg.feita || function(){ return true; };
+  var syncs = [];
+  function ligado(b){ var cx = byId(b.caixa); if (cx) return !!cx.checked; var c = byId(b.cartao); return [].some.call(c.querySelectorAll('input[type=number],input[type=text]'), function(i){ return i.value; }); }
+  function ir(b){ var c = byId(b.cartao); c.scrollIntoView({ behavior: 'smooth', block: 'center' }); if (c.animate) c.animate([{ boxShadow: '0 0 0 3px #a8945a' }, { boxShadow: '0 0 0 0 transparent' }], { duration: 1200 }); }
+  function botao(b){
+    var el = document.createElement('button'); el.type = 'button'; el.className = 'cr-tb'; el.innerHTML = '<span class="ic">🛠</span>' + b.r + '<span class="d"></span>';
+    el.addEventListener('click', function(){ ir(b); });
+    return { el: el, sync: function(on){ var f = !b.seq || feita(b.seq, b); el.classList.toggle('on', !!on); el.classList.toggle('na', !f); el.title = f ? 'Ir até a ferramenta ' + b.r : b.r + ' — ' + (cfg.naoFeitaTxt || 'sequência não realizada no Protocolo do exame'); } };
+  }
+  // 4) seção do topo: título + botões + nota
+  if (cfg.topo !== false && cfg.secao){
+    var sec = byId(cfg.secao), h2 = sec;
+    if (sec && !sec.matches('h2')){ h2 = document.createElement('h2'); h2.className = 'section'; h2.id = sec.id; sec.parentNode.replaceChild(h2, sec); }
+    if (h2 && cfg.titulo) h2.textContent = cfg.titulo;
+    var row = document.createElement('div'); row.className = 'cr-chips'; row.id = 'cr-ferr-chips';
+    var nota = document.createElement('div'); nota.className = 'cr-ferr-nota'; nota.innerHTML = '<b>' + CR_FERR_NOTA + '</b> — cada uma fica dentro do achado que preenche; o botão leva até ela.';
+    if (h2){ h2.parentNode.insertBefore(nota, h2.nextSibling); h2.parentNode.insertBefore(row, h2.nextSibling); }
+    B.forEach(function(b){ var bt = botao(b); bt.el.dataset.cartao = (byId(b.cartao).id || ''); row.appendChild(bt.el); syncs.push(function(){ bt.sync(ligado(b)); }); });
+  }
+  // 5) painel antes da Conclusão: botão em cima da miniatura do bullseye
+  var antes = cfg.painel && byId(cfg.painel.antesDe);
+  if (antes && !document.getElementById('cr-ferr-painel')){
+    var pn = document.createElement('div'); pn.className = 'cr-pn'; pn.id = 'cr-ferr-painel';
+    pn.innerHTML = '<div class="cr-pn-cab"><span class="cr-pn-tit">' + (cfg.painel.titulo || '🛠 Resumo Ferramentas') + '</span><label class="cr-pn-tog"><input type="checkbox" checked> Mostrar miniaturas</label></div><div class="cr-pn-cols"></div>';
+    var tog = pn.querySelector('.cr-pn-tog input');
+    try { if (localStorage.getItem('cardioreporter-miniaturas') === '0'){ tog.checked = false; pn.classList.add('sem-mini'); } } catch (e) {}
+    tog.addEventListener('change', function(){ pn.classList.toggle('sem-mini', !tog.checked); try { localStorage.setItem('cardioreporter-miniaturas', tog.checked ? '1' : '0'); } catch (e) {} });
+    var cols = pn.querySelector('.cr-pn-cols'), semSvg = B.filter(function(b){ return !b.svg; });
+    B.filter(function(b){ return b.svg; }).forEach(function(b){
+      var src = byId(b.svg); if (!src) return;
+      var col = document.createElement('div'); col.className = 'cr-pn-col'; var bt = botao(b);
+      var sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sv.setAttribute('viewBox', src.getAttribute('viewBox') || '0 0 220 220'); sv.setAttribute('aria-hidden', 'true');
+      sv.addEventListener('click', function(){ ir(b); });
+      col.appendChild(bt.el); col.appendChild(sv);
+      var ex = b.extra ? document.createElement('div') : null; if (ex){ ex.className = 'cr-pn-ex'; col.appendChild(ex); }
+      cols.appendChild(col);
+      var f = function(){ var on = ligado(b); bt.sync(on); sv.innerHTML = src.innerHTML; sv.querySelectorAll('[id]').forEach(function(e){ e.removeAttribute('id'); }); if (!b.texto) sv.querySelectorAll('text').forEach(function(e){ e.remove(); }); /* números dos segmentos saem da miniatura (b.texto mantém: ex. Padrão geométrico) */ col.classList.toggle('off', !on || (b.seq && !feita(b.seq, b))); if (ex){ var x = byId(b.extra); ex.textContent = x ? x.textContent : ''; } };
+      new MutationObserver(f).observe(src, { subtree: true, childList: true, attributes: true });
+      syncs.push(f);
+    });
+    if (semSvg.length){
+      var sp = document.createElement('div'); sp.className = 'cr-pn-sep'; cols.appendChild(sp);
+      var co = document.createElement('div'); co.className = 'cr-pn-col'; cols.appendChild(co);
+      semSvg.forEach(function(b){ var bt = botao(b); co.appendChild(bt.el); syncs.push(function(){ bt.sync(ligado(b)); }); });
+    }
+    antes.parentNode.insertBefore(pn, antes);
+    var cs = getComputedStyle(antes); pn.style.maxWidth = cs.maxWidth; pn.style.marginLeft = cs.marginLeft === '0px' ? '' : 'auto'; pn.style.marginRight = pn.style.marginLeft; pn.style.marginTop = '18px'; pn.style.boxSizing = 'border-box';
+  }
+  var tmr = null;
+  crFerrSync = function(){ syncs.forEach(function(f){ f(); }); };
+  var agenda = function(){ clearTimeout(tmr); tmr = setTimeout(crFerrSync, 60); };
+  ['change', 'input', 'click'].forEach(function(t){ document.addEventListener(t, agenda, true); });
+  crFerrSync();
 }
-var crFerrSync = function(){};
 /* ==/COMMON:ferramentas== */
 
 // 0.11.4: cartões de ferramenta × campos do laudo (padrão de 08/12)

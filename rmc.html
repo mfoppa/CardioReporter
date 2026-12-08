@@ -2174,13 +2174,14 @@ var SESSAO = (function(){
   function aoCopiar(){ if (!CFG || !salvarAoCopiarLigado()) return; setTimeout(function(){ try{ salvarItens([SID], { semPortao: true }); }catch(e){} }, 0); }
   // 0.10.7: botão "? Ajuda" à direita do botão do painel (0.11.0: "🗂 Laudos", que substituiu "Importar Laudo Anterior"): abre o manual do exame (arquivo manual_de_uso_<exame>.html na mesma pasta/site);
   // se não abrir (sem internet, arquivo ausente), mostra uma ajuda curta com os atalhos e o link.
-  // 0.11.1: BARRA DO TOPO = [Novo laudo | 📥 do DICOM…] [🗂 Laudos (rascunhos)] [🕶 Sem rastro] (ferramentas do exame) ……… [? Ajuda].
+  // 0.11.1: BARRA DO TOPO = [Novo laudo | 📥 Importar… (0.11.6; antes 📥 do DICOM…)] [🗂 Laudos (rascunhos)] [🕶 Sem rastro] (ferramentas do exame) ……… [? Ajuda].
   // O grupo do Novo laudo (#cr-novo-grp) é criado aqui ou pelo COMMON:dicom-id (que põe a metade "📥 do DICOM…"), quem chegar primeiro.
   function montarBarra(){
     var nv = document.getElementById('btnNovoLaudo'); if (!nv || document.getElementById('cr-barra-esq')) return;
     css();
     var g = document.getElementById('cr-novo-grp');
     if (!g){ g = document.createElement('span'); g.id = 'cr-novo-grp'; g.className = 'cr-novo-grp'; nv.parentNode.insertBefore(g, nv); g.appendChild(nv); }
+    botaoImportar(g);   // 0.11.6: "📥 Importar…" (antes "📥 do DICOM…", só nos exames com DICOM)
     var barra = g.parentNode, esq = document.createElement('div'); esq.id = 'cr-barra-esq'; esq.className = 'cr-barra-esq';
     barra.insertBefore(esq, g); esq.appendChild(g);
     var bl = document.getElementById('btnLaudos'); if (bl) esq.appendChild(bl);
@@ -2624,8 +2625,9 @@ var SESSAO = (function(){
     novoM = it.id; if (alvo !== eu){ verOutros = true; }
     return { ok: true, ex: alvo };
   }
-  async function importarArquivos(files){
-    var lista = Array.prototype.slice.call(files || []), aqui = 0, deTexto = 0, fora = 0, err = [];
+  async function importarArquivos(files, op){
+    op = op || {};
+    var lista = Array.prototype.slice.call(files || []), aqui = 0, deTexto = 0, fora = 0, err = [], rtfAqui = [];
     erroM = '';
     for (var k = 0; k < lista.length; k++){
       var f = lista[k], txt = await lerComoTexto(f); if (!txt) continue;
@@ -2637,7 +2639,7 @@ var SESSAO = (function(){
         if (ex !== exame()){
           fora++; verOutros = true; verSalvosOutros = true;
           err.push('⚠ <b>' + esc(f.name) + '</b> é um laudo de <b>' + esc(ex.toUpperCase()) + '</b> (' + esc(NOMES_EX[ex] || ex) + ') e não abre na página de ' + esc(sigla()) + '.<br>Ele foi guardado na lista do ' + esc(ex.toUpperCase()) + ': aparece em <b>Outros exames</b> abaixo e, na página do ' + esc(ex.toUpperCase()) + ', pronto para Retomar.');
-        } else aqui++;
+        } else { aqui++; rtfAqui.push(it.id); }
       } else {
         var plano = /^\s*\{\\rtf/.test(txt) ? rtfParaTexto(txt) : txt;
         var r = await receberTexto(plano, f.name, k);
@@ -2650,9 +2652,79 @@ var SESSAO = (function(){
     var m = [];
     if (aqui) m.push(aqui + ' laudo(s) entraram na lista' + (deTexto ? ' (' + deTexto + ' de texto comum: conferir)' : ''));
     if (fora) m.push(fora + ' guardado(s) na lista de outro exame');
+    var res = { aqui: aqui, fora: fora, deTexto: deTexto, rtfAqui: rtfAqui };
+    if (op.quieto) return res;
     if (m.length) avisa(m.join('; ') + '. Clique Retomar para abrir.');
-    if (ovM && ovM.classList.contains('open')) desenhaM(); else if (erroM) gerenciar(true);
+    if (ovM && ovM.classList.contains('open')) desenhaM(); else if (erroM || op.abrirPainel) gerenciar(true);
+    return res;
   }
+  // ---- 0.11.6: botão único "📥 Importar…" (barra, ao lado do Novo laudo). Reconhece pelo CONTEÚDO, não pelo nome:
+  //   DICOM (DICM no byte 128) / SR / .zip → conferência de identificação (COMMON:dicom-id; um arquivo por vez);
+  //   RTF com estado deste exame, sozinho → direto na confirmação "Retomar este laudo?" [Só guardar na lista] [Retomar];
+  //   vários RTF / RTF de outro exame / RTF ou TXT sem estado → lista do painel 🗂 Laudos (fluxo de sempre);
+  //   PDF, imagem comum… → "Arquivo não reconhecido". Também: arrastar sobre o grupo Novo laudo | Importar e colar (Ctrl+V) com o botão focado.
+  var ACEITA = 'O botão Importar aceita: DICOM ou .zip do exame, SR, RTF salvo pelo CardioReporter ou laudo em texto (TXT).';
+  async function tipoArquivo(f){
+    var b; try{ b = new Uint8Array(await f.slice(0, 4096).arrayBuffer()); }catch(e){ return 'outro'; }
+    if (b.length >= 132 && b[128] === 68 && b[129] === 73 && b[130] === 67 && b[131] === 77) return 'dicom';
+    if (b[0] === 0x50 && b[1] === 0x4B && b[2] === 3 && b[3] === 4) return 'dicom';   // zip do exame
+    if ((b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44 && b[3] === 0x46) || (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4E && b[3] === 0x47) ||
+        (b[0] === 0xFF && b[1] === 0xD8 && b[2] === 0xFF) || (b[0] === 0x47 && b[1] === 0x49 && b[2] === 0x46)) return 'outro';   // PDF, PNG, JPEG, GIF
+    if (!b.length) return 'outro';
+    if (/\.(dcm|dicom|ima)$/i.test(f.name)) return 'dicom';   // extensão DICOM: o leitor DICOM diz se não for
+    for (var i = 0; i < b.length; i++) if (b[i] === 0 || (b[i] < 9) || (b[i] > 13 && b[i] < 27)) return /\.(dcm|dicom|ima)$/i.test(f.name) || !/\.[A-Za-z0-9]{1,5}$/.test(f.name) ? 'dicom' : 'outro';
+    return 'texto';
+  }
+  async function importarTudo(files){
+    var lista = Array.prototype.slice.call(files || []); if (!lista.length) return;
+    var dic = [], tx = [], out = [], msg = [];
+    for (var k = 0; k < lista.length; k++){ var t = await tipoArquivo(lista[k]); (t === 'dicom' ? dic : t === 'texto' ? tx : out).push(lista[k]); }
+    if (out.length) msg.push('Arquivo não reconhecido: ' + out.map(function(f){ return f.name; }).join(', ') + '. ' + ACEITA);
+    if (dic.length){
+      if (!(window.DicomId && window.DICOMID_CFG)) msg.push('Este exame não lê DICOM.');
+      else { window.DicomId.lerArquivo(dic[0]); if (dic.length > 1) msg.push((dic.length - 1) + ' outro(s) DICOM/zip não lido(s): a identificação usa um arquivo por vez.'); }
+    }
+    if (tx.length){
+      if (SR) msg.push('Modo sem rastro: RTF e texto não entram na lista (nada é gravado). Desligue o modo para retomar um laudo.');
+      else {
+        var r = await importarArquivos(tx, { quieto: true });
+        if (tx.length === 1 && r.rtfAqui.length === 1){ retomar(r.rtfAqui[0], 'Só guardar na lista'); gerenciar(true); }
+        else {
+          var m = [];
+          if (r.aqui) m.push(r.aqui + ' laudo(s) entraram na lista' + (r.deTexto ? ' (' + r.deTexto + ' de texto comum: conferir)' : ''));
+          if (r.fora) m.push(r.fora + ' guardado(s) na lista de outro exame');
+          if (m.length) msg.push(m.join('; ') + '. Clique Retomar para abrir.');
+          gerenciar(true);
+        }
+      }
+    }
+    if (msg.length) avisa(msg.join(' '));
+  }
+  async function importarColado(ev){
+    var cd = ev.clipboardData; if (!cd) return;
+    ev.preventDefault();
+    if (cd.files && cd.files.length){ importarTudo(cd.files); return; }
+    var t = cd.getData('text/plain') || '';
+    if (t.trim().length < 40){ avisa('Texto curto demais para ser um laudo. Selecione e copie o texto inteiro do laudo e cole (Ctrl+V) com o botão Importar selecionado.'); return; }
+    if (SR){ avisa('Modo sem rastro: o texto não entra na lista (nada é gravado).'); return; }
+    gerenciar(true); await colarTexto(t);
+  }
+  // cria a metade direita do grupo do Novo laudo (também chamado pelo COMMON:dicom-id, quem chegar primeiro); id e input mantidos (btnLerDicom, .cr-dicom-arq)
+  function botaoImportar(g){
+    g = g || document.getElementById('cr-novo-grp'); if (!g || document.getElementById('btnLerDicom')) return;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'btn secondary cr-novo-ac'; b.id = 'btnLerDicom'; b.textContent = '📥 Importar…';
+    b.title = 'Importar: DICOM ou .zip do exame (identificação), SR (medidas), RTF salvo (retomar) ou laudo em texto (ler o texto). Também: arraste arquivos aqui ou selecione e cole (Ctrl+V) o texto de um laudo. Os arquivos são lidos só neste navegador.';
+    var arq = document.createElement('input'); arq.type = 'file'; arq.multiple = true; arq.style.display = 'none'; arq.className = 'cr-dicom-arq'; arq.setAttribute('aria-hidden', 'true'); arq.tabIndex = -1;
+    g.appendChild(b); g.appendChild(arq); g.classList.add('tem-ac');
+    b.addEventListener('click', function(){ arq.value = ''; arq.click(); });
+    arq.addEventListener('change', function(ev){ ev.stopPropagation(); var fs = Array.prototype.slice.call(arq.files || []); arq.value = ''; importarTudo(fs); });
+    arq.addEventListener('input', function(ev){ ev.stopPropagation(); });
+    b.addEventListener('paste', importarColado);
+    ['dragenter', 'dragover'].forEach(function(t){ g.addEventListener(t, function(e){ if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0){ e.preventDefault(); g.classList.add('cr-drop'); } }); });
+    g.addEventListener('dragleave', function(){ g.classList.remove('cr-drop'); });
+    g.addEventListener('drop', function(e){ g.classList.remove('cr-drop'); var fs = e.dataTransfer && e.dataTransfer.files; if (!fs || !fs.length) return; e.preventDefault(); importarTudo(fs); });
+  }
+  try{ window.CRBotaoImportar = botaoImportar; }catch(e){}
   function escolheArquivos(){
     var inp = document.getElementById('sessao-arq');
     if (!inp){ inp = document.createElement('input'); inp.type = 'file'; inp.id = 'sessao-arq'; inp.multiple = true; inp.accept = '.rtf,.txt,application/rtf,text/rtf,text/plain'; inp.style.display = 'none'; document.body.appendChild(inp); }
@@ -2718,8 +2790,8 @@ var SESSAO = (function(){
     var elig = lista.filter(function(it){ return !outraAba(it.id); }), nEl = elig.length, todos = nEl > 0 && nSel >= nEl;
     if (erroM) h += '<div class="sr-err">' + erroM + '</div>';
     if (SR) h += '<div class="sr-msr">🕶 <b>Modo sem rastro ligado</b> <span>— lista só para consulta; abrir/colar desligado.</span></div><div class="sr-desl" aria-disabled="true">';
-    h += '<div class="sr-ab" id="sr-ab"><div class="sr-ab-l"><span class="t">⬇ <b>Abrir ' + (podeColar ? 'ou colar ' : '') + 'um laudo</b> — arraste ' + (podeColar ? 'RTF/TXT' : 'o RTF salvo') + ' aqui, ou</span>' +
-      '<button type="button" class="segid-btn" data-a="abrir">Escolher arquivo(s)…</button>' + (podeColar ? '<button type="button" class="segid-btn" data-a="colar">' + (modoColar ? 'Fechar texto' : 'Colar texto') + '</button>' : '') + '</div>' +
+    h += '<div class="sr-ab" id="sr-ab"><div class="sr-ab-l"><span class="t">Arquivos: use <b>📥 Importar</b> na barra (ou arraste aqui).</span>' +
+      (podeColar ? '<button type="button" class="segid-btn" data-a="colar">' + (modoColar ? 'Fechar texto' : '📝 Importar texto') + '</button>' : '') + '</div>' +
       (podeColar && modoColar ? '<textarea class="sr-colar" aria-label="Texto do laudo a colar" placeholder="Cole aqui o texto do laudo (do PACS, e-mail, documento)…"></textarea>' +
         '<div class="sr-ab-go"><button type="button" class="segid-btn prim" data-a="ler">Pôr na lista</button><span class="sr-help">O laudo entra na lista abaixo; nada muda na tela até você clicar <b>Retomar</b>.</span></div>' : '') + '</div>';
     h += '<div class="sr-fx"><span>📁 <b>' + esc(DIRNOME || SALVANOME || (window.showDirectoryPicker ? '(escolhida ao salvar)' : 'Downloads do navegador')) + '</b>' + (!DIR && SALVANOME ? ' <span class="sr-help">(lembrada; o navegador pede permissão ao salvar)</span>' : '') + '</span>' +
@@ -2750,7 +2822,7 @@ var SESSAO = (function(){
     if (ab){
       ['dragenter', 'dragover'].forEach(function(t){ ab.addEventListener(t, function(e){ e.preventDefault(); ab.classList.add('drag'); }); });
       ab.addEventListener('dragleave', function(){ ab.classList.remove('drag'); });
-      ab.addEventListener('drop', function(e){ e.preventDefault(); ab.classList.remove('drag'); if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) importarArquivos(e.dataTransfer.files); });
+      ab.addEventListener('drop', function(e){ e.preventDefault(); ab.classList.remove('drag'); if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) importarTudo(e.dataTransfer.files); });
     }
     var tx = ovM.querySelector('.sr-colar'); if (tx) tx.focus();
     if (novoM){ var nv = ovM.querySelector('.sr-card.novo'); if (nv && nv.scrollIntoView) try{ nv.scrollIntoView({ block: 'nearest' }); }catch(e){} novoM = ''; }
@@ -2759,7 +2831,7 @@ var SESSAO = (function(){
   function refaz(){ desenhaM(); atualiza(); }
   function selecionados(){ return ativos().filter(function(it){ return sel[it.id] && !outraAba(it.id); }).map(function(it){ return it.id; }); }
   function nomeDe(it){ var i = identDoItem(it); return esc(i.nome || '(sem nome)') + (i.rid ? ' [' + esc(i.rid) + ']' : ''); }
-  function retomar(id){
+  function retomar(id, rotNao){
     var it = lerItem(id); if (!it || it.lixo) { avisa('Este laudo não está mais na lista.'); refaz(); return; }
     if (id === SID){ avisa('Este laudo já está aberto nesta aba.'); refaz(); return; }
     if (outraAba(id)){ avisa('Este laudo está aberto em outra aba: continue nela.'); refaz(); return; }
@@ -2769,6 +2841,7 @@ var SESSAO = (function(){
       try{ sessionStorage.setItem(BASE + ':sid', id); sessionStorage.setItem(BASE + ':retomar', '1'); }catch(e){}
       d(liveKey(SID)); avisaSair = false; fecharM(); CFG.recarregar();
     } };
+    if (rotNao){ pend.nao = rotNao; pend.msg = pend.msg.replace('Retomar o laudo de', 'Retomar este laudo — <b>RTF salvo</b> de'); }   // 0.11.6: vindo do botão Importar
     desenhaM();
   }
   // "Abrir no <EX> ↗": abre a página do outro exame (endereço anotado na última abertura dela) já na confirmação de Retomar
@@ -2931,7 +3004,7 @@ var SESSAO = (function(){
     chave: function(){ return rkey(SID); },
     id: function(){ return SID; },
     atualiza: atualiza, gerenciar: gerenciar, gravar: gravar, carimbar: carimbar, salvarItens: salvarItens, salvarAtual: salvarAtual, aoCopiar: aoCopiar,
-    importarArquivos: importarArquivos, abrirArquivos: escolheArquivos, colarTexto: colarTexto, exameDoTexto: exameDoTexto, itens: ativos, rtfParaTexto: rtfParaTexto, lerEstadoRtf: lerEstadoRtf,
+    importarArquivos: importarArquivos, importarTudo: importarTudo, tipoArquivo: tipoArquivo, abrirArquivos: escolheArquivos, colarTexto: colarTexto, exameDoTexto: exameDoTexto, itens: ativos, rtfParaTexto: rtfParaTexto, lerEstadoRtf: lerEstadoRtf,
     semAviso: function(){ avisaSair = false; d(liveKey(SID)); },
     semRastro: function(){ return SR; }, ligarSemRastro: function(){ ligarSR(); }, sairSemRastro: sairSR, limparTudo: limparTudo,
     iniciar: function(cfg){
@@ -3001,7 +3074,7 @@ try{ window.SESSAO = SESSAO; }catch(e){}   // 0.3.1: também como global (em exa
 // "laudo_cac_v0.1.0.html" → "v0.1.0"; "laudo_cac_v0.1.0 (1).html" → "v0.1.0"; nomes antigos: "laudo_cac_v19.html" → "v19"; "laudo_rmc_v22_1.html" → "v22.1".
 // 0.10.3: preenchida pelo montar.js; vale mesmo que o arquivo seja renomeado (ex.: rmc.html no GitHub Pages)
 function versaoDoArquivo(){
-  var CR_VERSAO = '0.11.5';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
+  var CR_VERSAO = '0.11.6';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
   if (CR_VERSAO.indexOf('@@') < 0) return 'v' + CR_VERSAO;
   try {
     var nome = (document.location.pathname || '').split('/').pop() || '';
@@ -3701,7 +3774,7 @@ const MEDIDOR_VOLUMES_VALIDADE_MIN = 15;   // bloco copiado há mais que isto (o
     rd.readAsArrayBuffer(f.slice(0, (cfg.sr ? 16 : 4) * 1024 * 1024));   // só o começo do arquivo (o cabeçalho); com cfg.sr, até 16 MB para ler o SR inteiro
   }
 
-  /* ------------------------------------------------------------------ botão "📥 do DICOM…" colado ao Novo laudo (0.11.1; antes "Extrair ID DICOM" à direita) */
+  /* ------------------------------------------------------------------ botão colado ao Novo laudo (0.11.1 "📥 do DICOM…"; 0.11.6 "📥 Importar…", criado pelo COMMON:sessao) */
   // Grupo do Novo laudo (#cr-novo-grp): criado aqui ou pelo COMMON:sessao (barra do topo), quem chegar primeiro. A metade direita é o antigo
   // "Extrair ID DICOM" (mesma função e conferência); arrastar um arquivo sobre o grupo = escolher esse arquivo.
   function grupoNovo(){
@@ -3712,6 +3785,7 @@ const MEDIDOR_VOLUMES_VALIDADE_MIN = 15;   // bloco copiado há mais que isto (o
   function montarBotao(){
     if (!window.DICOMID_CFG || el('btnLerDicom')) return;
     var g = grupoNovo(); if (!g) return;
+    if (window.CRBotaoImportar){ window.CRBotaoImportar(g); return; }   // 0.11.6: botão único "📥 Importar…" (COMMON:sessao reconhece o arquivo e chama lerArquivo aqui)
     var b = document.createElement('button'); b.type = 'button'; b.className = 'btn secondary cr-novo-ac'; b.id = 'btnLerDicom'; b.textContent = window.DICOMID_CFG.rotulo || '📥 do DICOM…';
     b.title = 'Começa o laudo pelos dados do exame (DICOM, .zip' + (window.DICOMID_CFG.sr || window.DICOMID_CFG.preferirSR ? ' ou SR' : '') + '). Também aceita arrastar o arquivo sobre o Novo laudo. O arquivo é lido só neste navegador; nada é gravado.';
     var arq = document.createElement('input'); arq.type = 'file'; arq.style.display = 'none'; arq.className = 'cr-dicom-arq'; arq.setAttribute('aria-hidden', 'true'); arq.tabIndex = -1;
@@ -8978,8 +9052,8 @@ function crFerrCss(){
     '.cr-pn-tit{font:700 11px var(--sans,inherit);letter-spacing:.04em;text-transform:uppercase;color:#7a6a3a}' +
     '.cr-pn-tog{display:flex;align-items:center;gap:6px;font:600 12.5px var(--sans,inherit);color:var(--accent,#2f5d5a);cursor:pointer;margin:0}.cr-pn-tog input{width:auto;margin:0}' +
     '.cr-pn-cols{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}' +
-    '.cr-pn-col{display:flex;flex-direction:column;align-items:center;gap:6px;width:124px}.cr-pn-col .cr-tb{width:100%;white-space:normal;line-height:1.2;min-height:30px;text-align:center;padding:5px 6px;gap:4px;overflow:visible}' +
-    '.cr-pn-col svg{width:72px;height:72px;display:block;cursor:pointer}.cr-pn-col.off svg{opacity:.25;filter:grayscale(1)}' +
+    '.cr-pn-col{display:flex;flex-direction:column;align-items:center;gap:6px;width:96px}.cr-pn-col .cr-tb{width:100%;white-space:normal;line-height:1.2;min-height:30px;text-align:center;padding:4px 4px;gap:3px;overflow:visible;font-size:11.5px}' +
+    '.cr-pn-col .cr-tb .d{flex:0 0 7px}.cr-pn-col svg{width:64px;height:64px;display:block;cursor:pointer}.cr-pn-col.off svg{opacity:.25;filter:grayscale(1)}' +
     '.cr-pn-col .cr-pn-ex{font-size:11px;color:#7a7158}' +
     '.cr-pn-sep{width:1px;align-self:stretch;background:#e3d9b8;margin:0 4px}' +
     '.cr-pn.sem-mini svg,.cr-pn.sem-mini .cr-pn-ex{display:none}' +
@@ -9046,7 +9120,7 @@ function crFerramentas(cfg){
   var antes = cfg.painel && byId(cfg.painel.antesDe);
   if (antes && !document.getElementById('cr-ferr-painel')){
     var pn = document.createElement('div'); pn.className = 'cr-pn'; pn.id = 'cr-ferr-painel';
-    pn.innerHTML = '<div class="cr-pn-cab"><span class="cr-pn-tit">' + (cfg.painel.titulo || '🛠 Ferramentas · comparar bullseyes') + '</span><label class="cr-pn-tog"><input type="checkbox" checked> Mostrar miniaturas</label></div><div class="cr-pn-cols"></div>';
+    pn.innerHTML = '<div class="cr-pn-cab"><span class="cr-pn-tit">' + (cfg.painel.titulo || '🛠 Resumo Ferramentas') + '</span><label class="cr-pn-tog"><input type="checkbox" checked> Mostrar miniaturas</label></div><div class="cr-pn-cols"></div>';
     var tog = pn.querySelector('.cr-pn-tog input');
     try { if (localStorage.getItem('cardioreporter-miniaturas') === '0'){ tog.checked = false; pn.classList.add('sem-mini'); } } catch (e) {}
     tog.addEventListener('change', function(){ pn.classList.toggle('sem-mini', !tog.checked); try { localStorage.setItem('cardioreporter-miniaturas', tog.checked ? '1' : '0'); } catch (e) {} });
