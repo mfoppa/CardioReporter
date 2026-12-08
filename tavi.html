@@ -617,7 +617,7 @@ body.sem-ref .ref-pill, body.sem-ref .ref-inline{ display:none !important; }
   <div class="layout">
   <div class="col-left">
 
-  <h2 class="section">Calculadoras <small style="text-transform:none; font-weight:400;">(opcionais — o botão com a calculadora decide se entram no texto final e no PDF)</small></h2>
+  <h2 class="section" id="sec-calculadoras">Calculadoras</h2>
 
   <div class="calc-box collapsible off" id="cb-viv">
     <div class="calc-head"><span class="calc-title">Anel protético <small>(valve-in-valve e avaliação de prótese em prótese)</small></span><button type="button" class="calc-btn" data-calc="viv" aria-pressed="false" title="Incluir / excluir esta calculadora nos texto final e PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><rect x="7" y="5" width="10" height="4" rx="1"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01"/></svg><span class="on-t">No laudo</span><span class="off-t">Fora do laudo</span></button></div>
@@ -654,7 +654,7 @@ body.sem-ref .ref-pill, body.sem-ref .ref-inline{ display:none !important; }
     </div>
   </div>
 
-  <div class="calc-grid2">
+  <div class="calc-grid2" style="display:none;"><!-- 0.11.4: cartões reservados (mitral/tricúspide) escondidos até existirem -->
     <div class="calc-box ph-box"><div class="calc-head"><span class="calc-title" title="Espaço reservado para futura calculadora opcional">Válvula mitral <small>(reservada)</small></span><button type="button" class="calc-btn" data-calc="mit" aria-pressed="false" disabled title="Incluir / excluir esta calculadora nos texto final e PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><rect x="7" y="5" width="10" height="4" rx="1"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01"/></svg><span class="on-t">No laudo</span><span class="off-t">Fora do laudo</span></button></div></div>
     <div class="calc-box ph-box"><div class="calc-head"><span class="calc-title" title="Espaço reservado para futura calculadora opcional">Válvula tricúspide <small>(reservada)</small></span><button type="button" class="calc-btn" data-calc="tri" aria-pressed="false" disabled title="Incluir / excluir esta calculadora nos texto final e PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><rect x="7" y="5" width="10" height="4" rx="1"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01"/></svg><span class="on-t">No laudo</span><span class="off-t">Fora do laudo</span></button></div></div>
   </div>
@@ -1977,10 +1977,71 @@ function motorImporta(obj, cvAntigo){
     linha.parentNode.insertBefore(d, linha);
   }
 
+  // ---- 0.11.4: lista própria no lugar da lista do navegador (<datalist>) — decidido 08/12 ----
+  // clicar/entrar abre TODAS as opções; digitar filtra e destaca; clicar de novo com valor mostra todas (✓ na atual);
+  // Enter escolhe a destacada (ou a 1ª da lista filtrada); ↑↓ navegam; Esc/Tab fecham; texto fora da lista: "Usar '…' (texto livre)".
+  // O <datalist> continua como fonte das opções (os ouvintes acima o refazem no foco); só o atributo list sai (some a 2ª seta).
+  var pan = null, atual = null, itens = [], at = -1;
+  function painel(){
+    if (pan) return pan;
+    var st = document.createElement('style'); st.id = 'cr-lista-css';
+    st.textContent = '.cr-lista{position:absolute;z-index:9999;background:#fff;border:1px solid #c9d3d2;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.14);padding:4px 0;max-height:260px;overflow:auto;font-size:14px;font-family:var(--sans,inherit)}' +
+      '.cr-lista-it{padding:7px 12px;cursor:pointer;white-space:nowrap;color:#1b2430}.cr-lista-it:hover,.cr-lista-it.at{background:#e9f2f1}' +
+      '.cr-lista-it.sel{font-weight:700;color:#2f5d5a}.cr-lista-it.sel::after{content:" \\2713";color:#2f5d5a}.cr-lista-it mark{background:#fff3b0;padding:0;color:inherit}' +
+      '.cr-lista-livre{border-top:1px solid #eef1f1;color:#637083;font-style:italic}.cr-lista-vazio{padding:7px 12px;color:#8a94a0;font-size:12.5px}@media print{.cr-lista{display:none!important}}';
+    document.head.appendChild(st);
+    pan = document.createElement('div'); pan.className = 'cr-lista'; pan.setAttribute('role', 'listbox'); pan.style.display = 'none'; document.body.appendChild(pan);
+    window.addEventListener('scroll', function(){ if (atual) posiciona(atual); }, true);
+    window.addEventListener('resize', function(){ if (atual) posiciona(atual); });
+    return pan;
+  }
+  function opcoesDe(inp){ var dl = document.getElementById(inp.dataset.crLista); return dl ? Array.prototype.map.call(dl.options, function(o){ return o.value; }).filter(Boolean) : []; }
+  function escH(t){ return String(t).replace(/[&<>"]/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function posiciona(inp){ var r = inp.getBoundingClientRect(); pan.style.left = (r.left + window.scrollX) + 'px'; pan.style.top = (r.bottom + window.scrollY + 3) + 'px'; pan.style.minWidth = Math.max(r.width, 160) + 'px'; }
+  function abreLista(inp, filtrar){
+    painel(); var ops = opcoesDe(inp), t = inp.value.trim(), tl = t.toLowerCase();
+    var lista = (filtrar && t) ? ops.filter(function(o){ return o.toLowerCase().indexOf(tl) >= 0; }) : ops;
+    pan.innerHTML = ''; itens = []; at = -1;
+    lista.forEach(function(o){
+      var d = document.createElement('div'); d.className = 'cr-lista-it' + (o.toLowerCase() === tl ? ' sel' : ''); d.setAttribute('role', 'option');
+      var i = (filtrar && tl) ? o.toLowerCase().indexOf(tl) : -1;
+      d.innerHTML = i >= 0 ? escH(o.slice(0, i)) + '<mark>' + escH(o.slice(i, i + t.length)) + '</mark>' + escH(o.slice(i + t.length)) : escH(o);
+      d.addEventListener('mousedown', function(e){ e.preventDefault(); escolheLista(inp, o); });
+      pan.appendChild(d); itens.push([d, o]);
+    });
+    if (t && !ops.some(function(o){ return o.toLowerCase() === tl; })){
+      var d = document.createElement('div'); d.className = 'cr-lista-it cr-lista-livre'; d.textContent = 'Usar “' + t + '” (texto livre)';
+      d.addEventListener('mousedown', function(e){ e.preventDefault(); escolheLista(inp, t); });
+      pan.appendChild(d); itens.push([d, t]);
+    }
+    if (!itens.length) pan.innerHTML = '<div class="cr-lista-vazio">Sem opções</div>';
+    posiciona(inp); pan.style.display = ''; atual = inp; inp.setAttribute('aria-expanded', 'true');
+  }
+  function fechaLista(){ if (pan) pan.style.display = 'none'; if (atual) atual.setAttribute('aria-expanded', 'false'); atual = null; }
+  function escolheLista(inp, v){ inp.value = v; emite(inp, 'input'); emite(inp, 'change'); fechaLista(); }
+  function moveLista(d){ if (!itens.length) return; if (at >= 0) itens[at][0].classList.remove('at'); at = (at + d + itens.length) % itens.length; itens[at][0].classList.add('at'); itens[at][0].scrollIntoView({ block: 'nearest' }); }
+  function listaPropria(inp){
+    if (!inp || inp.dataset.crLista || !inp.getAttribute('list')) return;
+    inp.dataset.crLista = inp.getAttribute('list'); inp.removeAttribute('list');
+    inp.setAttribute('role', 'combobox'); inp.setAttribute('aria-autocomplete', 'list'); inp.setAttribute('aria-expanded', 'false');
+    inp.addEventListener('focus', function(){ setTimeout(function(){ if (document.activeElement === inp) abreLista(inp, false); }, 0); });
+    inp.addEventListener('mousedown', function(){ if (atual === inp) fechaLista(); else setTimeout(function(){ abreLista(inp, false); }, 0); });
+    inp.addEventListener('input', function(e){ if (!e.isTrusted) return; var tl = inp.value.trim().toLowerCase(); if (tl && opcoesDe(inp).some(function(o){ return o.toLowerCase() === tl; })){ fechaLista(); return; } abreLista(inp, true); });   // texto idêntico a uma opção = escolhido: fecha
+    inp.addEventListener('keydown', function(e){
+      if (e.key === 'ArrowDown'){ e.preventDefault(); if (atual !== inp) abreLista(inp, false); else moveLista(1); }
+      else if (e.key === 'ArrowUp'){ if (atual === inp){ e.preventDefault(); moveLista(-1); } }
+      else if (e.key === 'Enter' && atual === inp && itens.length){ e.preventDefault(); e.stopPropagation(); escolheLista(inp, itens[at >= 0 ? at : 0][1]); }
+      else if (e.key === 'Escape' || e.key === 'Tab'){ fechaLista(); }
+    });
+    inp.addEventListener('blur', function(){ setTimeout(function(){ if (atual === inp) fechaLista(); }, 150); });
+  }
+  function listasProprias(){ document.querySelectorAll('input[list]').forEach(listaPropria); }
+
   function iniciaCabecalho(){
     ['h-hospital', 'h-setor', 'h-local', 'h-equipamento', 'h-ritmo'].forEach(function(id){ comboDeSelect(document.getElementById(id)); });
     comboDeMedico('sel-executor', 'field-executor'); comboDeMedico('sel-medico', 'field-medico');
     recado();
+    listasProprias();   // cabeçalho + qualquer outro campo com lista (ex.: RMC Magneto)
   }
   if (document.readyState === 'complete') setTimeout(iniciaCabecalho, 0);
   else window.addEventListener('load', function(){ setTimeout(iniciaCabecalho, 0); });
@@ -2906,7 +2967,7 @@ try{ window.SESSAO = SESSAO; }catch(e){}   // 0.3.1: também como global (em exa
 // "laudo_cac_v0.1.0.html" → "v0.1.0"; "laudo_cac_v0.1.0 (1).html" → "v0.1.0"; nomes antigos: "laudo_cac_v19.html" → "v19"; "laudo_rmc_v22_1.html" → "v22.1".
 // 0.10.3: preenchida pelo montar.js; vale mesmo que o arquivo seja renomeado (ex.: rmc.html no GitHub Pages)
 function versaoDoArquivo(){
-  var CR_VERSAO = '0.11.3';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
+  var CR_VERSAO = '0.11.4';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
   if (CR_VERSAO.indexOf('@@') < 0) return 'v' + CR_VERSAO;
   try {
     var nome = (document.location.pathname || '').split('/').pop() || '';
@@ -5082,5 +5143,89 @@ laudoSalvoDesdeUltimaAlteracao=true; laudoCopiadoDesdeUltimaAlteracao=true;
   render();
 })();
 /* ==/COMMON:folha== */
+</script>
+<script>
+/* ==COMMON:ferramentas== (0.11.4; idêntico nos exames que o usam) */
+// Ferramentas de preenchimento (cartões) × campos do laudo — padrão aprovado em 08/12 (mockup da RMC):
+//  · seção com título (h2) + chips (um por ferramenta, na ordem dos achados) + nota "🛠 ferramenta para achados (não vai para o laudo)";
+//  · cada cartão dentro do achado que preenche, logo abaixo do título do achado, só com o ícone 🛠 no canto;
+//  · links "↥ …" (achado → cartão) e "↧ ir ao achado" (cartão → achado) saem: o cartão já está junto do achado;
+//  · seções próprias para achados que o laudo separa (RMC: Perfusão; Realce tardio e caracterização tecidual).
+// crFerramentas({ secao: elemento/id onde ficam o título e os chips, titulo, cartoes: [[idCartao, rotuloChip, idCampoAchado]],
+//                 secoes: [[idCampo, titulo, idH2]], marcar: [seletores só com o 🛠] })
+var CR_FERR_NOTA = '🛠 ferramenta para achados (não vai para o laudo)';
+function crFerrCss(){
+  if (document.getElementById('cr-ferr-css')) return;
+  var st = document.createElement('style'); st.id = 'cr-ferr-css';
+  st.textContent =
+    '.cr-chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}' +
+    '.cr-chip{font:600 12.5px var(--sans,inherit);border:1px solid #cfc6a8;background:#f3efe3;color:#5a4e2a;border-radius:999px;padding:4px 12px;cursor:pointer}' +
+    '.cr-chip.on{background:var(--accent,#2f5d5a);border-color:var(--accent,#2f5d5a);color:#fff}' +
+    '.cr-chip .d{display:inline-block;width:7px;height:7px;border-radius:50%;background:#bdb393;margin-right:6px;vertical-align:1px}.cr-chip.on .d{background:#9fe0c0}' +
+    '.cr-ferr-nota{font-size:12.5px;color:#5a4e2a;background:#f3efe3;border:1px solid #e3d9b8;border-radius:6px;padding:6px 10px;margin:8px 0 16px;display:inline-block}' +
+    '.cr-tool{position:relative;margin:10px 0 8px!important}' +
+    '.cr-tool-ic{position:absolute;top:-10px;left:-8px;font-size:13px;line-height:1;background:#fff;border:1px solid #d9cfae;border-radius:999px;padding:3px 5px;z-index:2}' +
+    '.cr-titlinha{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.cr-titlinha .ach-seq{margin:0!important;font-size:12px}' +
+    '.cr-titlinha.so-seq{justify-content:flex-start;margin:4px 0 2px}' +
+    '@media print{.cr-chips,.cr-ferr-nota,.cr-tool-ic{display:none!important}}';
+  document.head.appendChild(st);
+}
+function crMarcaFerramenta(el){
+  if (!el || el.querySelector(':scope > .cr-tool-ic')) return;
+  el.classList.add('cr-tool');
+  var ic = document.createElement('span'); ic.className = 'cr-tool-ic'; ic.textContent = '🛠'; ic.title = 'ferramenta para achados (não vai para o laudo)'; ic.setAttribute('aria-hidden', 'true');
+  el.appendChild(ic);
+}
+function crFerramentas(cfg){
+  crFerrCss();
+  var byId = function(x){ return typeof x === 'string' ? document.getElementById(x) : x; };
+  (cfg.marcar || []).forEach(function(sel){ document.querySelectorAll(sel).forEach(crMarcaFerramenta); });
+  if (cfg.nota){ var n0 = byId(cfg.nota.depoisDe); if (n0 && !document.getElementById('cr-ferr-nota')){ var nn = document.createElement('div'); nn.className = 'cr-ferr-nota'; nn.id = 'cr-ferr-nota'; nn.innerHTML = cfg.nota.html; n0.parentNode.insertBefore(nn, n0.nextSibling); } }
+  if (!cfg.cartoes || !cfg.cartoes.length) return;
+  // seção: título h2 (o existente vira h2 se precisar) + chips + nota
+  var sec = byId(cfg.secao), h2 = sec;
+  if (sec && !sec.matches('h2')){ h2 = document.createElement('h2'); h2.className = 'section'; h2.id = sec.id; sec.parentNode.replaceChild(h2, sec); }
+  if (h2 && cfg.titulo) h2.textContent = cfg.titulo;
+  var chips = document.createElement('div'); chips.className = 'cr-chips'; chips.id = 'cr-ferr-chips';
+  var nota = document.createElement('div'); nota.className = 'cr-ferr-nota'; nota.innerHTML = '<b>' + CR_FERR_NOTA + '</b> — cada uma fica dentro do achado que preenche; o chip leva até ela.';
+  if (h2){ h2.parentNode.insertBefore(nota, h2.nextSibling); h2.parentNode.insertBefore(chips, h2.nextSibling); }
+  cfg.cartoes.forEach(function(m){
+    var card = byId(m[0]), campo = byId(m[2]); if (!card || !campo) return;
+    var alvo = campo.closest('.achado-block') || campo.parentNode;
+    crMarcaFerramenta(card);
+    var tools = alvo.querySelectorAll(':scope > .cr-tool'), ref = tools.length ? tools[tools.length - 1] : (alvo.querySelector(':scope > .cr-titlinha') || alvo.querySelector(':scope > label.field-inline-label'));
+    alvo.insertBefore(card, ref ? ref.nextSibling : alvo.firstChild);
+    card.querySelectorAll('a,button').forEach(function(a){ if (/ir ao achado/i.test(a.textContent)){ a.style.display = 'none'; var pv = a.closest('.calc-volta'); if (pv) pv.style.display = 'none'; } });
+    var c = document.createElement('button'); c.type = 'button'; c.className = 'cr-chip'; c.dataset.cartao = card.id; c.innerHTML = '<span class="d"></span>' + m[1];
+    c.title = 'Ir até a ferramenta ' + m[1];
+    c.addEventListener('click', function(){ card.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+    chips.appendChild(c);
+    var cb = card.querySelector('input[type=checkbox]');
+    var temCaixa = cb && card.firstElementChild && card.firstElementChild.contains(cb);
+    function st(){ var on = temCaixa ? cb.checked : [].some.call(card.querySelectorAll('input[type=number],input[type=text]'), function(i){ return i.value; }); c.classList.toggle('on', !!on); }
+    card.addEventListener('change', st); card.addEventListener('input', st); st();
+    c._st = st;
+  });
+  crFerrSync = function(){ document.querySelectorAll('#cr-ferr-chips .cr-chip').forEach(function(c){ if (c._st) c._st(); }); };
+  // linha "Sequência(s) deste achado": os links ↥ saem; as sequências sobem para a linha do título do achado
+  document.querySelectorAll('.ach-seq').forEach(function(q){
+    q.querySelectorAll('a,button').forEach(function(a){ if (/↥/.test(a.textContent)) a.style.display = 'none'; });
+    var blk = q.closest('.achado-block'), lab = blk && blk.querySelector(':scope > label.field-inline-label');
+    if (lab && !lab.parentNode.classList.contains('cr-titlinha')){ var w = document.createElement('div'); w.className = 'cr-titlinha'; blk.insertBefore(w, lab); w.appendChild(lab); w.appendChild(q); }
+  });
+  // achados com seção própria (o rótulo sai: o título da seção já diz)
+  (cfg.secoes || []).forEach(function(x){
+    var campo = byId(x[0]); if (!campo) return; var blk = campo.closest('.achado-block'); if (!blk || document.getElementById(x[2])) return;
+    var h = document.createElement('h2'); h.className = 'section'; h.id = x[2]; h.textContent = x[1]; blk.parentNode.insertBefore(h, blk);
+    var lin = blk.querySelector(':scope > .cr-titlinha'), lab = blk.querySelector('label.field-inline-label');
+    if (lab) lab.style.display = 'none';
+    if (lin) lin.classList.add('so-seq');
+  });
+}
+var crFerrSync = function(){};
+/* ==/COMMON:ferramentas== */
+
+// 0.11.4: cartões de ferramenta × campos do laudo (padrão de 08/12)
+crFerramentas({ marcar: ['#cb-viv'], nota: { depoisDe: 'sec-calculadoras', html: '<b>🛠 ferramentas para achados</b> — o botão "No laudo / Fora do laudo" de cada uma decide se o resultado entra no texto final e no PDF.' } });
 </script>
 </body></html>
