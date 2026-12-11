@@ -621,8 +621,6 @@ textarea.autogrow.ed-ok{ box-shadow: inset 4px 0 0 #8fae5e; }
         <option>Quantificação de ferro miocárdico com mapa T2*.</option>
         <option>Avaliação de fluxos com sequências em contraste de fase.</option>
         <option>Angiorressonância torácica multifase com gadolinio.</option>
-        <option>Exame realizado com sedação e monitoramento anestésico, sem intercorrências.</option>
-        <option>Imagens obtidas sem sincronização respiratória adequada.</option>
       </optgroup>
       <optgroup label="Particularidades do exame">
         <option>Exame de boa qualidade técnica.</option>
@@ -630,6 +628,9 @@ textarea.autogrow.ed-ok{ box-shadow: inset 4px 0 0 #8fae5e; }
         <option>Exame realizado em caráter de urgência.</option>
         <option>Paciente em condições clínicas desfavoráveis durante o exame.</option>
         <option>Exame limitado por arritmia durante a aquisição.</option>
+        <option>Exame realizado com sedação e monitoramento anestésico, sem intercorrências.</option>
+        <option>Imagens obtidas sem sincronização respiratória adequada.</option>
+        <option>Paciente com marcapasso, programado em modo compatível com ressonância magnética.</option>
       </optgroup>
     </select>
   </div>
@@ -796,6 +797,7 @@ textarea.autogrow.ed-ok{ box-shadow: inset 4px 0 0 #8fae5e; }
     </div>
     <label data-sessao-opc style="cursor:pointer; margin-left:18px; font-size:12px; color:#5b6367;"><input type="checkbox" autocomplete="off" id="marca-educativo" style="width:auto; vertical-align:middle;"> Interesse educativo</label>
     <label data-sessao-opc style="cursor:pointer; margin-left:18px; font-size:12px; color:#5b6367;" title="O arquivo RTF sai com o prefixo INC_ (laudo incompleto)"><input type="checkbox" autocomplete="off" id="marca-incompleto" style="width:auto; vertical-align:middle;"> Laudo incompleto</label>
+    <label data-sessao-opc style="cursor:pointer; margin-left:18px; font-size:12px; color:#5b6367;" title="O arquivo sai com _REV no fim do nome (laudo revisado)"><input type="checkbox" autocomplete="off" id="marca-revisado" style="width:auto; vertical-align:middle;"> Laudo revisado</label>
     <div id="sessao-atalhos" style="text-align:center; font-size:12px; color:#5b6367; background:var(--ref-bg); border:1px dashed #B5541F; border-radius:4px; padding:8px 14px; margin-top:12px;"></div>
   </div>
 </div>
@@ -1819,6 +1821,7 @@ function motorLinhas(f, modo){
 // Refaz as linhas de cada fonte. Roda após qualquer alteração do formulário (silencioso = sem aviso na tela).
 function motorRessincroniza(silencioso){
   var imp = motorImp(); if (!imp || __motorOcupado) return;
+  if (typeof crLimitado === 'function' && crLimitado()) return;   // 0.11.7: "Exame limitado/texto livre" = Conclusão em texto livre (nada entra sozinho)
   __motorOcupado = true;
   try {
     var mudou = [], novo = false;
@@ -2567,7 +2570,7 @@ var SESSAO = (function(){
   function lerComoTexto(f){ return new Promise(function(res){ var rd = new FileReader(); rd.onload = function(){ res(String(rd.result || '')); }; rd.onerror = function(){ res(''); }; rd.readAsText(f); }); }
   // exame pelo título (só o começo do texto; a ordem importa: ETE antes de STR/ECO)
   function exameDoTexto(t){
-    var c = String(t || '').slice(0, 400), ar = /^\s*Arquivo:\s*(?:INC_|NC_|WIP_)?[^_\s]+_(CAC|CTC|ECO|ETE|RMC|STR|TAVI)_/im.exec(c);   // a linha "Arquivo:" do CardioReporter já diz o exame
+    var c = String(t || '').slice(0, 400), ar = /^\s*Arquivo:\s*(?:INC_|NC_|WIP_)?(?:ED_)?[^_\s]+_(CAC|CTC|ECO|ETE|RMC|STR|TAVI)_/im.exec(c);   // a linha "Arquivo:" do CardioReporter já diz o exame
     if (ar) return ar[1].toLowerCase();
     if (/resson[aâ]ncia magn[eé]tica card/i.test(c)) return 'rmc';
     if (/\bTAVI\b|implante (percut[aâ]neo|transcateter)/i.test(c)) return 'tavi';
@@ -2582,8 +2585,8 @@ var SESSAO = (function(){
   function identDoTexto(t){
     function p(re){ var m = re.exec(t); return m ? m[1].replace(/\s+/g, ' ').trim() : ''; }
     var r = { nome: p(/(?:^|[|\n])\s*(?:Paciente|Nome)\s*:\s*([^|\n]+)/i), rid: p(/(?:^|[|\n\s])(?:ID|Registro|Prontu[aá]rio)\s*:\s*([^\s|]+)/i), sexo: p(/\bSexo\s*:\s*([MF])/i), idade: p(/\bIdade\s*:\s*(\d{1,3})/i) };
-    // linha "Arquivo: <HOSP>_<EX>_<data>_<ID>_<iniciais>_<sexo>_<idade>" (nome do arquivo do CardioReporter): completa o que faltou
-    var a = /^\s*Arquivo:\s*(?:INC_|NC_|WIP_)?[^_\s]+_[A-Z]+_\d{8}_([^_\s]+)_([^_\s]+)_([MF])_(\d{1,3})\b/m.exec(String(t || '').slice(0, 400));
+    // linha "Arquivo: [INC_]<HOSP>_<EX>_<data>_<ID>_<iniciais>_<sexo>_<idade>[_Setor][_ED][_REV]" (nome do arquivo do CardioReporter; arquivos antigos têm ED_ no início): completa o que faltou
+    var a = /^\s*Arquivo:\s*(?:INC_|NC_|WIP_)?(?:ED_)?[^_\s]+_[A-Z]+_\d{8}_([^_\s]+)_([^_\s]+)_([MF])_(\d{1,3})(?![0-9])/m.exec(String(t || '').slice(0, 400));
     if (a){ r.rid = r.rid || a[1]; r.nome = r.nome || a[2]; r.sexo = r.sexo || a[3]; r.idade = r.idade || a[4]; }
     return r;
   }
@@ -3074,7 +3077,7 @@ try{ window.SESSAO = SESSAO; }catch(e){}   // 0.3.1: também como global (em exa
 // "laudo_cac_v0.1.0.html" → "v0.1.0"; "laudo_cac_v0.1.0 (1).html" → "v0.1.0"; nomes antigos: "laudo_cac_v19.html" → "v19"; "laudo_rmc_v22_1.html" → "v22.1".
 // 0.10.3: preenchida pelo montar.js; vale mesmo que o arquivo seja renomeado (ex.: rmc.html no GitHub Pages)
 function versaoDoArquivo(){
-  var CR_VERSAO = '0.11.6';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
+  var CR_VERSAO = '0.12.0';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
   if (CR_VERSAO.indexOf('@@') < 0) return 'v' + CR_VERSAO;
   try {
     var nome = (document.location.pathname || '').split('/').pop() || '';
@@ -3886,9 +3889,12 @@ function juntarComE(lista){
 // Lista os segmentos por PAREDE. SEG_REPETE_PAREDE (definida por exame, antes deste bloco) escolhe o formato:
 //   true  -> repete o nome da parede ("anterior basal e anterior médio" — Eco e Ecostress, decisão 26/10/2026)
 //   false -> unifica os termos ("inferior basal e médio" — RMC, regra anterior restaurada em 26/10/2026)
-function agruparSegmentosPorParede(segs){
+function agruparSegmentosPorParede(segs){ return juntarComE(agruparSegmentosItens(segs)); }
+// Itens da lista (0.11.8): um por segmento (formato repetido) ou um por parede ("inferior basal e médio"); quem junta decide o "e" final
+// (ex.: "anterior médio, anterosseptal médio e de todos os segmentos apicais").
+function agruparSegmentosItens(segs){
   if (typeof SEG_REPETE_PAREDE !== 'undefined' && SEG_REPETE_PAREDE)
-    return juntarComE(segs.map(seg => seg.nomeCompleto.toLowerCase() + ' ' + (seg.ring==='basal' ? 'basal' : seg.ring==='medio' ? 'médio' : 'apical')));
+    return segs.map(seg => seg.nomeCompleto.toLowerCase() + ' ' + (seg.ring==='basal' ? 'basal' : seg.ring==='medio' ? 'médio' : 'apical'));
   const porParede = {}; const ordem = [];
   segs.forEach(seg => {
     const parede = seg.nomeCompleto.toLowerCase();
@@ -3896,7 +3902,7 @@ function agruparSegmentosPorParede(segs){
     if (!porParede[parede]){ porParede[parede] = []; ordem.push(parede); }
     porParede[parede].push(nivel);
   });
-  return juntarComE(ordem.map(parede => parede + ' ' + juntarComE(porParede[parede])));
+  return ordem.map(parede => parede + ' ' + juntarComE(porParede[parede]));
 }
 
 // ---- Valores de referência por sexo (tela e PDF) ----
@@ -3907,9 +3913,18 @@ function parseRef(text){
   const numMatch = text.match(/-?\d+(?:[.,]\d+)?/);
   if (!numMatch) return null;
   const value = parseFloat(numMatch[0].replace(',', '.'));
-  if (/maior|>/.test(text)) return { op: 'min', value };
-  if (/até|menor|</.test(text)) return { op: 'max', value };
+  // 0.11.14: "≥" e "≤" também. 0.12.0: "<"/">"/"menor"/"maior" são estritos (o valor do corte já é alterado:
+  // "< 39" → 39 fica vermelho), "≤"/"≥"/"até" incluem o corte — a cor segue exatamente o texto da pílula.
+  if (/maior|>|≥/.test(text)) return { op: 'min', value, estrito: !/≥/.test(text) };
+  if (/até|menor|<|≤/.test(text)) return { op: 'max', value, estrito: !/≤|até/.test(text) };
   return null;
+}
+// fora da referência lida por parseRef (destaque vermelho e regras que dependem dele)
+function refFora(p, n){
+  if (!p || n === null || n === undefined) return false;
+  if (p.op === 'max') return p.estrito ? n >= p.value : n > p.value;
+  if (p.op === 'min') return p.estrito ? n <= p.value : n < p.value;
+  return n < p.min || n > p.max;
 }
 function escapeRegex(s){ return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 // remove a unidade do FINAL do texto de referência (ex.: "até 39 mm" + unidade "mm" -> "até 39")
@@ -4198,21 +4213,117 @@ function motilResumo(segs, estados, estado){
   segs.forEach(function(s){ r[estados[estado[s.id] || 0].name].push(s); });
   r.alterados = r.Hipocinesia.length + r.Acinesia.length + r.Discinesia.length;
   r.difusa = r.Hipocinesia.length > 0 && r.alterados === r.Hipocinesia.length && !r.Normal.length;
+  r.segs = segs;   // 0.11.8: ordem do código, para montar os blocos de território
   return r;
 }
 // "do segmento X" / "dos segmentos X e Y" / "… e de todos os segmentos apicais" (os 4 apicais no mesmo estado).
-function motilListaSegmentos(segs){
+// 0.11.10: prep 'em' (perfusão/realce: "no segmento", "nos segmentos", "na parede", "em todos os segmentos apicais"); padrão 'de' (motilidade).
+const SEG_PREP = { de: { s1: 'do segmento ', sN: 'dos segmentos ', p1: 'da parede ', pN: 'das paredes ', ap: 'de todos os segmentos apicais' },
+                   em: { s1: 'no segmento ', sN: 'nos segmentos ', p1: 'na parede ', pN: 'nas paredes ', ap: 'em todos os segmentos apicais' } };
+function motilListaSegmentos(segs, prep){
+  const P = SEG_PREP[prep || 'de'];
   const ap = segs.filter(function(s){ return s.ring === 'apical'; }), todosAp = ap.length === 4;
   const base = todosAp ? segs.filter(function(s){ return s.ring !== 'apical'; }) : segs;
-  const t = base.length ? (base.length === 1 ? 'do segmento ' : 'dos segmentos ') + agruparSegmentosPorParede(base) : '';
-  return todosAp ? t + (t ? ' e ' : '') + 'de todos os segmentos apicais' : t;
+  if (!todosAp) return base.length ? (base.length === 1 ? P.s1 : P.sN) + agruparSegmentosPorParede(base) : '';
+  // 0.11.8: "dos segmentos anterior médio, anterosseptal médio e de todos os segmentos apicais" (um "e" só, antes do último item; caso T7)
+  const itens = base.length ? agruparSegmentosItens(base) : [];
+  return (base.length ? (base.length === 1 ? P.s1 : P.sN) : '') + juntarComE(itens.concat([P.ap]));
 }
-// Linhas da descrição: Discinesia → Acinesia → Hipocinesia; sem segmento Normal, a hipocinesia vira "dos demais segmentos"; todos hipocinéticos = "Hipocinesia difusa.".
+// Linhas da descrição. Todos hipocinéticos = "Hipocinesia difusa."; sem segmento Normal ficam as linhas por estado (Discinesia → Acinesia → Hipocinesia,
+// com "Hipocinesia difusa dos demais segmentos."; regra 12). Com pelo menos 1 segmento Normal: uma frase por BLOCO de território (0.11.8, frases segmentares Fase 1).
 function motilLinhas(r){
   if (r.difusa) return ['Hipocinesia difusa.'];
-  return MOTIL_ORDEM.filter(function(n){ return r[n].length; }).map(function(n){
+  if (!r.Normal.length || !r.segs) return MOTIL_ORDEM.filter(function(n){ return r[n].length; }).map(function(n){
     return n === 'Hipocinesia' && !r.Normal.length ? 'Hipocinesia difusa dos demais segmentos.' : n + ' ' + motilListaSegmentos(r[n]) + '.';
   });
+  return motilBlocos(r);
+}
+/* ---- 0.11.8: frases segmentares, Fase 1 (handoff_frases_segmentares_2026-12-10, regras 1–7, 12 e 13; RMC, ECO, ETE e STR) ----
+   Blocos de território: anterior = paredes anterior e anterosseptal (+ anterolateral se o bloco anterior tiver alteração); inferior = inferior e
+   inferosseptal (+ inferolateral se o bloco inferior tiver alteração); lateral = anterolateral/inferolateral sem vizinha alterada. Apicais seguem a
+   parede; septal apical → anterior (se anterior/anterosseptal alterados), senão inferior (se inferosseptal alterado), senão isolado; lateral apical
+   segue a parede lateral alterada, senão bloco lateral. Os 4 apicais no mesmo estado = "todos os segmentos apicais", no bloco anterior.
+   Ordem dos blocos: nº de segmentos alterados → pior gravidade → anterior, inferior, lateral, isolado. Uma frase por bloco, gravidade decrescente:
+   "Acinesia dos segmentos X, com hipocinesia dos segmentos Y." "Parede X" só com basal, médio e apical no mesmo estado. Blocos de 1 segmento com a
+   mesma gravidade juntam numa frase (pendência 1). O marcador "outra área não contígua" continua à mão (regra 7). */
+const MOTIL_GRAU = { Discinesia: 3, Acinesia: 2, Hipocinesia: 1 };
+const MOTIL_BLOCO_ORDEM = ['anterior', 'inferior', 'lateral', 'isolado'];
+const MOTIL_PAREDES = ['anterior', 'anterosseptal', 'inferosseptal', 'inferior', 'inferolateral', 'anterolateral'];
+const MOTIL_APICAL_DA_PAREDE = { anterior: 'anterior', anterosseptal: 'septal', inferosseptal: 'septal', inferior: 'inferior', inferolateral: 'lateral', anterolateral: 'lateral' };
+function motilNome(s){ return String(s.nomeCompleto).toLowerCase(); }
+// Lista dos segmentos de UM estado dentro de um bloco: paredes completas primeiro ("da parede X"), depois os segmentos ("do segmento"/"dos segmentos"),
+// com "de todos os segmentos apicais" quando os 4 apicais estão na lista (motilListaSegmentos).
+function motilListaBloco(segs, prep){
+  const P = SEG_PREP[prep || 'de'];
+  const todosAp = segs.filter(function(s){ return s.ring === 'apical'; }).length === 4;
+  const tem = function(ring, n){ return segs.filter(function(s){ return s.ring === ring && motilNome(s) === n; })[0]; };
+  const usados = {}, paredes = [];
+  if (!todosAp) MOTIL_PAREDES.forEach(function(w){
+    const b = tem('basal', w), m = tem('medio', w), a = tem('apical', MOTIL_APICAL_DA_PAREDE[w]);
+    if (b && m && a){ paredes.push(w); usados[b.id] = usados[m.id] = usados[a.id] = 1; }
+  });
+  const resto = segs.filter(function(s){ return !usados[s.id]; });
+  const t1 = paredes.length ? (paredes.length === 1 ? P.p1 : P.pN) + juntarComE(paredes) : '';
+  const t2 = resto.length ? motilListaSegmentos(resto, prep) : '';
+  return [t1, t2].filter(Boolean).join(' e ');
+}
+// 0.11.10: blocos de território GENÉRICOS (motilidade, perfusão, fibrose da RMC). todos = segmentos na ordem do código; est = id → nome do estado
+// (só os alterados); grau = nome → número (maior = pior). Devolve [{k, segs, pior}] já na ordem da regra 5 (extensão → pior gravidade → anterior,
+// inferior, lateral, isolado) e a função bloco(seg) usada (regra 4 e pendência 2).
+function segBlocos(todos, est, grau){
+  const alt = todos.filter(function(s){ return est[s.id]; });
+  const ap = alt.filter(function(s){ return s.ring === 'apical'; });
+  const apTodos = ap.length === 4 && ap.every(function(s){ return est[s.id] === est[ap[0].id]; });
+  const altPar = function(n){ return alt.some(function(s){ return s.ring !== 'apical' && motilNome(s) === n; }); };
+  const altAp = function(n){ return alt.some(function(s){ return s.ring === 'apical' && motilNome(s) === n; }); };
+  const nucleoAnt = altPar('anterior') || altPar('anterosseptal') || altAp('anterior') || apTodos;
+  const nucleoInf = altPar('inferior') || altPar('inferosseptal') || altAp('inferior');
+  const blocoParede = function(n){
+    if (n === 'anterior' || n === 'anterosseptal') return 'anterior';
+    if (n === 'inferior' || n === 'inferosseptal') return 'inferior';
+    if (n === 'anterolateral') return nucleoAnt ? 'anterior' : 'lateral';
+    return nucleoInf ? 'inferior' : 'lateral';   // inferolateral
+  };
+  const bloco = function(s){
+    const n = motilNome(s);
+    if (s.ring !== 'apical') return blocoParede(n);
+    if (apTodos) return 'anterior';
+    if (n === 'anterior' || n === 'inferior') return n;
+    if (n === 'septal') return (altPar('anterior') || altPar('anterosseptal')) ? 'anterior' : altPar('inferosseptal') ? 'inferior' : 'isolado';
+    return altPar('anterolateral') ? blocoParede('anterolateral') : altPar('inferolateral') ? blocoParede('inferolateral') : 'lateral';   // lateral apical
+  };
+  const B = {}; alt.forEach(function(s){ const k = bloco(s); (B[k] = B[k] || []).push(s); });
+  const lista = Object.keys(B).map(function(k){ return { k: k, segs: B[k], pior: Math.max.apply(null, B[k].map(function(s){ return grau[est[s.id]]; })) }; });
+  lista.sort(function(x, y){ return (y.segs.length - x.segs.length) || (y.pior - x.pior) || (MOTIL_BLOCO_ORDEM.indexOf(x.k) - MOTIL_BLOCO_ORDEM.indexOf(y.k)); });
+  lista.bloco = bloco;
+  return lista;
+}
+// pendência 1: blocos de 1 segmento com o mesmo estado numa frase só (na posição do primeiro)
+function segBlocosJuntos(lista, est){
+  const juntos = [];
+  lista.forEach(function(b){
+    if (b.segs.length === 1){
+      const e = est[b.segs[0].id], j = juntos.filter(function(x){ return x.unico && est[x.segs[0].id] === e; })[0];
+      if (j){ j.segs = j.segs.concat(b.segs); return; }
+      juntos.push({ k: b.k, segs: b.segs.slice(), unico: true });
+    } else juntos.push(b);
+  });
+  return juntos;
+}
+// Uma frase por bloco: ordem = os estados de 'ordem' (pior primeiro); fmt(nomeDoEstado, primeiro, lista) monta cada parte; as demais entram com ", com …"
+// (motilidade) ou com o conector dado.
+function segFrasesBlocos(todos, est, grau, ordem, fmt, prep, conector){
+  return segBlocosJuntos(segBlocos(todos, est, grau), est).map(function(b){
+    const partes = ordem.filter(function(n){ return b.segs.some(function(s){ return est[s.id] === n; }); }).map(function(n, i){
+      const segsN = todos.filter(function(s){ return est[s.id] === n && b.segs.indexOf(s) >= 0; });   // ordem do código
+      return fmt(n, i === 0, motilListaBloco(segsN, prep));
+    });
+    return conector ? partes[0] + (partes.length > 1 ? conector + juntarComE(partes.slice(1)) : '') : (partes.length === 1 ? partes[0] : partes[0] + ', com ' + juntarComE(partes.slice(1)));
+  });
+}
+function motilBlocos(r){
+  const est = {}; MOTIL_ORDEM.forEach(function(n){ r[n].forEach(function(s){ est[s.id] = n; }); });
+  return segFrasesBlocos(r.segs, est, MOTIL_GRAU, MOTIL_ORDEM, function(n, prim, lista){ return (prim ? n : n.toLowerCase()) + ' ' + lista; }).map(function(f){ return f + '.'; });
 }
 // Grau da disfunção sistólica pela FE e pelos cortes do campo (cuts.H/cuts.M = [preservada, leve, moderada]); null = preservada ou sem FE. Sem sexo: cortes H.
 function motilGrau(fe, sexo, cuts){
@@ -4297,6 +4408,7 @@ function autoPosicaoOrdem(key, taId, L){
 }
 // Põe as linhas desejadas para a chave. [] = retirar (linha editada à mão NUNCA é apagada). Atualiza no mesmo lugar; sem linha anterior, entra na posição da ordem fixa (ou no fim, se fim=true / sem ordem), adotando a linha idêntica que já esteja lá.
 function autoSync(key, linhas, motivo, fim){
+  if (typeof crLimitado === 'function' && crLimitado()) linhas = [];   // 0.11.7: modo "Exame limitado/texto livre" (COMMON:limitado) = sem linhas automáticas
   const taId = AUTO_CFG.ta[key], ta = document.getElementById(taId); if (!ta) return;
   let m = AUTO_M[key];
   if (!m){ if (!linhas.length) return; m = AUTO_M[key] = { ta: taId, linhas: [], editado: false }; }
@@ -4510,6 +4622,65 @@ const AUTO_CARTOES = [
   { st: 'calc-fluxosvolumes-st', keys: ['fluxosvolumes'], ativar: 'calc-fluxosvolumes-ativar' },
   { st: 'mapa-st', keys: ['mapas-t1', 'mapas-t2', 'mapas-t2e'], ativar: null }
 ];
+/* ---- 0.11.13 — achados automáticos a partir das medidas (passo 7; doc "achados automáticos", decisões de 10/12): troca dinâmica da frase normal do template.
+   Sem graduação (só normal × alterado, pela pílula de cada medida, mesma conta do destaque vermelho); sem valores, exceto a relação massa/volume na geometria
+   extrema (≥ +3 DP), que a frase cita. "Sem valores de referência" desliga. ---- */
+function rmFora(id){   // true = fora da pílula (mesma regra do applyHighlight); null = sem valor/sem pílula/sem sexo
+  const n = num(id), row = MEASURE_ROW_BY_ID[id]; if (n === null || !row) return null;
+  const sx = val('h-sexo'), t = sx === 'M' ? row.refH : sx === 'F' ? row.refM : null; if (!t || t === '—') return null;
+  const p = parseRef(t); if (!p) return null;
+  return refFora(p, n);
+}
+function rmOff(){ return (typeof semRef === 'function' && semRef()) || (typeof crLimitado === 'function' && crLimitado()); }
+function rmAlgum(ids){ const r = ids.map(rmFora).filter(function(x){ return x !== null; }); return r.length ? r.some(Boolean) : null; }
+function rmVe(o){
+  const dil = rmFora('m-ve-vdfi'), mas = rmFora('m-ve-massaindex'), mv = num('m-ve-mv'), sx = val('h-sexo'), c = sx === 'F' ? RM_MV.M : sx === 'M' ? RM_MV.H : null;
+  const ext = mv !== null && c && mv >= c[1], mvTxt = ext ? ' (relação massa/volume ' + fmt(mv, 2) + ' g/mL)' : '';
+  let hip = '';
+  if (mas && ext) hip = 'hipertrofia concêntrica' + mvTxt; else if (mas) hip = 'aumento da massa miocárdica'; else if (mas === false && ext) hip = 'remodelamento concêntrico' + mvTxt;
+  if (!dil && !hip) return o;
+  const f = dil ? (hip ? 'Dilatado, com ' + hip + '.' : 'Dilatado.') : hip.charAt(0).toUpperCase() + hip.slice(1) + '.';
+  rmRegistra('ve', f, (dil || mas) ? ['comp', dil && mas ? 'dilatado e hipertrófico.' : dil ? 'dilatado.' : 'hipertrófico.'] : ['nenhuma', '']);   // Conclusão: só dilatação e hipertrofia (M/V e geometria ficam nos achados)
+  return f;
+}
+function rmVd(o){
+  const dil = rmFora('m-vd-vdfi'), dis = rmFora('m-vd-fe'); if (!dil && !dis) return o;
+  const f = 'Sem alterações morfofuncionais regionais, com volume ' + (dil ? 'aumentado' : 'normal') + ' e ' + (dis ? 'disfunção sistólica' : 'função sistólica preservada') + '.';
+  rmRegistra('vd', f, ['full', 'Ventrículo direito ' + (dil && dis ? 'dilatado e com disfunção sistólica.' : dil ? 'dilatado, com função sistólica preservada.' : 'com disfunção sistólica.')]);
+  return f;
+}
+function rmAtrio(ids){ return function(o){ return rmAlgum(ids) ? 'Aumentado.' : o; }; }   // "Aumentado." já é frase do menu (Conclusão pelo dicionário)
+function rmAorta(o){
+  const s = []; if (rmFora('m-raizaorta')) s.push('da raiz'); if (rmFora('m-aortaasc')) s.push('do segmento ascendente'); if (rmFora('m-aortadesc')) s.push('do segmento descendente');
+  if (!s.length) return o;
+  const f = 'Aorta torácica com dilatação ' + juntarComE(s) + '.'; rmRegistra('vasos_toracicos', f, ['full', f]); return f;
+}
+function rmTronco(o){
+  if (!rmFora('m-truncopulm')) return o;
+  const tp = num('m-truncopulm'), as = num('m-aortaasc'), hp = tp !== null && as ? tp / as > 1 : false;
+  const f = 'Artéria pulmonar com dilatação do tronco' + (hp ? ', sugerindo hipertensão pulmonar' : '') + '.'; rmRegistra('vasos_toracicos', f, ['full', f]); return f;
+}
+function rmRegistra(item, frase, conc){ const m = CONCL_POR_FRASE[item]; if (m && !m[normLinha(frase)]) m[normLinha(frase)] = conc; }
+const RM_REGRAS = {
+  'med-vd': { ta: 'field-vd', nome: 'Volume e função do VD', normal: /^Sem alterações morfofuncionais regionais, com volume normal e função sistólica preservada\.$/, f: rmVd },
+  'med-ae': { ta: 'field-ae', nome: 'Átrio esquerdo', normal: /^Tamanho normal\.$/, f: rmAtrio(['m-ae-area', 'm-ae-d3cam', 'm-ae-d4cam']) },
+  'med-ad': { ta: 'field-ad', nome: 'Átrio direito', normal: /^Tamanho normal\.$/, f: rmAtrio(['m-ad-area', 'm-ad-d4cam']) },
+  'med-ao': { ta: 'field-vasos_toracicos', nome: 'Aorta torácica', normal: /^Aorta torácica com diâmetro normal\.$/, f: rmAorta },
+  'med-ap': { ta: 'field-vasos_toracicos', nome: 'Artéria pulmonar', normal: /^Artéria pulmonar com diâmetro normal\.$/, f: rmTronco }
+};
+Object.keys(RM_REGRAS).forEach(function(k){
+  const r = RM_REGRAS[k]; AUTO_CHAVES.push(k); AUTO_CFG.ta[k] = r.ta; AUTO_CFG.nome[k] = r.nome;
+  AUTO_CFG.trocas[k] = { ta: r.ta, tipo: 'troca', dinamica: true, nome: r.nome, normal: function(l){ return r.normal.test(String(l).trim()); }, alt: function(l){ return rmOff() ? l : r.f(l); } };
+});
+// VE: a frase "Volumes e espessuras normais." divide a linha com a da função sistólica ("… Função sistólica global e segmentar preservadas."):
+// a troca da motilidade (dinâmica) também troca este trecho, para as duas não brigarem pela mesma linha.
+(function(){ const t = AUTO_CFG.trocas.motilidade, base = t.alt, RE = /Volumes e espessuras normais\./;
+  t.normal = function(l){ return VE_FUNCAO_NORMAL.test(l) || RE.test(l); };
+  t.alt = function(l){ let x = VE_FUNCAO_NORMAL.test(l) ? base(l) : l; if (!rmOff()) x = x.replace(RE, function(m){ return rmVe(m); }); return x; }; })();
+AUTO_GRUPOS.medidas = Object.keys(RM_REGRAS).concat(['motilidade']);
+Object.assign(AUTO_CFG.rot, { 'field-vd': 'Ventrículo Direito', 'field-ae': 'Átrio Esquerdo', 'field-ad': 'Átrio Direito', 'field-vasos_toracicos': 'Vasos Torácicos' });
+['input', 'change'].forEach(function(ev){ document.addEventListener(ev, function(e){ const id = e.target && e.target.id; if (id && (/^m-/.test(id) || ['h-sexo', 'h-peso', 'h-altura'].indexOf(id) >= 0)) autoRodar('medidas'); }); });
+document.addEventListener('sem-ref', function(){ autoRodar('medidas', true); });
 let AUTO_PAUSA = 0, AUTO_SEM = {}, AUTO_TIMERS = {};   // AUTO_SEM: troca "desfeita" pelo médico (não refaz até a fonte esvaziar)
 function autoMarcado(id){ const e = document.getElementById(id); return !!(e && e.checked); }
 function autoLinhasDe(k){
@@ -4673,9 +4844,7 @@ function applyHighlight(id, refRow){
   if (!refText || refText === '—') return;
   const parsed = parseRef(refText);
   if (!parsed) return;
-  const out = parsed.op === 'max' ? n > parsed.value
-    : parsed.op === 'min' ? n < parsed.value
-    : (n < parsed.min || n > parsed.max);
+  const out = refFora(parsed, n);
   if (out) el.classList.add('out-of-range');
 }
 
@@ -4738,7 +4907,7 @@ const MEASURES = [
     lineGroups: [
       ['m-ve-dd','m-ve-ds'], ['m-ve-espsept','m-ve-pp'],
       ['m-ve-vdf','m-ve-vdfi'], ['m-ve-vsf','m-ve-ve'], ['m-ve-fe'],
-      ['m-ve-massa','m-ve-massaindex'],
+      ['m-ve-massa','m-ve-massaindex'], ['m-ve-mv'],
     ],
     rows: [
     { id:'m-ve-dd', label:'Diâmetro diastólico', unit:'mm', type:'num', limMin:15, limMax:120, refH:'—', refM:'—' },
@@ -4752,6 +4921,7 @@ const MEASURES = [
     { id:'m-ve-massa', label:'Massa', unit:'g', type:'num', limMin:20, limMax:400, refH:'< 150 g', refM:'< 101 g' },
     { id:'m-ve-vdfi', label:'Vol. diast. indexado', unit:'mL/m²', type:'calc', refH:'< 102 mL/m²', refM:'< 90 mL/m²' },
     { id:'m-ve-massaindex', label:'Massa indexada', unit:'g/m²', type:'calc', refH:'< 72 g/m²', refM:'< 56 g/m²' },
+    { id:'m-ve-mv', label:'Relação massa/volume', unit:'g/mL', type:'calc', refH:'≤ 1,3 g/mL', refM:'≤ 1,0 g/mL' },   // 0.11.13: massa ÷ VDF (SCMR 2025, papilares no volume; média + 2 DP)
   ]},
   { subgroup: 'Ventrículo Direito',
     lineGroups: [ ['m-vd-vdf','m-vd-vdfi'], ['m-vd-vsf','m-vd-ve'], ['m-vd-fe'] ],
@@ -4840,6 +5010,7 @@ const MEDIDAS_LAYOUT_TELA = {
       'm-ve-vdf', 'm-ve-vsf', 'm-ve-ve', 'm-ve-massa', 'm-ve-fe',
       { id:'m-ve-vdfi', labelTela:'Vol. diast. indexado' },
       'm-ve-massaindex',
+      'm-ve-mv',
     ] },
     { titulo: 'Ventrículo Direito - Volumes', ids: [
       'm-vd-vdf', 'm-vd-vsf', 'm-vd-ve', 'm-vd-fe',
@@ -4921,11 +5092,20 @@ function calcVEVdfi(){
   const vdf = num('m-ve-vdf'), sc = scParaCalculo();
   setCalc('m-ve-vdfi', (vdf !== null && sc) ? fmt(vdf/sc, 0) : '');
   applyHighlight('m-ve-vdfi', MEASURE_ROW_BY_ID['m-ve-vdfi']);
+  calcVEMV();
+}
+// 0.11.13: relação massa/volume (g/mL, duas casas) = massa ÷ volume diastólico final; fora do normal acima de 1,3 (H) / 1,0 (M) g/mL.
+const RM_MV = { H: [1.3, 1.5], M: [1.0, 1.2] };   // limite normal (média + 2 DP) e muito alterada (+3 DP), SCMR 2025
+function calcVEMV(){
+  const massa = num('m-ve-massa'), vdf = num('m-ve-vdf'), el = document.getElementById('m-ve-mv'); if (!el) return;
+  setCalc('m-ve-mv', (massa !== null && vdf) ? fmt(massa / vdf, 2) : '');
+  applyHighlight('m-ve-mv', MEASURE_ROW_BY_ID['m-ve-mv']);   // 0.11.14: a pílula "≤ 1,3 g/mL" agora é lida pela parseRef
 }
 function calcVEMassaIndex(){
   const massa = num('m-ve-massa'), sc = scParaCalculo();
   setCalc('m-ve-massaindex', (massa !== null && sc) ? fmt(massa/sc, 0) : '');
   applyHighlight('m-ve-massaindex', MEASURE_ROW_BY_ID['m-ve-massaindex']);
+  calcVEMV();
   scheduleSave();
 }
 // Ventrículo Direito: mesma lógica do VE.
@@ -5205,14 +5385,20 @@ const BULLSEYE_STATES = [
 // Realce Tardio: mesma mecânica da Motilidade (estado único por segmento), com paleta de 6 cores
 // própria — Normal reaproveita o mesmo verde da Motilidade, Transmural reaproveita o mesmo
 // vermelho/rosa da Discinesia.
+// 0.11.10 (frases segmentares, Fase 2): 4 faixas de transmuralidade (<25, 25-50, 50-75, >75%) + subepicárdico e mesocárdico = 7 estados.
+// faixa: 'S' subendocárdico (<50%), 'E' subendocárdico extenso (50-75%), 'T' transmural (>75%); camada: realce não isquêmico.
+// Rascunho/RTF anterior à 0.11.10 (6 estados) é convertido ao carregar (REALCE_V; 25-75% antigo → 25-50%).
 const REALCE_STATES = [
   { name:'Normal', fill:'#97C459', code:'' },
-  { name:'RT subend <25%', fill:'#F0D264', code:'<25%', fraseModelo:'Realce tardio subendocárdico <25% da espessura parietal nos segmentos' },
-  { name:'RT subend 25-75%', fill:'#F0A354', code:'25-75%', fraseModelo:'Realce tardio subendocárdico 25-75% da espessura parietal nos segmentos' },
-  { name:'RT transmural (>75%)', fill:'#F09595', code:'>75%', fraseModelo:'Realce tardio transmural nos segmentos' },
-  { name:'RT subepi', fill:'#9EC9E0', code:'Subepi', fraseModelo:'Realce tardio subepicárdico nos segmentos' },
-  { name:'RT meso', fill:'#4C7FA8', code:'Meso', fraseModelo:'Realce tardio mesocárdico nos segmentos' },
+  { name:'RT subend <25%', fill:'#F0D264', code:'<25%', faixa:'S' },
+  { name:'RT subend 25-50%', fill:'#F0B85C', code:'25-50%', faixa:'S' },
+  { name:'RT subend 50-75%', fill:'#EE8F4A', code:'50-75%', faixa:'E' },
+  { name:'RT transmural (>75%)', fill:'#F09595', code:'>75%', faixa:'T' },
+  { name:'RT subepi', fill:'#9EC9E0', code:'Subepi', camada:'subepicárdico' },
+  { name:'RT meso', fill:'#4C7FA8', code:'Meso', camada:'mesocárdico' },
 ];
+const REALCE_V = 2;                              // versão dos índices de REALCE_STATES guardados no rascunho/RTF
+const REALCE_DE_V1 = { 0:0, 1:1, 2:2, 3:4, 4:5, 5:6 };
 const bullseyeSegMotil = bullseyeBuildSegments(110,110);
 const bullseyeSegEsp = bullseyeBuildSegments(110,110);
 const bullseyeSegRealce = bullseyeBuildSegments(110,110);
@@ -5242,55 +5428,30 @@ function bullseyeRenderRealce(){ bullseyeFigRealce.desenhar(); }
 // As 5 categorias técnicas de realce (subendoc. <25%/25-75%/transmural/subepicárdico/mesocárdico) são
 // reagrupadas em 2 categorias CLÍNICAS antes de montar a frase: isquêmico (as 3 primeiras) e
 // não-isquêmico (as 2 últimas).
-const REALCE_ISQUEMICO = new Set([1,2,3]);
+const REALCE_ISQUEMICO = new Set([1,2,3,4]);
 // Pesos pra calculadora de "% do miocárdio" do Realce Tardio — escala própria do Realce, independente
 // da escala da Perfusão (PERFUSAO_STATES): Subendo. <25% = 2%, Subendo.
-const REALCE_PESO_POR_IDX = { 1:2, 2:3, 3:5, 4:3, 5:3 };
-// A frase do Realce Tardio não lista a gravidade por segmento entre parênteses — vira um único espaço
-// em branco ("____") logo depois de "isquêmico"/"não- isquêmico".
-function listarSegmentosRealce(itens){
-  const ordemNivel = { basal:0, medio:1, apical:2 };
-  const paredeOrdem = []; const porParede = {};
-  itens.forEach(seg => {
-    const parede = seg.nomeCompleto.toLowerCase();
-    if (!porParede[parede]){ porParede[parede] = []; paredeOrdem.push(parede); }
-    porParede[parede].push(seg);
-  });
-  const partes = [];
-  paredeOrdem.forEach(parede => {
-    porParede[parede].sort((a,b) => ordemNivel[a.ring] - ordemNivel[b.ring]);
-    porParede[parede].forEach(seg => {
-      const nivel = seg.ring==='basal' ? 'basal' : seg.ring==='medio' ? 'médio' : 'apical';
-      partes.push(parede + ' ' + nivel);
-    });
-  });
-  return juntarComE(partes);
-}
+const REALCE_PESO_POR_IDX = { 1:2, 2:2.5, 3:4, 4:5, 5:3, 6:3 };   // 0.11.10: pesos 2 / 2,5 / 4 / 5 (4 faixas) e 3 (subepi, meso)
+// 0.11.10 (regra 9): segmento apical pesa 0,6 × o basal/médio (realce e perfusão). Base: casos 4 e 5 das frases segmentares; ajustar se vierem mais casos.
+const FATOR_APICAL = 0.6;
+function segPesoApical(seg, peso){ return seg.ring === 'apical' ? peso * FATOR_APICAL : peso; }
+// % do miocárdio: inteiro, arredondamento normal (pendência 6: 7,5 → 8; 17,6 → 18).
+function pctMiocardio(soma){ return Math.round(soma + 1e-9); }
+// 0.11.10 (regra 10): "Realce tardio de aspecto isquêmico transmural nos segmentos X, subendocárdico extenso no segmento Y e subendocárdico nos
+// segmentos Z" (transmural antes de subendocárdico, R2) "e de aspecto não-isquêmico mesocárdico nos segmentos W, comprometendo N% do miocárdio."
+// Listas com "parede X" (3 níveis na mesma faixa) e "todos os segmentos apicais", como a motilidade (COMMON:bullseye).
+const REALCE_FAIXA_TXT = { T: 'transmural', E: 'subendocárdico extenso', S: 'subendocárdico' };
+function realceSegsPor(teste){ return bullseyeSegRealce.filter(function(seg){ const e = REALCE_STATES[bullseyeRealceState[seg.id] || 0]; return bullseyeRealceState[seg.id] && teste(e); }); }
 function montarFraseRealce(){
-  const segsIsq = [], segsNaoIsq = [];
-  bullseyeSegRealce.forEach(seg => {
-    const idx = bullseyeRealceState[seg.id];
-    if (idx === 0) return; // Normal
-    (REALCE_ISQUEMICO.has(idx) ? segsIsq : segsNaoIsq).push(seg);
-  });
-  if (segsIsq.length === 0 && segsNaoIsq.length === 0) return null;
+  const isq = ['T', 'E', 'S'].map(function(f){ const g = realceSegsPor(function(e){ return e.faixa === f; }); return g.length ? REALCE_FAIXA_TXT[f] + ' ' + motilListaBloco(g, 'em') : ''; }).filter(Boolean);
+  const nao = ['subepicárdico', 'mesocárdico'].map(function(c){ const g = realceSegsPor(function(e){ return e.camada === c; }); return g.length ? c + ' ' + motilListaBloco(g, 'em') : ''; }).filter(Boolean);
+  if (!isq.length && !nao.length) return null;
   const blocos = [];
-  if (segsIsq.length){
-    const prefixo = segsIsq.length === 1 ? 'de aspecto isquêmico ____ no segmento ' : 'de aspecto isquêmico ____ nos segmentos ';
-    blocos.push(prefixo + listarSegmentosRealce(segsIsq));
-  }
-  if (segsNaoIsq.length){
-    const prefixo = segsNaoIsq.length === 1 ? 'de aspecto não-isquêmico ____ no segmento ' : 'de aspecto não-isquêmico ____ nos segmentos ';
-    blocos.push(prefixo + listarSegmentosRealce(segsNaoIsq));
-  }
-  // Calculadora de "% do miocárdio" do Realce Tardio, mesmo mecanismo da Perfusão (soma ponderada por
-  // segmento, 16 segmentos) — escala própria (REALCE_PESO_POR_IDX): Subendo. <25% = 2%, Subendo.
-  const somaRealce = bullseyeSegRealce.reduce((acc, seg) => {
-    const idx = bullseyeRealceState[seg.id];
-    return acc + (idx === 0 ? 0 : REALCE_PESO_POR_IDX[idx]);
-  }, 0);
-  const pctTexto = somaRealce > 0 ? ', comprometendo ' + fmtBR(somaRealce, 1).replace(',0','') + '% do miocárdio' : '';
-  return 'Realce tardio ' + blocos.join(', e ') + pctTexto + '.';
+  if (isq.length) blocos.push('de aspecto isquêmico ' + juntarComE(isq));
+  if (nao.length) blocos.push('de aspecto não-isquêmico ' + juntarComE(nao));
+  const soma = bullseyeSegRealce.reduce(function(acc, seg){ const idx = bullseyeRealceState[seg.id] || 0; return acc + (idx ? segPesoApical(seg, REALCE_PESO_POR_IDX[idx]) : 0); }, 0);
+  const pct = pctMiocardio(soma);
+  return 'Realce tardio ' + blocos.join(', e ') + (pct > 0 ? ', comprometendo ' + pct + '% do miocárdio' : '') + '.';
 }
 const bullseyeFigEsp = bullseyeFigura({
   svg: document.getElementById('bullseye-esp-svg'), segs: bullseyeSegEsp, fonte: 9, fontePdf: 8,
@@ -6245,8 +6406,8 @@ ACHADOS.forEach(item => buildAchadoBlock(item, achadosRoot));
 // =====================================================================
 const PERFUSAO_STATES = [
   { name:'Normal', fill:'#97C459', code:'', peso:0, txt:'#23282b' },
-  { name:'Subendoc', fill:'#F0A354', code:'SE', peso:2.5, txt:'#23282b' },      // siglas SE/TM na tela e no PDF (v107); pesos 2,5 e 5 por segmento
-  { name:'Transmural', fill:'#F09595', code:'TM', peso:5, txt:'#23282b' },
+  { name:'Subendoc', fill:'#F0A354', code:'SE', peso:2.5, txt:'#23282b' },      // siglas SE/TM na tela e no PDF (v107); pesos 2,5 e 4 por segmento (0.12.0; antes 5), % inteiro no fim
+  { name:'Transmural', fill:'#F09595', code:'TM', peso:4, txt:'#23282b' },
 ];
 const bullseyeSegPerfEstresse = bullseyeBuildSegments(110,110);
 const bullseyeSegPerfRepouso = bullseyeBuildSegments(110,110);
@@ -6259,15 +6420,15 @@ function atualizarPreviewPerf(){
   ssoUI();
   autoRodar('perfusao-bullseye', true);
 }
-// Extensão da isquemia (%) — soma independente por figura: Normal=0, Subendoc=2,5%, Transmural=5%, por
-// segmento, arredondada PARA CIMA (máx. 80% com os 16 segmentos).
+// Extensão da isquemia (%) — soma independente por figura: Normal=0, Subendoc=2,5%, Transmural=5%, por segmento; apical × 0,6
+// (FATOR_APICAL) e arredondamento normal desde a 0.11.10 (antes: para cima).
 const bullseyeFigPerf = {};
 function bullseyePerfCriarFiguras(){
   [['estresse', bullseyeSegPerfEstresse, bullseyePerfEstresseState], ['repouso', bullseyeSegPerfRepouso, bullseyePerfRepousoState]].forEach(function(q){
     bullseyeFigPerf[q[0]] = bullseyeFigura({
       svg: document.getElementById('bullseye-perf-' + q[0] + '-svg'), chips: document.getElementById('bullseye-perf-' + q[0] + '-modes'),
       segs: q[1], estados: PERFUSAO_STATES, estado: q[2], fonte: 7.5, fontePdf: 6,
-      aoMudar: function(){ document.getElementById('bullseye-perf-' + q[0] + '-score').textContent = 'Extensão: ' + bullseyePctCima(bullseyePerfSoma(q[1], q[2])) + '%'; },
+      aoMudar: function(){ document.getElementById('bullseye-perf-' + q[0] + '-score').textContent = 'Extensão: ' + perfSomaPct(q[1], q[2]) + '%'; },
       aoClicar: function(){ atualizarPreviewPerf(); scheduleSave(); }
     });
   });
@@ -6337,22 +6498,24 @@ function ssoUI(){
   }
 }
 function ssoClique(v){ const novo = (splenicSO === v) ? '' : v; if (novo) ssoLigaCartao(); splenicSO = novo; ssoUI(); autoRodar('sso', true); scheduleSave(); }
+// 0.11.10 (frases segmentares, Fase 2, regra 11): blocos de território e "parede" como a motilidade; transmural antes de subendocárdico;
+// defeito que persiste no repouso/recuperação ganha frase própria ("ao estresse e na recuperação", R16); % do estresse no fim, uma vez.
+const PERF_GRAU = { Transmural: 2, Subendoc: 1 }, PERF_ORDEM = ['Transmural', 'Subendoc'], PERF_TXT = { Transmural: 'transmural', Subendoc: 'subendocárdica' };
+function perfEstadoDe(state, seg){ const i = state[seg.id] || 0; return i ? PERFUSAO_STATES[i].name : ''; }
+function perfSomaPct(segArr, stateObj){ return pctMiocardio(segArr.reduce(function(acc, seg){ return acc + segPesoApical(seg, PERFUSAO_STATES[stateObj[seg.id] || 0].peso); }, 0)); }
 function bullseyePerfFrase(){
-  // Só o ESTRESSE alimenta a frase automática.
-  const sub = [], trans = [];
-  bullseyeSegPerfEstresse.forEach(seg => {
-    const idx = bullseyePerfEstresseState[seg.id];
-    if (idx === 0) return;
-    (PERFUSAO_STATES[idx].name === 'Subendoc' ? sub : trans).push(seg);
+  // O ESTRESSE alimenta a frase; o repouso/recuperação só separa o defeito persistente.
+  const todos = bullseyeSegPerfEstresse, estStr = {}, estPers = {};
+  todos.forEach(function(seg){
+    const e = perfEstadoDe(bullseyePerfEstresseState, seg); if (!e) return;
+    const rep = bullseyeSegPerfRepouso.filter(function(x){ return x.id === seg.id; })[0];
+    if (rep && perfEstadoDe(bullseyePerfRepousoState, rep)) estPers[seg.id] = e; else estStr[seg.id] = e;
   });
-  if (!sub.length && !trans.length) return null;
-  const somaEstresse = bullseyeSegPerfEstresse.reduce((acc, seg) => acc + PERFUSAO_STATES[bullseyePerfEstresseState[seg.id]].peso, 0);
-  const onde = arr => (arr.length === 1 ? 'no segmento ' : 'nos segmentos ') + listarSegmentosRealce(arr);
-  let frase;
-  if (sub.length && trans.length) frase = 'Hipoperfusão subendocárdica ao estresse ' + onde(sub) + ', e transmural ' + onde(trans);
-  else if (sub.length) frase = 'Hipoperfusão subendocárdica ao estresse ' + onde(sub);
-  else frase = 'Hipoperfusão transmural ao estresse ' + onde(trans);
-  return frase + ', comprometendo ' + bullseyePctCima(somaEstresse) + '% do miocárdio.';
+  const frases = function(est, quando){ return segFrasesBlocos(todos, est, PERF_GRAU, PERF_ORDEM, function(n, prim, lista){
+    return prim ? 'Hipoperfusão ' + PERF_TXT[n] + ' ' + quando + ' ' + lista : PERF_TXT[n] + ' ' + lista; }, 'em', ' e '); };
+  const F = frases(estStr, 'ao estresse').concat(frases(estPers, 'ao estresse e na recuperação'));
+  if (!F.length) return null;
+  return F.map(function(f, i){ return f + (i === F.length - 1 ? ', comprometendo ' + perfSomaPct(todos, bullseyePerfEstresseState) + '% do miocárdio' : '') + '.'; }).join(' ');
 }
 // =====================================================================
 // PERFUSÃO QUANTITATIVA (MBF por 16 segmentos) — calculadora baseada na planilha do usuário (MBP.xlsx).
@@ -7304,11 +7467,69 @@ ACHADOS.forEach(function(it){
   (it.options || []).forEach(function(o, i){ if (t[i]) m[normLinha(o)] = t[i]; });
   (CONCL_ALIAS[it.id] || []).forEach(function(a){ m[normLinha(a[0])] = [a[1], a[2]]; });
 });
+// ===== 0.11.10 — frases segmentares, Fase 3: Conclusão da RMC cruzando, por segmento, motilidade × realce (fibrose) × perfusão (regras 14 e 15) =====
+// Frase de recuperação contrátil segmentar (regra 15), só em segmento disfuncional COM fibrose de padrão isquêmico:
+//   realce 50-75% e >75% → "com baixa probabilidade de recuperação contrátil segmentar" (por segmento, sem limiar);
+//   realce <25% e 25-50% → "com probabilidade de recuperação contrátil segmentar", só se o BLOCO de território (regra 4) tiver pelo menos
+//   LIMIAR_SEGMENTOS_RECUPERACAO segmentos disfuncionais com realce <50% (qualquer gravidade; blocos diferentes não somam; 0% não conta);
+//   sem realce, subepicárdico ou mesocárdico → nenhuma frase ("sem fibrose" e "viabilidade" nunca são escritos).
+// Racional do limiar (decisão do serviço, 10/12/2026; NÃO é corte validado): a fibrose subendocárdica de padrão isquêmico estabelece o substrato
+// isquêmico, e a disfunção sem realce pode ter outra causa. Cada segmento normal contribui com ≈ 60/16 ≈ 3,75 pontos de FE; 3 segmentos ≈ 19% do VE
+// (faixa de ~20% da literatura) e é o menor número que, descontada recuperação parcial, ainda sustenta ganho > 5–10 pontos. Nenhum estudo testou
+// contiguidade; 1 segmento é desconsiderado pela inconsistência da literatura. O corte de 50% de transmuralidade é o mais bem apoiado (Kim NEJM 2000;
+// Pegg JCMR 2010; Kirschbaum JCMR 2011). A frase refere-se ao SEGMENTO, nunca à FE nem à indicação de revascularização.
+const LIMIAR_SEGMENTOS_RECUPERACAO = 3;
+const CONCL_FAIXA_TXT = { T: 'transmural', E: 'subendocárdica extensa', S: 'subendocárdica' };
+function conclSegmentar(){
+  const motOn = autoMarcado('bullseye-ativar'), rtOn = autoMarcado('bullseye-realce-ativar'), pfOn = autoMarcado('calc-mbf-ativar');
+  const faixa = function(id){ if (!rtOn) return ''; const e = REALCE_STATES[bullseyeRealceState[id] || 0]; return (e && e.faixa) || ''; };
+  const camada = function(id){ if (!rtOn) return ''; const e = REALCE_STATES[bullseyeRealceState[id] || 0]; return (e && e.camada) || ''; };
+  const todos = bullseyeSegMotil, mot = {};
+  if (motOn) todos.forEach(function(s){ const n = BULLSEYE_STATES[bullseyeMotilState[s.id] || 0].name; if (MOTIL_GRAU[n]) mot[s.id] = n; });
+  const fus = todos.filter(function(s){ return mot[s.id] && faixa(s.id); });
+  const c = { fusao: null, cobertos: {}, fibrose: '', isquemia: '' };
+  if (fus.length){
+    const bloco = segBlocos(todos, mot, MOTIL_GRAU).bloco, nS = {};
+    fus.forEach(function(s){ c.cobertos[s.id] = 1; if (faixa(s.id) === 'S'){ const k = bloco(s); nS[k] = (nS[k] || 0) + 1; } });
+    const F = [];
+    MOTIL_ORDEM.forEach(function(g){
+      ['T', 'E', 'S'].forEach(function(f){
+        const segs = fus.filter(function(s){ return mot[s.id] === g && faixa(s.id) === f; }); if (!segs.length) return;
+        const grupos = f === 'S' ? [[segs.filter(function(s){ return nS[bloco(s)] >= LIMIAR_SEGMENTOS_RECUPERACAO; }), ', com probabilidade de recuperação contrátil segmentar'],
+                                   [segs.filter(function(s){ return nS[bloco(s)] < LIMIAR_SEGMENTOS_RECUPERACAO; }), '']]
+                                : [[segs, ', com baixa probabilidade de recuperação contrátil segmentar']];
+        grupos.forEach(function(q){ if (q[0].length) F.push(g + ' com fibrose ' + CONCL_FAIXA_TXT[f] + ' ' + motilListaBloco(q[0]) + q[1] + '.'); });
+      });
+    });
+    const semRealce = {}; Object.keys(mot).forEach(function(id){ if (!c.cobertos[id]) semRealce[id] = mot[id]; });   // disfunção sem fibrose: sentença própria, por bloco
+    c.fusao = F.concat(segFrasesBlocos(todos, semRealce, MOTIL_GRAU, MOTIL_ORDEM, function(n, prim, lista){ return (prim ? n : n.toLowerCase()) + ' ' + lista; }).map(function(f){ return f + '.'; }));
+  }
+  if (rtOn){   // fibrose que não entrou na fusão: "Fibrose transmural nos segmentos X e subendocárdica no segmento Y" (realce tardio → fibrose, R11)
+    const resto = bullseyeSegRealce.filter(function(s){ return !c.cobertos[s.id]; });
+    const isq = ['T', 'E', 'S'].map(function(f){ const g = resto.filter(function(s){ return faixa(s.id) === f; }); return g.length ? CONCL_FAIXA_TXT[f] + ' ' + motilListaBloco(g, 'em') : ''; }).filter(Boolean);
+    const nao = [['subepicárdico', 'subepicárdica'], ['mesocárdico', 'mesocárdica']].map(function(q){ const g = resto.filter(function(s){ return camada(s.id) === q[0]; }); return g.length ? q[1] + ' ' + motilListaBloco(g, 'em') : ''; }).filter(Boolean);
+    const partes = []; if (isq.length) partes.push(juntarComE(isq)); if (nao.length) partes.push('de aspecto não-isquêmico ' + juntarComE(nao));
+    c.fibrose = partes.length ? 'Fibrose ' + partes.join(' e ') + '.' : '';
+  }
+  if (pfOn){   // "isquemia ao estresse" só em segmento SEM fibrose; com fibrose: "Hipoperfusão ao estresse em território de fibrose…" (regra 14)
+    const hip = bullseyeSegPerfEstresse.filter(function(s){ return bullseyePerfEstresseState[s.id]; });
+    const comF = hip.filter(function(s){ return faixa(s.id); }), semF = hip.filter(function(s){ return !faixa(s.id); });
+    c.isquemia = [semF.length ? 'Isquemia ao estresse ' + motilListaBloco(semF, 'em') + '.' : '', comF.length ? 'Hipoperfusão ao estresse em território de fibrose ' + motilListaBloco(comF, 'em') + '.' : ''].filter(Boolean).join(' ');
+  }
+  return c;
+}
+// Motilidade na Conclusão: com fusão, a 1ª linha da motilidade presente no achado do VE leva todas as sentenças da fusão; as demais linhas automáticas, nada.
+function conclMotilidade(l){
+  const c = conclSegmentar(); if (!c.fusao) return l;
+  const auto = (AUTO_M.motilidade && AUTO_M.motilidade.linhas) || [], noCampo = linesOf('field-ve').map(function(x){ return x.trim(); });
+  const prim = auto.filter(function(x){ return noCampo.indexOf(String(x).trim()) >= 0; })[0];
+  return String(l).trim() === String(prim || '').trim() ? c.fusao.join(' ') : '';
+}
 // O que cada calculadora (chave do motor das linhas automáticas) leva à Conclusão: sem valores (R2/R7); '' = a linha fica só nos achados.
 const CALC_CONCL = {
-  'motilidade': function(l){ return l; },
-  'realce': function(l){ return cfSemValores(l); },
-  'perfusao-bullseye': function(l){ return /^Extens[ãa]o estimada/i.test(l) ? '' : cfSemValores(l); },
+  'motilidade': function(l){ return conclMotilidade(l); },
+  'realce': function(){ return conclSegmentar().fibrose; },
+  'perfusao-bullseye': function(l){ return /^Extens[ãa]o estimada/i.test(l) ? '' : conclSegmentar().isquemia; },
   'mbf-quant': function(){ return ''; },
   'sso': function(){ return ''; },
   'mbf-padrao': function(l){ return typeof window.mbfPadraoConclusao === 'function' ? window.mbfPadraoConclusao(l) : ''; },
@@ -7775,7 +7996,7 @@ function dataParaNomeArquivo(){
 }
 /* ==/COMMON:arquivo== */
 // Nome padronizado para TODOS os arquivos de output (RTF, PDF, ...):
-// [ED_]HOSPITAL_RMC_AAAAMMDD_ID_iniciais_sexo_idade[_Setor] (iniciais sem ponto; a data é a Data
+// HOSPITAL_RMC_AAAAMMDD_ID_iniciais_sexo_idade[_Setor][_ED][_REV] (iniciais sem ponto; a data é a Data
 // do exame).
 function buildOutputFileName(){
   const id = slug(val('h-id')) || 'SEMID';
@@ -7791,7 +8012,8 @@ function buildOutputFileName(){
   // Marcadores de arquivo (substituem os símbolos "_#"/"$" usados antes) — aplicados aqui, então
   // propagam automaticamente pra qualquer botão que salve (RTF/PDF), sem precisar repetir a lógica em
   // cada um.
-  if (document.getElementById('marca-educativo').checked) nome = 'ED_' + nome;
+  if (document.getElementById('marca-educativo').checked) nome += '_ED';   // v0.11.9: _ED e _REV no FIM (INC_ continua no início, pelo motor de sessão)
+  if (document.getElementById('marca-revisado').checked) nome += '_REV';
   return nome;
 }
 async function salvarRtfAgora(){
@@ -8023,7 +8245,7 @@ const DRAFT_KEY = FAMILIA_CFG.draftKey;
 // Caixas "Ativar"/"Incluir figura" das calculadoras e marcador do nome do arquivo (ED) e os
 // campos digitados das calculadoras (o resultado vai ao achado sozinho, pelo motor das linhas automáticas).
 const CHECK_RASCUNHO_IDS = ['calc-fluxosvolumes-ativar', 'calc-fluxosvolumes-incluir-pdf', 'calc-mbf-ativar', 'mbf-quant-ativar', 'mbf-padrao-concl', 'mapa-ecv-ativar', 'mapa-ecv-incluir',
-  'bullseye-perf-estresse-incluir-pdf', 'bullseye-perf-repouso-incluir-pdf', 'marca-educativo', 'marca-incompleto'];
+  'bullseye-perf-estresse-incluir-pdf', 'bullseye-perf-repouso-incluir-pdf', 'marca-educativo', 'marca-incompleto', 'marca-revisado'];
 const CALC_RASCUNHO_IDS = ['fv-flaos', 'fv-flaod', 'fv-flaps', 'fv-flapd', 'fv-flpds', 'fv-flpdd', 'fv-flpes', 'fv-flped', 'fv-qvd', 'fv-qve', 'fv-fc', 'fv-asc',
   'mapa-t2', 'mapa-t1', 'mapa-vec', 'mapa-t2e', 'mapa-t1mp', 'mapa-t1bn', 'mapa-t1bp', 'mapa-hct', 'mapa-modelo', 'mapa-ca', 'mapa-cb', 'mbf-pa', 'mbf-fc', 'mbf-padrao'];
 MBF_SEGMENTOS.forEach(seg => { CALC_RASCUNHO_IDS.push('mbf-est-' + seg.id, 'mbf-rep-' + seg.id); });
@@ -8031,7 +8253,7 @@ function coletarRascunho(){
   return { v: 2, quando: new Date().toLocaleString('pt-BR'),   // mostrado no aviso "Rascunho encontrado"
     campos: rascunhoColetarCampos(),   // todos os campos da tela: cabeçalho, medidas, achados, calculadoras, caixas, Conclusão, Gadolínio…
     // O que não é campo: estados dos bullseyes e se as Espessuras estão incluídas no laudo.
-    estado: { bullseyeMotilState: bullseyeMotilState, bullseyeRealceState: bullseyeRealceState, perfEstresseState: bullseyePerfEstresseState, perfRepousoState: bullseyePerfRepousoState, espIncluido: espIncluido, cv: cvExporta(), motor: motorExporta(), auto: autoExporta(), autoSem: Object.keys(AUTO_SEM), splenic: splenicSO },
+    estado: { bullseyeMotilState: bullseyeMotilState, bullseyeRealceState: bullseyeRealceState, realceV: REALCE_V, perfEstresseState: bullseyePerfEstresseState, perfRepousoState: bullseyePerfRepousoState, espIncluido: espIncluido, cv: cvExporta(), motor: motorExporta(), auto: autoExporta(), autoSem: Object.keys(AUTO_SEM), splenic: splenicSO },
     // O texto final automático NUNCA é salvo (é regenerado); só o editado à mão + a referência do aviso "formulário mudou depois da edição à mão".
     flags: rascunhoFinalGravar() };
 }
@@ -8066,7 +8288,10 @@ function loadDraft(data){
       templateSel.dataset.valorAnterior = c['template-selector'];
     }
     if (est.bullseyeMotilState) Object.assign(bullseyeMotilState, est.bullseyeMotilState);
-    if (est.bullseyeRealceState) Object.assign(bullseyeRealceState, est.bullseyeRealceState);
+    if (est.bullseyeRealceState){   // 0.11.10: índices antigos (6 estados, sem realceV) convertidos para os 7 estados
+      const velho = !est.realceV;
+      Object.keys(est.bullseyeRealceState).forEach(function(k){ const v = est.bullseyeRealceState[k] || 0; bullseyeRealceState[k] = velho ? (REALCE_DE_V1[v] || 0) : v; });
+    }
     if (est.perfEstresseState) Object.assign(bullseyePerfEstresseState, est.perfEstresseState);
     if (est.perfRepousoState) Object.assign(bullseyePerfRepousoState, est.perfRepousoState);
     splenicSO = (est.splenic === 'pos' || est.splenic === 'int' || est.splenic === 'neg') ? est.splenic : '';   // estado antigo sem o campo = não avaliado
@@ -8200,7 +8425,7 @@ function processImport(){
   setVal('h-data-nasc', ''); setVal('h-sexo', ''); setVal('h-pa', ''); setVal('h-ritmo', ''); setVal('h-ritmo-outro', ''); document.getElementById('h-ritmo-outro').style.display = 'none';
   setVal('h-setor', ''); setVal('h-setor-outro', ''); document.getElementById('h-setor-outro').style.display = 'none';
   setVal('field-medico', ''); document.getElementById('sel-medico').value = '';
-  ['marca-educativo', 'marca-incompleto', 'mapa-ecv-incluir'].forEach(id => { const e = document.getElementById(id); if (e && e.checked){ e.checked = false; e.dispatchEvent(new Event('change', { bubbles: true })); } });
+  ['marca-educativo', 'marca-incompleto', 'marca-revisado', 'mapa-ecv-incluir'].forEach(id => { const e = document.getElementById(id); if (e && e.checked){ e.checked = false; e.dispatchEvent(new Event('change', { bubbles: true })); } });
   setVal('magneto_texto', ''); document.getElementById('sel-magneto').value = '';
   setVal('gado_concentracao', ''); setVal('gado_dose', '');
   setVal('tecnica_texto', TECNICA_PADRAO);
@@ -8233,7 +8458,7 @@ function processImport(){
     encontrados.push(labelNovo);
   }
   const SIGLAS_HOSPITAL_REVERSO = { 'HCPA':'HCPA', 'HMV':'HMV', 'HDP':'Divina', 'OUT':'OUTRO' };
-  const arquivoMatch = rawText.match(/^Arquivo:\s*(?:INC_|NC_|WIP_)?(?:ED_)?([A-Z]+)_RMC_(\d{4})(\d{2})(\d{2})_(.+)_([A-Z]+)_([MFS])_(\d+|SI)(?:_[A-Z])?(?:_ED)?\s*$/m);
+  const arquivoMatch = rawText.match(/^Arquivo:\s*(?:INC_|NC_|WIP_)?(?:ED_)?([A-Z]+)_RMC_(\d{4})(\d{2})(\d{2})_(.+)_([A-Z]+)_([MFS])_(\d+|SI)(?:_[A-Z])?(?:_ED)?(?:_REV)?\s*$/m);
   if (arquivoMatch){
     const [, siglaHosp, aaaa, mm, dd, idArquivo, iniciaisArquivo] = arquivoMatch;
     if (!val('h-hospital') && SIGLAS_HOSPITAL_REVERSO[siglaHosp]){

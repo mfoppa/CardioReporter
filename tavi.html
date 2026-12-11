@@ -808,6 +808,7 @@ body.sem-ref .ref-pill, body.sem-ref .ref-inline{ display:none !important; }
   </div>
     <label data-sessao-opc style="cursor:pointer; margin-left:18px; font-size:12px; color:#5b6367;"><input type="checkbox" autocomplete="off" id="marca-educativo" style="width:auto; vertical-align:middle;"> Interesse educativo</label>
     <label data-sessao-opc style="cursor:pointer; margin-left:18px; font-size:12px; color:#5b6367;" title="O arquivo RTF sai com o prefixo INC_ (laudo incompleto)"><input type="checkbox" autocomplete="off" id="marca-incompleto" style="width:auto; vertical-align:middle;"> Laudo incompleto</label>
+    <label data-sessao-opc style="cursor:pointer; margin-left:18px; font-size:12px; color:#5b6367;" title="O arquivo sai com _REV no fim do nome (laudo revisado)"><input type="checkbox" autocomplete="off" id="marca-revisado" style="width:auto; vertical-align:middle;"> Laudo revisado</label>
     <div id="sessao-atalhos" style="text-align:center; font-size:12px; color:#5b6367; background:var(--ref-bg); border:1px dashed #B5541F; border-radius:4px; padding:8px 14px; margin-top:12px;"></div>
 </div>
 
@@ -1819,6 +1820,7 @@ function motorLinhas(f, modo){
 // Refaz as linhas de cada fonte. Roda após qualquer alteração do formulário (silencioso = sem aviso na tela).
 function motorRessincroniza(silencioso){
   var imp = motorImp(); if (!imp || __motorOcupado) return;
+  if (typeof crLimitado === 'function' && crLimitado()) return;   // 0.11.7: "Exame limitado/texto livre" = Conclusão em texto livre (nada entra sozinho)
   __motorOcupado = true;
   try {
     var mudou = [], novo = false;
@@ -2533,7 +2535,7 @@ var SESSAO = (function(){
   function lerComoTexto(f){ return new Promise(function(res){ var rd = new FileReader(); rd.onload = function(){ res(String(rd.result || '')); }; rd.onerror = function(){ res(''); }; rd.readAsText(f); }); }
   // exame pelo título (só o começo do texto; a ordem importa: ETE antes de STR/ECO)
   function exameDoTexto(t){
-    var c = String(t || '').slice(0, 400), ar = /^\s*Arquivo:\s*(?:INC_|NC_|WIP_)?[^_\s]+_(CAC|CTC|ECO|ETE|RMC|STR|TAVI)_/im.exec(c);   // a linha "Arquivo:" do CardioReporter já diz o exame
+    var c = String(t || '').slice(0, 400), ar = /^\s*Arquivo:\s*(?:INC_|NC_|WIP_)?(?:ED_)?[^_\s]+_(CAC|CTC|ECO|ETE|RMC|STR|TAVI)_/im.exec(c);   // a linha "Arquivo:" do CardioReporter já diz o exame
     if (ar) return ar[1].toLowerCase();
     if (/resson[aâ]ncia magn[eé]tica card/i.test(c)) return 'rmc';
     if (/\bTAVI\b|implante (percut[aâ]neo|transcateter)/i.test(c)) return 'tavi';
@@ -2548,8 +2550,8 @@ var SESSAO = (function(){
   function identDoTexto(t){
     function p(re){ var m = re.exec(t); return m ? m[1].replace(/\s+/g, ' ').trim() : ''; }
     var r = { nome: p(/(?:^|[|\n])\s*(?:Paciente|Nome)\s*:\s*([^|\n]+)/i), rid: p(/(?:^|[|\n\s])(?:ID|Registro|Prontu[aá]rio)\s*:\s*([^\s|]+)/i), sexo: p(/\bSexo\s*:\s*([MF])/i), idade: p(/\bIdade\s*:\s*(\d{1,3})/i) };
-    // linha "Arquivo: <HOSP>_<EX>_<data>_<ID>_<iniciais>_<sexo>_<idade>" (nome do arquivo do CardioReporter): completa o que faltou
-    var a = /^\s*Arquivo:\s*(?:INC_|NC_|WIP_)?[^_\s]+_[A-Z]+_\d{8}_([^_\s]+)_([^_\s]+)_([MF])_(\d{1,3})\b/m.exec(String(t || '').slice(0, 400));
+    // linha "Arquivo: [INC_]<HOSP>_<EX>_<data>_<ID>_<iniciais>_<sexo>_<idade>[_Setor][_ED][_REV]" (nome do arquivo do CardioReporter; arquivos antigos têm ED_ no início): completa o que faltou
+    var a = /^\s*Arquivo:\s*(?:INC_|NC_|WIP_)?(?:ED_)?[^_\s]+_[A-Z]+_\d{8}_([^_\s]+)_([^_\s]+)_([MF])_(\d{1,3})(?![0-9])/m.exec(String(t || '').slice(0, 400));
     if (a){ r.rid = r.rid || a[1]; r.nome = r.nome || a[2]; r.sexo = r.sexo || a[3]; r.idade = r.idade || a[4]; }
     return r;
   }
@@ -3040,7 +3042,7 @@ try{ window.SESSAO = SESSAO; }catch(e){}   // 0.3.1: também como global (em exa
 // "laudo_cac_v0.1.0.html" → "v0.1.0"; "laudo_cac_v0.1.0 (1).html" → "v0.1.0"; nomes antigos: "laudo_cac_v19.html" → "v19"; "laudo_rmc_v22_1.html" → "v22.1".
 // 0.10.3: preenchida pelo montar.js; vale mesmo que o arquivo seja renomeado (ex.: rmc.html no GitHub Pages)
 function versaoDoArquivo(){
-  var CR_VERSAO = '0.11.6';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
+  var CR_VERSAO = '0.12.0';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
   if (CR_VERSAO.indexOf('@@') < 0) return 'v' + CR_VERSAO;
   try {
     var nome = (document.location.pathname || '').split('/').pop() || '';
@@ -4344,8 +4346,8 @@ function nomeArquivo(){
   const SIG={ 'HCPA':'HCPA','HMV':'HMV','Divina':'HDP' };
   let n=(SIG[val('h-hospital')]||'OUT')+'_TAVI_'+ymd+'_'+(slug(val('h-id'))||'SEMID')+'_'+ini+'_'+(slug(val('h-sexo'))||'S')+'_'+(slug(val('h-idade'))||'SI');
   const ls=slug(setorTxt()).charAt(0).toUpperCase(); if(ls) n+='_'+ls;
-  // marcador: ED_<hospital>_...; a letra do Setor continua por último
-  if($('marca-educativo').checked) n='ED_'+n;
+  if($('marca-educativo').checked) n+='_ED';   // v0.11.9: _ED e _REV no FIM
+  if($('marca-revisado').checked) n+='_REV';
   return n;
 }
 
@@ -4504,6 +4506,30 @@ function taviResumoOstios(){
   const o=[]; if(has(num('ho-e'))) o.push(`esquerdo ${fmt(num('ho-e'),1)} mm`); if(has(num('ho-d'))) o.push(`direito ${fmt(num('ho-d'),1)} mm`);
   return o.length ? ['Altura dos óstios coronarianos: '+o.join('; ')+'.'] : [];
 }
+/* 0.11.13 — achados automáticos a partir das medidas (passo 7; decidido 10/12): frases só para os pontos críticos do procedimento, direto na Conclusão
+   (as medidas já estão no laudo; a frase cita só o corte). Altura do óstio < 10 mm (nativa), menor calibre ilíaco-femoral < 5,0 / 5,0–6,0 (limítrofe) / > 6,0 mm
+   (0.11.14), valve-in-valve: VTSTJ < 2 mm (a confirmar; o VTC < 4 mm já vem no texto do valve-in-valve). */
+function taviFrasesCriticas(){
+  const k=cen(), L=[], lado=l=>l==='e'?'esquerda':'direita';
+  if(k==='nativa'){
+    const b=['e','d'].filter(l=>{ const v=num('ho-'+l); return has(v) && v<LIM.ostioAlto; });
+    if(b.length) L.push((b.length===2?'Óstios das coronárias esquerda e direita':'Óstio da coronária '+lado(b[0]))+' com altura inferior a 10 mm em relação ao anel, com risco aumentado de obstrução coronariana.');
+  }
+  if(k!=='pos'){
+    // 0.11.14 (decisão de 11/12): < 5,0 mm desfavorável; 5,0–6,0 mm limítrofe (os mínimos das próteses vão de 5,0 a 6,0 mm); > 6,0 mm favorável
+    const st={}; ['d','e'].forEach(l=>{ const v=sideMin(l); if(has(v)) st[l]= v<5.0 ? 'desf' : v<=6.0 ? 'lim' : 'fav'; });
+    const TX={ fav:'calibre favorável à via femoral.', lim:'diâmetro limítrofe para a via femoral (calibre mínimo entre 5,0 e 6,0 mm).', desf:'calibre mínimo inferior a 5,0 mm, desfavorável à via femoral.' };
+    const ks=Object.keys(st);
+    if(ks.length===2 && st.d===st.e) L.push('Eixos ilíaco-femorais com '+TX[st.d]);
+    else ks.forEach(l=>L.push('Eixo ilíaco-femoral '+(l==='d'?'direito':'esquerdo')+' com '+TX[st[l]]));
+  }
+  if(k==='viv') ['e','d'].forEach(l=>{
+    const sj=num('pr-vtstj-'+l);
+    // VTC < 4 mm: a linha "Distância válvula-coronária (VTC): … (risco de obstrução coronariana)" do texto do valve-in-valve já leva o risco à Conclusão
+    if(has(sj) && sj<2) L.push('VTSTJ '+(l==='e'?'esquerdo':'direito')+' inferior a 2 mm, com risco de sequestro do seio coronariano '+(l==='e'?'esquerdo':'direito')+'.');
+  });
+  return L;
+}
 const TAVI_TITULOS={ 't-valvula':'Válvula aórtica', 'viv-texto':'Prótese', 't-aorta#ao':'Aorta', 't-aorta#vp':'Vasos pélvicos', 't-cor-geral':'Coronárias', 't-cor-tce':'Tronco da coronária esquerda', 't-cor-da':'Descendente anterior', 't-cor-cx':'Circunflexa', 't-cor-cd':'Coronária direita', 't-coracao':'Coração', 't-outros':'Outros achados' };
 function taviFontes(){
   const k=cen(), fs=[];
@@ -4512,6 +4538,7 @@ function taviFontes(){
   campo('viv-texto','viv-texto', !CALC.viv);
   fs.push({ id:'resumo-anel', rank:2, titulo:'Resumo do anel', linha:taviResumoAnel });
   fs.push({ id:'resumo-ostios', rank:2.1, titulo:'Alturas dos óstios', linha:taviResumoOstios });
+  fs.push({ id:'criticos', rank:2.2, titulo:'Pontos críticos (medidas)', linha:taviFrasesCriticas });   // 0.11.13
   fs.push({ id:'tpl-cor', rank:3, titulo:'Modelo de coronárias', linha:function(){ return k==='viv' ? [TPL_CORON] : []; } });
   fs.push({ id:'tpl-aorta', rank:4, titulo:'Modelo de aorta', linha:function(){ return k!=='pos' ? [TPL_AORTA] : []; } });
   fs.push({ id:'tpl-pelve', rank:6, titulo:'Modelo de pelve', linha:function(){ return k!=='pos' ? [TPL_PELVE] : []; } });
@@ -4651,7 +4678,7 @@ function renderTextoFinal(){
 const DRAFT_KEY='laudo-tavi-draft';
 const DRAFT_SKIP=new Set(['importText','finalText','sel-medico']);
 // só os campos do formulário (#formSheet) + o marcador ED, que fica fora dele; nunca os campos do modal SEGID
-const draftCtrls=()=>[...document.querySelectorAll('#formSheet input[id], #formSheet select[id], #formSheet textarea[id]'),$('marca-educativo'),$('marca-incompleto')]
+const draftCtrls=()=>[...document.querySelectorAll('#formSheet input[id], #formSheet select[id], #formSheet textarea[id]'),$('marca-educativo'),$('marca-incompleto'),$('marca-revisado')]
   .filter(e=>!DRAFT_SKIP.has(e.id) && !e.classList.contains('mini-select') && e.type!=='button' && e.type!=='file');
 let draftAtivo=false;   // só salva depois que a pergunta do rascunho (SEGID) foi respondida
 function statusRascunho(t){ const e=$('save-status'); if(e) e.textContent=t; }
@@ -4932,7 +4959,7 @@ function limparDestaques(){ IMPORTADOS.forEach(id=>{ const e=$(id); if(e) e.clas
 function processarImportacao(){
   const raw=$('importText').value.replace(/^\s*Arquivo:[^\n]*(\n|$)/,'');   // a linha "Arquivo:" (nome do arquivo) não é lida: a identificação é redigitada
   if(!raw.trim()){ toast(MSG_COLE_TEXTO); return; }
-  limparDestaques(); restaurarEstado(SNAP); $('marca-educativo').checked=false; $('marca-incompleto').checked=false;
+  limparDestaques(); restaurarEstado(SNAP); $('marca-educativo').checked=false; $('marca-incompleto').checked=false; $('marca-revisado').checked=false;
   TRACK=true; const ok=[]; let falha=null;
   try{
   const R=carve(raw);
