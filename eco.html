@@ -2467,8 +2467,36 @@ var SESSAO = (function(){
     }catch(e){}
     return false;
   }
+  // 0.12.12 (item 75): "Compartilhar…" no celular — o RTF vai pela janela de compartilhar do sistema ("Salvar no Drive", WhatsApp, e-mail…),
+  // como <nome>_rtf.txt (o Chrome do Android recusa .rtf; o conteúdo continua RTF e o Importar o reconhece pelo conteúdo). Nada é enviado sozinho.
+  var COMPARTILHAR = false, PEND_SHARE = null;
+  function podeCompartilhar(){ try{ return !!(window.matchMedia && matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.share && navigator.canShare({ files: [new File(['x'], 'a.txt', { type: 'text/plain' })] })); }catch(e){ return false; } }
+  async function compartilhaArquivo(f){
+    try{ await navigator.share({ files: [f], title: f.name }); PEND_SHARE = null; return true; }
+    catch(e){
+      if (e && e.name === 'AbortError') { PEND_SHARE = null; return true; }   // o médico fechou a janela de compartilhar
+      PEND_SHARE = f; avisa('O navegador pediu um novo toque: toque em “Compartilhar…” de novo para enviar ' + f.name + '.'); return false;
+    }
+  }
+  async function compartilhar(){
+    if (PEND_SHARE) { await compartilhaArquivo(PEND_SHARE); return; }
+    COMPARTILHAR = true;
+    try{ await salvarItens([SID], {}); } finally { COMPARTILHAR = false; }
+  }
+  function botaoCompartilhar(){
+    if (!podeCompartilhar() || document.getElementById('btnCompartilhar')) return;
+    var ref = document.getElementById('btnPdf') || document.getElementById('btnCopiar'); if (!ref) return;
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'btnCompartilhar'; b.className = 'btn secondary'; b.textContent = '📤 Compartilhar…';
+    b.title = 'Celular/tablet: envia o RTF do laudo pela janela de compartilhar do sistema (ex.: “Salvar no Drive” e escolher a pasta). O arquivo vai como <nome>_rtf.txt; o Importar do CardioReporter o lê como RTF. Para o PDF, use Salvar PDF → “Salvar como PDF”.';
+    b.addEventListener('click', function(){ compartilhar(); });
+    ref.parentNode.insertBefore(b, ref.nextSibling);
+  }
   // true = gravou na pasta; false = foi por download
   async function escreve(nome, conteudo){
+    if (COMPARTILHAR){
+      var f = new File([conteudo], nome.replace(/\.rtf$/i, '') + '_rtf.txt', { type: 'text/plain' });
+      await compartilhaArquivo(f); return false;
+    }
     if (DIR){
       try{
         var fh = await DIR.getFileHandle(nome, { create: true }), w = await fh.createWritable();
@@ -2508,6 +2536,7 @@ var SESSAO = (function(){
     o = o || {};
     if (!CFG || !ids || !ids.length) return false;
     if (SR){ DIR = null; }
+    else if (COMPARTILHAR){ /* compartilhar: não pede pasta */ }
     else if (!DIR && !recusou && window.showDirectoryPicker){ if (!(await usarPastaLembrada()) && !recusou) await escolherPasta(); }   // primeiro, ainda dentro do gesto do clique (o navegador exige): pasta lembrada (só confirma a permissão) ou escolha
     var feitos = [];
     for (var k = 0; k < ids.length; k++){
@@ -2580,7 +2609,7 @@ var SESSAO = (function(){
     avisa('Não foi possível guardar o laudo neste navegador (armazenamento cheio ou bloqueado).'); return false;
   }
   function itemDeEstado(est, nomeArqExt, txt, k){
-    var nomeArq = String(nomeArqExt || '').replace(/\.[A-Za-z0-9]+$/, ''), wip = /^(?:INC_|NC_|WIP_)/.test(nomeArq), hash = hashDe(est.dados), i = identDe(est.dados);
+    var nomeArq = String(nomeArqExt || '').replace(/\.[A-Za-z0-9]+$/, '').replace(/_rtf$/, ''), wip = /^(?:INC_|NC_|WIP_)/.test(nomeArq), hash = hashDe(est.dados), i = identDe(est.dados);
     return { v: 3, id: novoId(), criado: Date.now(), ts: Date.now() - (k || 0), quando: est.dados.quando || '', nome: i.nome, rid: i.rid, sexo: i.sexo, idade: i.idade,
       status: wip ? 'pendente' : 'salvo', snap: '', hash: hash, salvoHash: hash, texto: rtfParaTexto(txt), arquivo: nomeArq.replace(/^(?:INC_|NC_|WIP_)/, ''), copiado: !wip, lacunas: false,
       pendManual: false, wip: wip ? nomeArqExt : '', lixo: false, origem: 'rtf', dados: est.dados };
@@ -2990,12 +3019,14 @@ var SESSAO = (function(){
   return {
     chave: function(){ return rkey(SID); },
     id: function(){ return SID; },
+    compartilhar: compartilhar, podeCompartilhar: podeCompartilhar,
     atualiza: atualiza, gerenciar: gerenciar, gravar: gravar, carimbar: carimbar, salvarItens: salvarItens, salvarAtual: salvarAtual, aoCopiar: aoCopiar,
     importarArquivos: importarArquivos, importarTudo: importarTudo, tipoArquivo: tipoArquivo, abrirArquivos: escolheArquivos, colarTexto: colarTexto, exameDoTexto: exameDoTexto, itens: ativos, rtfParaTexto: rtfParaTexto, lerEstadoRtf: lerEstadoRtf,
     semAviso: function(){ avisaSair = false; d(liveKey(SID)); },
     semRastro: function(){ return SR; }, ligarSemRastro: function(){ ligarSR(); }, sairSemRastro: sairSR, limparTudo: limparTudo,
     iniciar: function(cfg){
       CFG = cfg; BASE = cfg.base; TIT0 = document.title; opcoesSaida(); montarBarra(); botaoAjuda();
+      if (document.readyState === 'complete') setTimeout(botaoCompartilhar, 0); else window.addEventListener('load', function(){ setTimeout(botaoCompartilhar, 0); });
       var hz = (location.hash || '').replace(/^#/, '').split('&'), querSR = hz.indexOf('privado') >= 0, limpo = hz.indexOf('limpo') >= 0;
       if (!querSR){
         carregarPasta();
@@ -3061,7 +3092,7 @@ try{ window.SESSAO = SESSAO; }catch(e){}   // 0.3.1: também como global (em exa
 // "laudo_cac_v0.1.0.html" → "v0.1.0"; "laudo_cac_v0.1.0 (1).html" → "v0.1.0"; nomes antigos: "laudo_cac_v19.html" → "v19"; "laudo_rmc_v22_1.html" → "v22.1".
 // 0.10.3: preenchida pelo montar.js; vale mesmo que o arquivo seja renomeado (ex.: rmc.html no GitHub Pages)
 function versaoDoArquivo(){
-  var CR_VERSAO = '0.12.11';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
+  var CR_VERSAO = '0.12.12';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
   if (CR_VERSAO.indexOf('@@') < 0) return 'v' + CR_VERSAO;
   try {
     var nome = (document.location.pathname || '').split('/').pop() || '';
@@ -9270,7 +9301,7 @@ function ecoArruma(id){
   let L = ta.value.split('\n').map(x => x.trim()).filter(Boolean);
   if (ARR_VAL.test(id)){
     const morf = L.some(l => !/^Aspectos morfológicos/.test(l) && ARR_MORF.test(l)), grau = L.some(l => !/^Aspectos morfológicos/.test(l) && ARR_GRAU.test(l));
-    L = L.map(l => { const m = /^Aspectos morfológicos (normais|usuais)( e funcionais normais)?(, com regurgitação mínima)?\.$/.exec(l); if (!m) return l;
+    L = L.map(l => { const m = /^Aspectos morfológicos (normais|usuais)( e funcionais normais)?(, com regurgitação mínima)?\.$/.exec(l === 'Aspectos morfológicos e funcionais normais.' ? 'Aspectos morfológicos normais.' : l); if (!m) return l;   // 0.12.12: também a frase normal da aórtica
       if (morf) return grau || !m[3] ? '' : 'com regurgitação mínima.';
       if (grau) return 'Aspectos morfológicos ' + m[1] + '.';
       return l; }).filter(Boolean);
@@ -9761,7 +9792,7 @@ function crFerramentas(cfg){
    Item 67: o card "Gerar Conclusão" só gera; a edição fica colada ao texto, numa linha discreta [+ Adicionar frase ▾] [Limpar] [↩ Desfazer];
             "Incluir todos na Conclusão" sai (no fluxo Gerar faz o mesmo que ⟳ Gerar Conclusão).
    Item 69: "Gerador de Output" sai. No card "Preenchimento dos achados": Valores normais: Adulto · Sem valores normais (pediátrico/atípico)
-            (= a antiga caixa "Sem valores de referência"; aviso leve com idade < 18, sem marcar sozinho; volta a Adulto em Novo laudo).
+            (= a antiga caixa "Sem valores de referência"; aviso leve com idade < 15 (adulto = 15 anos ou mais; Murilo, 14/12), sem marcar sozinho; volta a Adulto em Novo laudo).
             Card "Saída do laudo": linha "Marcar o laudo" e duas caixas — Copy&Paste (+ Salvar o RTF ao copiar) e Salvar PDF
             (+ Valores normais no PDF: Nenhum · Limite · Régua · Limite + régua; cinza e travado em Nenhum com "Sem valores normais").
    cfg: { pdfSel: id do seletor de referências do PDF, vnAntesDe: id do elemento do card dos achados antes do qual entra "Valores normais",
@@ -9831,7 +9862,7 @@ function crUi0129(cfg){
     function sync(){
       w.querySelectorAll('[data-vn]').forEach(function(b){ b.setAttribute('aria-pressed', String((b.dataset.vn === '1') === chk.checked)); });
       var id = $('h-idade'), n = id ? parseFloat(String(id.value).replace(',', '.')) : NaN, d = $('cr-vn-dica');
-      if (d){ var mostra = !chk.checked && n >= 0 && n < 18; d.style.display = mostra ? '' : 'none'; if (mostra) d.textContent = 'Paciente com ' + n + (n === 1 ? ' ano' : ' anos') + ' — usar "Sem valores normais"?'; }
+      if (d){ var mostra = !chk.checked && n >= 0 && n < 15; d.style.display = mostra ? '' : 'none'; if (mostra) d.textContent = 'Paciente com ' + n + (n === 1 ? ' ano' : ' anos') + ' — usar "Sem valores normais"?'; }
     }
     syncs.push(sync); chk.addEventListener('change', sync); document.addEventListener('sem-ref', sync);
     sync();

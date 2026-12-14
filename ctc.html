@@ -3334,8 +3334,36 @@ var SESSAO = (function(){
     }catch(e){}
     return false;
   }
+  // 0.12.12 (item 75): "Compartilhar…" no celular — o RTF vai pela janela de compartilhar do sistema ("Salvar no Drive", WhatsApp, e-mail…),
+  // como <nome>_rtf.txt (o Chrome do Android recusa .rtf; o conteúdo continua RTF e o Importar o reconhece pelo conteúdo). Nada é enviado sozinho.
+  var COMPARTILHAR = false, PEND_SHARE = null;
+  function podeCompartilhar(){ try{ return !!(window.matchMedia && matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.share && navigator.canShare({ files: [new File(['x'], 'a.txt', { type: 'text/plain' })] })); }catch(e){ return false; } }
+  async function compartilhaArquivo(f){
+    try{ await navigator.share({ files: [f], title: f.name }); PEND_SHARE = null; return true; }
+    catch(e){
+      if (e && e.name === 'AbortError') { PEND_SHARE = null; return true; }   // o médico fechou a janela de compartilhar
+      PEND_SHARE = f; avisa('O navegador pediu um novo toque: toque em “Compartilhar…” de novo para enviar ' + f.name + '.'); return false;
+    }
+  }
+  async function compartilhar(){
+    if (PEND_SHARE) { await compartilhaArquivo(PEND_SHARE); return; }
+    COMPARTILHAR = true;
+    try{ await salvarItens([SID], {}); } finally { COMPARTILHAR = false; }
+  }
+  function botaoCompartilhar(){
+    if (!podeCompartilhar() || document.getElementById('btnCompartilhar')) return;
+    var ref = document.getElementById('btnPdf') || document.getElementById('btnCopiar'); if (!ref) return;
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'btnCompartilhar'; b.className = 'btn secondary'; b.textContent = '📤 Compartilhar…';
+    b.title = 'Celular/tablet: envia o RTF do laudo pela janela de compartilhar do sistema (ex.: “Salvar no Drive” e escolher a pasta). O arquivo vai como <nome>_rtf.txt; o Importar do CardioReporter o lê como RTF. Para o PDF, use Salvar PDF → “Salvar como PDF”.';
+    b.addEventListener('click', function(){ compartilhar(); });
+    ref.parentNode.insertBefore(b, ref.nextSibling);
+  }
   // true = gravou na pasta; false = foi por download
   async function escreve(nome, conteudo){
+    if (COMPARTILHAR){
+      var f = new File([conteudo], nome.replace(/\.rtf$/i, '') + '_rtf.txt', { type: 'text/plain' });
+      await compartilhaArquivo(f); return false;
+    }
     if (DIR){
       try{
         var fh = await DIR.getFileHandle(nome, { create: true }), w = await fh.createWritable();
@@ -3375,6 +3403,7 @@ var SESSAO = (function(){
     o = o || {};
     if (!CFG || !ids || !ids.length) return false;
     if (SR){ DIR = null; }
+    else if (COMPARTILHAR){ /* compartilhar: não pede pasta */ }
     else if (!DIR && !recusou && window.showDirectoryPicker){ if (!(await usarPastaLembrada()) && !recusou) await escolherPasta(); }   // primeiro, ainda dentro do gesto do clique (o navegador exige): pasta lembrada (só confirma a permissão) ou escolha
     var feitos = [];
     for (var k = 0; k < ids.length; k++){
@@ -3447,7 +3476,7 @@ var SESSAO = (function(){
     avisa('Não foi possível guardar o laudo neste navegador (armazenamento cheio ou bloqueado).'); return false;
   }
   function itemDeEstado(est, nomeArqExt, txt, k){
-    var nomeArq = String(nomeArqExt || '').replace(/\.[A-Za-z0-9]+$/, ''), wip = /^(?:INC_|NC_|WIP_)/.test(nomeArq), hash = hashDe(est.dados), i = identDe(est.dados);
+    var nomeArq = String(nomeArqExt || '').replace(/\.[A-Za-z0-9]+$/, '').replace(/_rtf$/, ''), wip = /^(?:INC_|NC_|WIP_)/.test(nomeArq), hash = hashDe(est.dados), i = identDe(est.dados);
     return { v: 3, id: novoId(), criado: Date.now(), ts: Date.now() - (k || 0), quando: est.dados.quando || '', nome: i.nome, rid: i.rid, sexo: i.sexo, idade: i.idade,
       status: wip ? 'pendente' : 'salvo', snap: '', hash: hash, salvoHash: hash, texto: rtfParaTexto(txt), arquivo: nomeArq.replace(/^(?:INC_|NC_|WIP_)/, ''), copiado: !wip, lacunas: false,
       pendManual: false, wip: wip ? nomeArqExt : '', lixo: false, origem: 'rtf', dados: est.dados };
@@ -3857,12 +3886,14 @@ var SESSAO = (function(){
   return {
     chave: function(){ return rkey(SID); },
     id: function(){ return SID; },
+    compartilhar: compartilhar, podeCompartilhar: podeCompartilhar,
     atualiza: atualiza, gerenciar: gerenciar, gravar: gravar, carimbar: carimbar, salvarItens: salvarItens, salvarAtual: salvarAtual, aoCopiar: aoCopiar,
     importarArquivos: importarArquivos, importarTudo: importarTudo, tipoArquivo: tipoArquivo, abrirArquivos: escolheArquivos, colarTexto: colarTexto, exameDoTexto: exameDoTexto, itens: ativos, rtfParaTexto: rtfParaTexto, lerEstadoRtf: lerEstadoRtf,
     semAviso: function(){ avisaSair = false; d(liveKey(SID)); },
     semRastro: function(){ return SR; }, ligarSemRastro: function(){ ligarSR(); }, sairSemRastro: sairSR, limparTudo: limparTudo,
     iniciar: function(cfg){
       CFG = cfg; BASE = cfg.base; TIT0 = document.title; opcoesSaida(); montarBarra(); botaoAjuda();
+      if (document.readyState === 'complete') setTimeout(botaoCompartilhar, 0); else window.addEventListener('load', function(){ setTimeout(botaoCompartilhar, 0); });
       var hz = (location.hash || '').replace(/^#/, '').split('&'), querSR = hz.indexOf('privado') >= 0, limpo = hz.indexOf('limpo') >= 0;
       if (!querSR){
         carregarPasta();
@@ -3928,7 +3959,7 @@ try{ window.SESSAO = SESSAO; }catch(e){}   // 0.3.1: também como global (em exa
 // "laudo_cac_v0.1.0.html" → "v0.1.0"; "laudo_cac_v0.1.0 (1).html" → "v0.1.0"; nomes antigos: "laudo_cac_v19.html" → "v19"; "laudo_rmc_v22_1.html" → "v22.1".
 // 0.10.3: preenchida pelo montar.js; vale mesmo que o arquivo seja renomeado (ex.: rmc.html no GitHub Pages)
 function versaoDoArquivo(){
-  var CR_VERSAO = '0.12.2';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
+  var CR_VERSAO = '0.12.12';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
   if (CR_VERSAO.indexOf('@@') < 0) return 'v' + CR_VERSAO;
   try {
     var nome = (document.location.pathname || '').split('/').pop() || '';
@@ -5027,14 +5058,14 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ fc:'tec-fc' } };   // FC só ap
     // junção com o 6 abre de ~108° p/ ~123°), em torno da origem fixa no círculo da aorta (416,129) —
     // todos os pontos e o labelPos sofreram a mesma transformação.
     { id:"5",  vessel:"lm",  kind:"trunk",  name:"Tronco da coronária esquerda",  pts:[[416,129],[437.45,107.54],[478.01,214.29]],  labelPos:[447.01,171.64] },
-    { id:"17", vessel:"lm",  kind:"branch", name:"Ramo intermédio",               pts:[[478.01,214.29],[554.42,309.72]],           labelPos:[516.21,262.01] },
-    { id:"6",  vessel:"lad", kind:"trunk",  name:"Segmento proximal",             pts:[[478.01,214.29],[666.4,287.69]],           labelPos:[572.21,250.99] },
+    { id:"17", vessel:"lm",  kind:"branch", name:"Ramo intermédio",               pts:[[478.01,214.29],[554.42,309.72]],           labelPos:[546.78,300.17] },   // 0.12.12: número na ponta do ramo (~90%)
+    { id:"6",  vessel:"lad", kind:"trunk",  name:"Segmento proximal",             pts:[[478.01,214.29],[666.4,287.69]],           labelPos:[591.04,258.33] },   // 0.12.12: ~60% (longe da trifurcação)
     { id:"9",  vessel:"lad", kind:"branch", name:"Primeiro ramo diagonal",   pts:[[666.4,287.69],[693.61,481.28]],     labelPos:[680,384.48] },
     { id:"7",  vessel:"lad", kind:"trunk",  name:"Segmento médio",                pts:[[666.4,287.69],[811.06,348.39]],     labelPos:[738.72,318.04] },
     { id:"10", vessel:"lad", kind:"branch", name:"Segundo ramo diagonal",    pts:[[811.06,348.39],[841.21,419.66],[838.32,517.83]], labelPos:[824.69,433.11] },
     { id:"8",  vessel:"lad", kind:"trunk",  name:"Segmento distal",               pts:[[811.06,348.39],[948.78,433.45]],      labelPos:[879.92,390.92] },
     // Cx: 17 = bissetriz de 11 e 6; 13 sai da ponta do 11 até a ponta fina (357.83,513.01); 16 e 15 divergem entre si (sem paralelismo).
-    { id:"11", vessel:"cx",  kind:"trunk",  name:"Segmento proximal",             pts:[[478.01,214.29],[475.73,365.65]],           labelPos:[476.87,289.97] },
+    { id:"11", vessel:"cx",  kind:"trunk",  name:"Segmento proximal",             pts:[[478.01,214.29],[475.73,365.65]],           labelPos:[476.64,305.11] },   // 0.12.12: ~60%
     { id:"13", vessel:"cx",  kind:"trunk",  name:"Segmento distal",               pts:[[475.73,365.65],[376.62,516.8]],     labelPos:[426.18,441.22] },
     { id:"12", vessel:"cx",  kind:"branch", name:"Primeiro ramo marginal",  pts:[[475.73,365.65],[602.01,461.13]],     labelPos:[538.87,413.39] },
     { id:"14", vessel:"cx",  kind:"branch", name:"Segundo ramo marginal",   pts:[[409.65,466.43],[506.03,539.31]],     labelPos:[457.84,502.86] },
@@ -5159,9 +5190,31 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ fc:'tec-fc' } };   // FC só ap
     diagSvg.appendChild(g);
   }
 
+  /* 0.12.12 (item 74, opção A): tamanhos para toque e selo de placa no lado livre do número. O selo continua círculo à parte,
+     encostado no número (distância r + pr + 1); a posição sai de ângulos de 15 em 15° em volta do número, a de maior folga em
+     relação a vasos, outros números, selos já postos, rótulos CD/DA/CX, círculo da aorta e bordas; empate → em cima à direita. */
+  var DIAG_W = 16, DIAG_R = 22, DIAG_ROT = { CD: [164, 174], DA: [612, 222], CX: [414, 318] }, DIAG_VB = [0, 62, 1060, 610];
+  function diagDistSeg(p, a, b){ var dx = b[0] - a[0], dy = b[1] - a[1], L = dx*dx + dy*dy, t = L ? ((p[0]-a[0])*dx + (p[1]-a[1])*dy) / L : 0; t = Math.max(0, Math.min(1, t));
+    var x = a[0] + t*dx - p[0], y = a[1] + t*dy - p[1]; return Math.sqrt(x*x + y*y); }
+  function diagFolga(c, pr, eu, postos){
+    var f = Infinity, i, s, d;
+    DIAG_SEGMENTS.forEach(function(sg){ for (i = 0; i + 1 < sg.pts.length; i++){ d = diagDistSeg(c, sg.pts[i], sg.pts[i+1]) - DIAG_W/2 - pr; if (d < f) f = d; } });
+    DIAG_SEGMENTS.forEach(function(sg){ if (!sg.labelPos || sg === eu) return; d = Math.hypot(c[0]-sg.labelPos[0], c[1]-sg.labelPos[1]) - DIAG_R - pr; if (d < f) f = d; });
+    (postos || []).forEach(function(q){ d = Math.hypot(c[0]-q[0], c[1]-q[1]) - 2*pr; if (d < f) f = d; });
+    Object.keys(DIAG_ROT).forEach(function(k){ var q = DIAG_ROT[k]; d = Math.hypot(c[0]-q[0], c[1]-(q[1]-7)) - 16 - pr; if (d < f) f = d; });
+    d = Math.hypot(c[0]-345, c[1]-170) - 82 - pr; if (d < f) f = d;
+    d = Math.min(c[0]-DIAG_VB[0], DIAG_VB[2]-c[0], c[1]-DIAG_VB[1], DIAG_VB[3]-c[1]) - pr; if (d < f) f = d;
+    return f;
+  }
+  function diagSeloPos(seg, r, pr, postos){
+    var D = r + pr + 1, base = [seg.labelPos[0] + D*Math.cos(-Math.PI/4), seg.labelPos[1] + D*Math.sin(-Math.PI/4)], melhor = base, mf = diagFolga(base, pr, seg, postos);
+    for (var g = 0; g < 360; g += 15){ var a = g*Math.PI/180, c = [seg.labelPos[0] + D*Math.cos(a), seg.labelPos[1] + D*Math.sin(a)], f = diagFolga(c, pr, seg, postos); if (f > mf + 0.5){ mf = f; melhor = c; } }
+    return melhor;
+  }
   function diagRender(){
     if (!diagSvg) return;
     diagClearSvg();
+    var selosPostos = [];
 
     // raiz aortica (circulo cx=345 cy=170 r=82) com os 3 raios da válvula na distribuição "Mercedes-Benz"
     // (12h / 4h / 8h, 120° entre si).
@@ -5181,13 +5234,13 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ fc:'tec-fc' } };   // FC só ap
       var aplicavel = diagSegAplicavel(seg);
       var sev = diagSevOf(seg.id);
       var isAusente = diagState[seg.id] === DIAG_AUSENCIA_KEY;
-      var w = 12;
+      var w = DIAG_W;   // 0.12.12 (item 74): vaso 12 → 16 (toque no celular)
       var d = diagSmoothPath(seg.pts);
 
       if (!isAusente && aplicavel) {
         var outline = document.createElementNS(DIAG_NS,"path");
         outline.setAttribute("d", d); outline.setAttribute("fill","none");
-        outline.setAttribute("stroke", "#2c2f2e"); outline.setAttribute("stroke-width", w+3.5);
+        outline.setAttribute("stroke", "#2c2f2e"); outline.setAttribute("stroke-width", w+4);
         outline.setAttribute("stroke-linecap","round"); outline.setAttribute("stroke-linejoin","round");
         outline.setAttribute("opacity", aplicavel ? 1 : 0.35);
         diagSvg.appendChild(outline);
@@ -5225,17 +5278,17 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ fc:'tec-fc' } };   // FC só ap
     function drawSegHitAndBadge(seg){
       var aplicavel = diagSegAplicavel(seg);
       var d = diagSmoothPath(seg.pts);
-      var w = 12;
+      var w = DIAG_W;
 
       var hit = document.createElementNS(DIAG_NS,"path");
       hit.setAttribute("d", d); hit.setAttribute("fill","none");
-      hit.setAttribute("stroke", "transparent"); hit.setAttribute("stroke-width", w+16);
+      hit.setAttribute("stroke", "transparent"); hit.setAttribute("stroke-width", w+24);   // área de toque 40
       hit.setAttribute("class","seg-hit");
       if (aplicavel) { hit.setAttribute("data-seg", seg.id); diagBindSeg(hit, seg.id); }
       diagSvg.appendChild(hit);
 
       if (seg.labelPos) {
-        var r = 17;
+        var r = DIAG_R;
         var badge = document.createElementNS(DIAG_NS,"circle");
         badge.setAttribute("cx", seg.labelPos[0]); badge.setAttribute("cy", seg.labelPos[1]); badge.setAttribute("r", r);
         badge.setAttribute("fill", "#ffffff"); badge.setAttribute("stroke", "#23282b"); badge.setAttribute("stroke-width", 2);
@@ -5246,10 +5299,10 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ fc:'tec-fc' } };   // FC só ap
         diagSvg.appendChild(badge);
 
         var txt = document.createElementNS(DIAG_NS,"text");
-        txt.setAttribute("x", seg.labelPos[0]); txt.setAttribute("y", seg.labelPos[1]+6);
+        txt.setAttribute("x", seg.labelPos[0]); txt.setAttribute("y", seg.labelPos[1]+8);
         txt.setAttribute("text-anchor","middle");
         txt.setAttribute("font-family","Georgia, serif"); txt.setAttribute("font-weight","700");
-        txt.setAttribute("font-size", "18");
+        txt.setAttribute("font-size", "22");
         txt.setAttribute("fill","#23282b"); txt.setAttribute("class","seg-badge");
         if (aplicavel) txt.setAttribute("data-seg", seg.id);
         txt.setAttribute("opacity", aplicavel ? 1 : 0.5);
@@ -5262,8 +5315,8 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ fc:'tec-fc' } };   // FC só ap
         // gravidade no segmento.
         var showPlaque = aplicavel && diagState[seg.id] > 0 && diagState[seg.id] !== DIAG_AUSENCIA_KEY;
         if (showPlaque) {
-          var pr = 20.4; // v54: selo de calcificação +20% (era 17)
-          var px = seg.labelPos[0] + r*1.5, py = seg.labelPos[1] - r*1.5;
+          var pr = DIAG_R; // 0.12.12 (item 74): selo do tamanho do número (antes 20,4), no lado livre (opção A)
+          var pp = diagSeloPos(seg, r, pr, selosPostos), px = pp[0], py = pp[1]; selosPostos.push(pp);
           var pl = diagPlaqueOf(seg.id);
 
           var pbadge = document.createElementNS(DIAG_NS,"circle");
@@ -5277,10 +5330,10 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ fc:'tec-fc' } };   // FC só ap
           diagSvg.appendChild(pbadge);
 
           var ptxt = document.createElementNS(DIAG_NS,"text");
-          ptxt.setAttribute("x", px); ptxt.setAttribute("y", py+7);
+          ptxt.setAttribute("x", px); ptxt.setAttribute("y", py+8);
           ptxt.setAttribute("text-anchor","middle");
           ptxt.setAttribute("font-family","Georgia, serif"); ptxt.setAttribute("font-weight","700");
-          ptxt.setAttribute("font-size","20.4");
+          ptxt.setAttribute("font-size","22");
           ptxt.setAttribute("fill", pl.textFill);
           ptxt.setAttribute("class","plaque-badge");
           ptxt.textContent = pl.short || "?";
@@ -5298,15 +5351,15 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ fc:'tec-fc' } };   // FC só ap
     DIAG_SEGMENTS.forEach(drawSegHitAndBadge);
 
     [
-      { txt:"CD", x:164, y:174 },
-      { txt:"DA", x:640, y:231 },
-      { txt:"CX", x:416.12, y:278.57 }
+      { txt:"CD", x:DIAG_ROT.CD[0], y:DIAG_ROT.CD[1] },
+      { txt:"DA", x:DIAG_ROT.DA[0], y:DIAG_ROT.DA[1] },
+      { txt:"CX", x:DIAG_ROT.CX[0], y:DIAG_ROT.CX[1] }
     ].forEach(function(lb){
       var t = document.createElementNS(DIAG_NS,"text");
       t.setAttribute("x", lb.x); t.setAttribute("y", lb.y);
       t.setAttribute("text-anchor", "middle");
       t.setAttribute("font-family","Georgia, serif"); t.setAttribute("font-weight","700");
-      t.setAttribute("font-size","17"); t.setAttribute("style","fill:#2f5d5a;");
+      t.setAttribute("font-size","20"); t.setAttribute("style","fill:#2f5d5a;");
       t.textContent = lb.txt;
       diagSvg.appendChild(t);
     });
@@ -5871,7 +5924,7 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ fc:'tec-fc' } };   // FC só ap
     }
     var massaTxt = massa ? "massa de " + String(massa).replace(".", ",") + " mg e " : ""; // vírgula decimal (campo <input type=number> sempre entrega ponto)
     var percentilTxt = percentil !== "" ? ", equivalente ao percentil " + outNum(percentil) + " do estudo MESA." : ".";
-    return "Calcificação arterial coronariana com " + massaTxt + "escore de Agatston de " + fmtInt(total) + percentilTxt;
+    return "Calcificação coronariana com " + massaTxt + "escore de Agatston de " + fmtInt(total) + percentilTxt;   // 0.12.12 (item 13a, redação do Murilo)
   }
 
   // Técnica: monta o texto combinado (Tomógrafo + Contraste + Medicações + texto livre) para
@@ -5975,8 +6028,8 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ fc:'tec-fc' } };   // FC só ap
   // Frase com "___" ou opções "a/b/c" entra como está (o laudo já acusa lacuna aberta). Montado a cada troca de tipo de exame e recalculado no render().
   function conclMenuFixo() { return [
     { grupo: "Escore de cálcio", escore: true, itens: [
-      "Ausência de calcificações coronarianas com escore de Agatston de ZERO.",
-      "Calcificações coronárias escore de Agatston de ___ (equivalente ao percentil ___).",
+      "Ausência de calcificação arterial coronariana (escore de Agatston zero).",
+      "Calcificação arterial coronariana [discreta/moderada/extensa] (escore de Agatston de ___, percentil ___).",
       IMPRESSAO_OPCOES[0], IMPRESSAO_OPCOES[1], IMPRESSAO_OPCOES[2],
       "Esta quantidade de cálcio é maior que a esperada para as pessoas do mesmo sexo e idade, aumentando o risco de eventos coronarianos estimado pelos demais fatores de risco." ] },
     { grupo: "Coronárias — frase geral", cor: true, itens: [
@@ -6262,7 +6315,7 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ fc:'tec-fc' } };   // FC só ap
     for (var i = 0; i < A.anoms; i++) { var la = "Origem anômala " + VASO_FRASE[vk].de + "."; if (A.extrasLinhas.indexOf(la) < 0) A.extrasLinhas.push(la); }
     if (A.hrp && !altas.length) A.extrasLinhas.push(DIAG_VESSEL_NOME_CONCLUSAO[vk](diagDominancia) + " com características de placa de alto risco.");
     A.extras.forEach(function (l) { A.extrasLinhas.push(l); });
-    A.anomalia = A.pontes.length > 0 || A.anoms > 0;
+    A.anomalia = A.anoms > 0;   // 0.12.12 (item 14): a ponte miocárdica não tira "com origem e curso normais" (só a origem anômala); a linha da ponte continua
     return A;
   }
   function coronariasEstado() {
@@ -6277,13 +6330,15 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ fc:'tec-fc' } };   // FC só ap
     return est;
   }
   // ---------- Escore de cálcio (R2: interpretação automática pelo percentil) ----------
-  var FRASE_ESCORE_ZERO = "Ausência de calcificações coronarianas com escore de Agatston de ZERO.";
+  // 0.12.12 (item 13b): categoria em uma palavra, no vocabulário do CAC (sem frase de risco): 1–99 discreta, 100–299 moderada, ≥ 300 extensa
+  var FRASE_ESCORE_ZERO = "Ausência de calcificação arterial coronariana (escore de Agatston zero).";
   function percentilNumero() { var p = val("percentil").trim().replace(",", "."); return p !== "" && !isNaN(Number(p)) ? Number(p) : null; }
   function escoreLinhasConclusao(est) {
     if (semCacSaida()) return [];   // sem CAC (ou Somente Aorta): o escore não entra
     var total = num("escore-total") || 0, p = percentilNumero(), L = [];
     if (total > 0) {
-      L.push("Calcificações coronárias escore de Agatston de " + fmtInt(total) + (p !== null ? " (equivalente ao percentil " + outNum(val("percentil").trim()) + ")" : "") + ".");
+      var cat = total >= 300 ? "extensa" : total >= 100 ? "moderada" : "discreta";
+      L.push("Calcificação arterial coronariana " + cat + " (escore de Agatston de " + fmtInt(total) + (p !== null ? ", percentil " + outNum(val("percentil").trim()) : "") + ").");
     } else {
       if (est.leve || est.minima || est.livres) L.push(FRASE_ESCORE_ZERO);   // a frase geral das coronárias não diz "sem calcificações" nesses casos
     }
@@ -6296,7 +6351,7 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ fc:'tec-fc' } };   // FC só ap
     if (est.minima) resto = "com placas sem obstrução luminal significativa.";
     else if (!semCacSaida() && total <= 0) resto = "sem calcificações ou lesões coronarianas epicárdicas.";
     else resto = "sem lesões epicárdicas obstrutivas.";
-    return [(est.anom ? "Artérias coronárias" : "Artérias coronárias com origem e curso normais,") + " " + resto];   // R3: ponte/origem anômala tiram só "com origem e curso normais"
+    return [(est.anom ? "Artérias coronárias" : "Artérias coronárias com origem e curso normais,") + " " + resto];   // R3: origem anômala tira só "com origem e curso normais" (0.12.12: a ponte não)
   }
   // ---------- Revascularização (R5: ponte, stent e enxerto arterial entram sempre) ----------
   function analisaRevasc() {
@@ -7470,6 +7525,7 @@ function dataParaNomeArquivo(){
     // Escore total / percentil MESA: procurados no texto inteiro — mais confiável na 1a linha auto-gerada
     // da Conclusão ("Calcificações coronárias escore de Agatston de X (equivalente ao percentil Y).".
     var scoreMatch = rawText.match(/Calcificações coronárias escore de Agatston de\s*([\d.,]+|ZERO)\s*\(equivalente ao percentil\s*(\d+|XX)\)/i)
+      || rawText.match(/\(escore de Agatston de\s*([\d.,]+),\s*percentil\s*(\d+)\)/i)   // 0.12.12: Conclusão nova
       || rawText.match(/escore de Agatston(?: de)?\s*([\d.,]+|ZERO)(?:,\s*equivalente ao percentil\s*(\d+))?/i);
     if (scoreMatch) {
       setVal("escore-total", /^zero$/i.test(scoreMatch[1]) ? "0" : ctcParseIntStr(scoreMatch[1]));

@@ -1,5 +1,5 @@
 CardioReporter — gerador de laudos de exames de imagem cardiovascular
-Versão: ECO, ETE, STR e RMC 0.12.11 · CAC, CTC e TAVI 0.12.2 (14/12/2026)
+Versão: os 7 exames 0.12.12 (14/12/2026)
 Contato: cardioreporter@gmail.com
 
 CONTEÚDO DESTA PASTA
