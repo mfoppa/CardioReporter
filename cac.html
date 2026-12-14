@@ -241,7 +241,7 @@ body{ padding-bottom:96px; }
   var m=/^\s*([A-Z]{2,5})\s+—/.exec(document.title||''), SG=m?m[1]:'', COR=CORES[SG]||'#4a5568';
   window.CR_SIGLA=SG;
   var im=document.querySelectorAll('img.mh-logo'); for(var i=0;i<im.length;i++){ im[i].src=LOGO; im[i].alt='CardioReporter'; }
-  var porTxt=function(){ var sub=document.querySelectorAll('.mh-sub'); for(var j=0;j<sub.length;j++) sub[j].innerHTML='por Murilo Foppa &copy;2026 (cardioreporter@gmail.com)'; };
+  var porTxt=function(){ var sub=document.querySelectorAll('.mh-sub'); for(var j=0;j<sub.length;j++) sub[j].innerHTML='&copy;2026 Murilo Foppa · cardioreporter@gmail.com<br><span style="font-size:.88em;color:#6b7378">Versão em teste, não destinada a uso clínico · cópia, redistribuição ou modificação só com permissão do autor</span>';   /* 0.12.1: direitos provisórios (até a licença definitiva); 0.12.3: duas linhas, sem "uso pessoal autorizado" (ambíguo com a faixa de uso clínico) */ };
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',porTxt); else porTxt();
   if(!SG) return;
   // Ícone da aba: quadrado na cor do exame com a sigla em branco.
@@ -261,8 +261,7 @@ body{ padding-bottom:96px; }
 </script>
   <div style="text-align:center;">
     <p class="mh-title">Gerador de Laudos</p>
-    <p class="mh-warn">* USO EXCLUSIVO — NÃO AUTORIZADO PARA USO CLÍNICO *</p>
-    <p class="mh-sub">por Murilo Foppa &copy;2026 (cardioreporter@gmail.com)</p>
+    <p class="mh-sub">&copy;2026 Murilo Foppa · cardioreporter@gmail.com<br><span style="font-size:.88em;color:#6b7378">Versão em teste, não destinada a uso clínico · cópia, redistribuição ou modificação só com permissão do autor</span></p>
   </div>
 </div>
 
@@ -1502,6 +1501,7 @@ function motorLinhas(f, modo){
 // Refaz as linhas de cada fonte. Roda após qualquer alteração do formulário (silencioso = sem aviso na tela).
 function motorRessincroniza(silencioso){
   var imp = motorImp(); if (!imp || __motorOcupado) return;
+  if (typeof crGerarBloqueia === 'function' && crGerarBloqueia('conclusao')) return;   // 0.12.2-teste: fluxo "Gerar" do ECO (Conclusão só no clique)
   if (typeof crLimitado === 'function' && crLimitado()) return;   // 0.11.7: "Exame limitado/texto livre" = Conclusão em texto livre (nada entra sozinho)
   __motorOcupado = true;
   try {
@@ -1924,8 +1924,27 @@ var SESSAO = (function(){
     sr.title = 'Computador público: nada desta aba é guardado neste computador (rascunho, lista, pasta, preferências).';
     sr.addEventListener('click', function(){ if (SR) escolhaSR(); else ligarSR(); });
     esq.appendChild(sr);
-    Array.prototype.slice.call(barra.children).forEach(function(x){ if (x !== esq && x.id !== 'btnAjudaManual' && /^(BUTTON|SPAN|DIV)$/.test(x.tagName)) esq.appendChild(x); });   // ferramentas do exame (ex.: Medir CAC no DICOM)
+    Array.prototype.slice.call(barra.children).forEach(function(x){ if (x !== esq && x.id !== 'btnAjudaManual' && x.id !== 'btnAvisoUso' && /^(BUTTON|SPAN|DIV)$/.test(x.tagName)) esq.appendChild(x); });   // ferramentas do exame (ex.: Medir CAC no DICOM)
     barra.classList.add('cr-barra-topo');
+  }
+  // 0.12.1: texto do Aviso de uso (o mesmo do manual, do LEIA-ME do zip e da página de rosto). Nada disso entra no texto, RTF ou PDF do laudo.
+  var AVISO_USO_HTML = '<b style="font-size:15px">Aviso de uso — CardioReporter</b>' +
+    '<p style="margin:8px 0"><b>Versão em teste, não destinada a uso clínico.</b> O CardioReporter é uma ferramenta de apoio à redação de laudos de exames de imagem cardiovascular. Não é um dispositivo médico certificado e não substitui a avaliação do médico.</p><ul style="margin:6px 0 8px 18px;padding:0">' +
+    '<li>As frases, classificações e conclusões são sugestões geradas a partir dos dados digitados. O médico que assina o laudo é responsável por revisar, editar e validar todo o conteúdo.</li>' +
+    '<li>Os valores de referência e pontos de corte seguem diretrizes publicadas, citadas nas Referências técnicas, e devem ser conferidos pelo usuário.</li>' +
+    '<li>Os dados do paciente ficam neste computador, no navegador, e não são enviados pela internet. Em computadores compartilhados, use o modo sem rastro.</li>' +
+    '<li>Fornecido como está, sem garantia de qualquer tipo; o uso é de responsabilidade do usuário.</li>' +
+    '<li>Desenvolvido por Murilo Foppa, com implementação assistida por inteligência artificial (Claude, Anthropic), sob especificação e validação do autor.</li>' +
+    '<li>©2026 Murilo Foppa. Cópia, redistribuição ou modificação só com permissão do autor. Contato: cardioreporter@gmail.com</li></ul>';
+  function avisoUso(){
+    var o = document.getElementById('aviso-uso'); if (o) { o.remove(); return; }
+    o = document.createElement('div'); o.id = 'aviso-uso';
+    o.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:99999;display:flex;align-items:center;justify-content:center';
+    o.innerHTML = '<div role="dialog" aria-label="Aviso de uso" style="background:#fff;max-width:560px;margin:16px;padding:18px 22px;border-radius:8px;font-size:13px;line-height:1.5;color:#23292c;max-height:88vh;overflow:auto">' +
+      AVISO_USO_HTML + '<p style="margin:8px 0;font-size:11.5px;color:#5b6367">Versão ' + ((typeof versaoDoArquivo === 'function') ? versaoDoArquivo() : '') + '</p>' +
+      '<button type="button" class="btn secondary" id="aviso-uso-fechar">Fechar</button></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click', function(ev){ if (ev.target === o || ev.target.id === 'aviso-uso-fechar') o.remove(); });
   }
   function botaoAjuda(){
     var nv = document.getElementById('btnNovoLaudo'); if (!nv || document.getElementById('btnAjudaManual')) return;
@@ -1934,6 +1953,11 @@ var SESSAO = (function(){
     var b = document.createElement('button'); b.type = 'button'; b.className = 'btn secondary'; b.id = 'btnAjudaManual'; b.textContent = '? Ajuda';
     b.title = 'Abre o manual de uso deste exame';
     barra.appendChild(b);   // 0.11.1: sozinha à direita da barra (margin-left:auto no CSS)
+    // 0.12.1: "⚠ Aviso de uso" ao lado do "? Ajuda" (discreto; sem janela automática e sem aceite). O texto não entra no laudo.
+    var av = document.createElement('button'); av.type = 'button'; av.className = 'btn secondary'; av.id = 'btnAvisoUso'; av.textContent = '⚠ Aviso';   // rótulo curto: a barra do CAC/RMC/ECO (782 px) não comporta '⚠ Aviso de uso' numa linha
+    av.title = 'Aviso de uso: limitações, responsabilidade, privacidade e direitos';
+    barra.appendChild(av);
+    av.addEventListener('click', function(ev){ ev.stopPropagation(); avisoUso(); });
     function curta(){
       var o = document.getElementById('ajuda-curta'); if (o) { o.remove(); return; }
       o = document.createElement('div'); o.id = 'ajuda-curta';
@@ -1943,7 +1967,7 @@ var SESSAO = (function(){
         '<p style="margin:8px 0"><b>Atalhos:</b> Ctrl+Shift+C copia · Ctrl+S salva o RTF · Ctrl+Shift+R abre Laudos.</p>' +
         '<p style="margin:8px 0;color:#8c1d18;font-weight:700">Revisar manualmente o laudo na plataforma clínica final.</p>' +
         '<p style="margin:8px 0"><a href="' + url + '" target="_blank" rel="noopener">Abrir o manual completo</a></p>' +
-        '<p style="margin:8px 0;font-size:11px;color:#5b6367">por Murilo Foppa ©2026 (cardioreporter@gmail.com)</p>' +
+        '<p style="margin:8px 0;font-size:11px;color:#5b6367">©2026 Murilo Foppa · cardioreporter@gmail.com. Versão em teste, não destinada a uso clínico; cópia, redistribuição ou modificação só com permissão do autor. Veja também “⚠ Aviso”.</p>' +
         '<button type="button" class="btn secondary" id="ajuda-fechar">Fechar</button></div>';
       document.body.appendChild(o);
       o.addEventListener('click', function(ev){ if (ev.target === o || ev.target.id === 'ajuda-fechar') o.remove(); });
@@ -1975,7 +1999,11 @@ var SESSAO = (function(){
       av.textContent = '* REVISAR MANUALMENTE O LAUDO NA PLATAFORMA CLINICA FINAL *';
       if (slot && slot.parentNode) slot.parentNode.insertBefore(av, slot); else w.appendChild(av);
     }
-    Array.prototype.forEach.call(document.querySelectorAll('[data-sessao-opc]'), function(x){ w.appendChild(x); });
+    // 0.12.1: as caixas do exame ([data-sessao-opc]: Interesse educativo, Laudo incompleto, Laudo revisado) vão para a MESMA linha dos botões
+    // (Copy&Paste · Salvar PDF · ☐ … · ☐ … · ☐ …); "Salvar o RTF ao copiar" e os atalhos continuam na linha de baixo.
+    var tb = b.parentElement;
+    if (tb){ tb.style.display = 'flex'; tb.style.flexWrap = 'wrap'; tb.style.alignItems = 'center'; tb.style.rowGap = '6px'; }
+    Array.prototype.forEach.call(document.querySelectorAll('[data-sessao-opc]'), function(x){ (tb || w).appendChild(x); });
     var cb = w.querySelector('input'); cb.checked = salvarAoCopiarLigado();
     cb.addEventListener('change', function(ev){ ev.stopPropagation(); if (cb.checked) d(K_SALVAR_AO_COPIAR); else s(K_SALVAR_AO_COPIAR, '0'); avisa(cb.checked ? 'A partir de agora o RTF é salvo junto com o Copy&Paste.' : 'Com a opção desligada, o RTF só é salvo com Ctrl+S ou pelo painel Laudos.'); });
     var barra = b.parentElement; if (barra && barra.parentNode) barra.parentNode.insertBefore(w, barra.nextSibling);
@@ -2090,6 +2118,7 @@ var SESSAO = (function(){
       '.cr-barra-topo #btnSemRastro.btn{background:#fff;color:#4a4560;border-color:#8b7fd6}',
       'body.cr-semrastro .cr-barra-topo #btnSemRastro.btn{background:#26232e;color:#f3f0fa;border-color:#26232e}',
       '.cr-barra-topo #btnAjudaManual.btn{margin-left:auto;background:#fff;color:#637083;border-color:#dfe5ec}',
+      '.cr-barra-topo #btnAvisoUso.btn{margin-left:4px;padding-left:7px;padding-right:7px;background:#fff;color:#7b8594;border-color:#e3e7ec;font-weight:500}',
       /* 0.11.1: modo sem rastro */
       '#cr-sr-faixa{position:sticky;top:0;z-index:9000;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#26232e;color:#f3f0fa;padding:8px 16px;font-size:13px;border-bottom:3px solid #8b7fd6}',
       '#cr-sr-faixa b{letter-spacing:.03em}#cr-sr-faixa .cr-sr-d{color:#cfc8f0}#cr-sr-faixa .cr-sr-d b{color:#fff}',
@@ -2127,8 +2156,8 @@ var SESSAO = (function(){
     var n = ativos().length, mo = outrosPend().length;
     var bl = document.getElementById('btnLaudos');
     if (bl){
-      bl.textContent = '🗂 Laudos (rascunhos)';   // 0.11.1: rótulo fixo; as contagens ficam na dica
-      bl.title = 'Laudos deste navegador (' + n + ' deste exame' + (mo ? ', +' + mo + ' pendente(s) em outros exames' : '') + '): retomar, abrir ou colar um laudo, salvar vários de uma vez e descartar (Ctrl+Shift+R).';
+      bl.textContent = '🗂 Rascunhos neste computador';   // 0.12.1 (antes "🗂 Laudos (rascunhos)"): deixa claro onde ficam os rascunhos; as contagens ficam na dica
+      bl.title = 'Rascunhos guardados só neste navegador, neste computador. Não são enviados pela internet. Em computador compartilhado, use 🕶 Sem rastro.\n(' + n + ' deste exame' + (mo ? ', +' + mo + ' pendente(s) em outros exames' : '') + ' · retomar, abrir ou colar um laudo, salvar vários de uma vez e descartar · Ctrl+Shift+R)';
       bl.setAttribute('data-n', n); bl.setAttribute('data-mo', mo);
       if (!bl.__sr){ bl.__sr = 1; bl.addEventListener('click', function(){ gerenciar(); }); }
     }
@@ -2509,7 +2538,7 @@ var SESSAO = (function(){
   }
   function desenhaM(){
     if (!ovM) return;
-    var cab = '<div class="segid-modal sr-md" role="dialog" aria-modal="true" aria-label="Laudos"><div class="sr-hd"><span style="font-size:20px">🗂</span><h3>Laudos · ' + esc(sigla()) + '</h3>';
+    var cab = '<div class="segid-modal sr-md" role="dialog" aria-modal="true" aria-label="Laudos"><div class="sr-hd"><span style="font-size:20px">🗂</span><h3>Rascunhos neste computador · ' + esc(sigla()) + '</h3>';
     if (pend){
       ovM.innerHTML = cab + '</div><div class="sr-cf"><p>' + pend.msg + '</p>' + (pend.lista ? '<ul class="sr-cf-l">' + pend.lista.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') +
         '<div class="bt">' + (pend.so ? '' : '<button type="button" class="segid-btn" data-n="1">' + esc(pend.nao || 'Cancelar') + '</button>') +
@@ -2809,7 +2838,7 @@ try{ window.SESSAO = SESSAO; }catch(e){}   // 0.3.1: também como global (em exa
 // "laudo_cac_v0.1.0.html" → "v0.1.0"; "laudo_cac_v0.1.0 (1).html" → "v0.1.0"; nomes antigos: "laudo_cac_v19.html" → "v19"; "laudo_rmc_v22_1.html" → "v22.1".
 // 0.10.3: preenchida pelo montar.js; vale mesmo que o arquivo seja renomeado (ex.: rmc.html no GitHub Pages)
 function versaoDoArquivo(){
-  var CR_VERSAO = '0.12.0';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
+  var CR_VERSAO = '0.12.2';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
   if (CR_VERSAO.indexOf('@@') < 0) return 'v' + CR_VERSAO;
   try {
     var nome = (document.location.pathname || '').split('/').pop() || '';
@@ -5066,9 +5095,7 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{} };
 
     let demo = [
       val("h-data") ? "Data: " + escapeHtml(val("h-data")) : null,
-      val("h-peso") ? escapeHtml(numSaida(val("h-peso"))) + " kg" : null,
-      val("h-altura") ? escapeHtml(numSaida(val("h-altura"))) + " cm" : null,
-      val("h-sc") ? "SC " + escapeHtml(val("h-sc")) + " m²" : null
+      val("h-sc") ? "SC: " +   /* 0.12.1: só a SC */ escapeHtml(val("h-sc")) + " m²" : null
     ].filter(Boolean).join(" &middot; ");
 
     let tce = num("v-tce") || 0, da = num("v-da") || 0, cx = num("v-cx") || 0, cd = num("v-cd") || 0;
@@ -5638,7 +5665,7 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{} };
 })();
 </script>
 <script>
-/* ==COMMON:folha== (idêntico nos 6; texto final em "folha": aba "Laudo", papel creme, travado por padrão + linha de estado) */
+/* ==COMMON:folha== (idêntico nos 7; 0.12.1 layout B (folha sobre a mesa); texto final em "folha": aba "Laudo", papel creme, travado por padrão + linha de estado) */
 (function () {
   var ta = document.getElementById('finalText'), flag = document.getElementById('finalText-flag'), rest = document.getElementById('btnAtualizarLaudo');
   if (!ta || !flag || !rest || !ta.parentNode || ta.parentNode.classList.contains('fl-page')) return;
@@ -5656,10 +5683,17 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{} };
     '.fl-btn:hover{background:var(--accent);color:#fff}',
     '.fl-lk{font:inherit;font-size:11px;font-weight:400;color:var(--accent);background:none;border:0;cursor:pointer;text-decoration:underline;padding:0 0 0 6px}',
     '.fl-det{flex-basis:100%;font-size:11px;color:var(--ink-soft);line-height:1.5}',
-    '.fl-well{background:#fff;border:0;border-radius:6px;padding:22px 0 18px}',
-    '.fl-page{position:relative;max-width:660px;margin:0 auto;background:#fff;border:1px solid #cfc9bb;box-shadow:none;padding:26px 34px 22px}',
-    '.fl-page.pg-aj{box-shadow:inset 5px 0 0 #d4b52a}',
-    '.fl-page.pg-de{box-shadow:inset 5px 0 0 #c98a00}',
+    // 0.12.1 (opção B do mockup do Laudo final): folha A4 sobre a "mesa" cinza-claro, linha verde no topo; status e "Ajustar texto" acima da folha
+    '.fl-well{background:#eceae4;border:0;border-radius:8px;padding:14px 16px 26px}',
+    '.fl-well .fl-stat{max-width:660px;margin:0 auto 10px}',
+    '.fl-page{position:relative;max-width:660px;margin:0 auto;background:#fff;border:0;border-top:4px solid var(--accent);box-shadow:0 1px 2px rgba(0,0,0,.08),0 8px 24px rgba(0,0,0,.10);padding:30px 38px 26px}',
+    '#txtPanel .tabs{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;gap:0;border-bottom:1px solid var(--line);margin-bottom:12px}',
+    '#txtPanel .tabs .tab{border:0!important;border-radius:0!important;margin:0!important;background:#fff;color:var(--ink-soft);padding:6px 14px;font-weight:600}',
+    '#txtPanel .tabs .tab.on{background:var(--accent);color:#fff}',
+    '#panePdf #pdfPreview{background:#eceae4;border-radius:8px;padding:16px}',
+    '#panePdf #pdfPreview > *{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08),0 8px 24px rgba(0,0,0,.10);border-top:4px solid var(--accent)}',
+    '.fl-page.pg-aj{box-shadow:inset 5px 0 0 #d4b52a,0 8px 24px rgba(0,0,0,.10)}',
+    '.fl-page.pg-de{box-shadow:inset 5px 0 0 #c98a00,0 8px 24px rgba(0,0,0,.10)}',
     '.fl-page.pg-unl{box-shadow:0 0 0 2px var(--accent)}',
     '.fl-page.pg-unl.pg-aj{box-shadow:inset 5px 0 0 #d4b52a,0 0 0 2px var(--accent)}',
     '.fl-page.pg-unl.pg-de{box-shadow:inset 5px 0 0 #c98a00,0 0 0 2px var(--accent)}',
@@ -5682,7 +5716,7 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{} };
   var page = document.createElement('div'); page.className = 'fl-page';
   var ribbon = document.createElement('span'); ribbon.className = 'fl-ribbon'; ribbon.textContent = 'Modo ajuste — mudanças só neste texto';
   var chip = document.createElement('button'); chip.type = 'button'; chip.className = 'fl-chip';
-  ta.parentNode.insertBefore(stat, ta); ta.parentNode.insertBefore(well, ta);
+  ta.parentNode.insertBefore(well, ta); well.appendChild(stat);   // 0.12.1: status dentro da mesa, acima da folha
   page.appendChild(ribbon); page.appendChild(chip); page.appendChild(ta); well.appendChild(page);
   flag.classList.add('fl-hide'); rest.classList.add('fl-hide');   // o estado passa a ser mostrado na linha acima da folha (os originais seguem no DOM, usados pelo restante do código)
 
@@ -5848,11 +5882,15 @@ function crFerramentas(cfg){
     });
     if (semSvg.length){
       var sp = document.createElement('div'); sp.className = 'cr-pn-sep'; cols.appendChild(sp);
-      var co = document.createElement('div'); co.className = 'cr-pn-col'; cols.appendChild(co);
-      semSvg.forEach(function(b){ var bt = botao(b); co.appendChild(bt.el); syncs.push(function(){ bt.sync(ligado(b)); }); });
+      // 0.12.1: cada botão sem miniatura na sua própria coluna, na mesma linha dos botões com miniatura (antes: empilhados numa coluna só)
+      semSvg.forEach(function(b){ var co = document.createElement('div'); co.className = 'cr-pn-col'; cols.appendChild(co); var bt = botao(b); co.appendChild(bt.el); syncs.push(function(){ bt.sync(ligado(b)); }); });
     }
     antes.parentNode.insertBefore(pn, antes);
-    var cs = getComputedStyle(antes); pn.style.maxWidth = cs.maxWidth; pn.style.marginLeft = cs.marginLeft === '0px' ? '' : 'auto'; pn.style.marginRight = pn.style.marginLeft; pn.style.marginTop = '18px'; pn.style.boxSizing = 'border-box';
+    // 0.12.11: largura e centralização copiadas do quadro da Conclusão — refeitas quando a janela muda de tamanho (antes, só na abertura: aberto em janela
+    // estreita e depois alargado, o Resumo ficava encostado à esquerda)
+    var alinha = function(){ var cs = getComputedStyle(antes); pn.style.maxWidth = cs.maxWidth; pn.style.marginLeft = cs.marginLeft === '0px' ? '' : 'auto'; pn.style.marginRight = pn.style.marginLeft; };
+    pn.style.marginTop = '18px'; pn.style.boxSizing = 'border-box'; alinha();
+    var tmA = null; window.addEventListener('resize', function(){ clearTimeout(tmA); tmA = setTimeout(alinha, 80); });
   }
   var tmr = null;
   crFerrSync = function(){ syncs.forEach(function(f){ f(); }); };

@@ -1,0 +1,25 @@
+CardioReporter — gerador de laudos de exames de imagem cardiovascular
+Versão: ECO, ETE, STR e RMC 0.12.11 · CAC, CTC e TAVI 0.12.2 (14/12/2026)
+Contato: cardioreporter@gmail.com
+
+CONTEÚDO DESTA PASTA
+- cac.html, ctc.html, eco.html, ete.html, rmc.html, str.html, tavi.html: os laudos (abra no Chrome ou no Edge).
+- manual_de_uso_<exame>.html e referencia_tecnica_<exame>.html: manual e referências técnicas de cada exame
+  (mantenha na mesma pasta dos laudos para o botão "? Ajuda" funcionar).
+- cardioreporter_icone.png: ícone da prévia dos links.
+
+AVISO DE USO
+Versão em teste, não destinada a uso clínico.
+O CardioReporter é uma ferramenta de apoio à redação de laudos de exames de imagem cardiovascular. Não é um
+dispositivo médico certificado e não substitui a avaliação do médico.
+- As frases, classificações e conclusões são sugestões geradas a partir dos dados digitados. O médico que assina
+  o laudo é responsável por revisar, editar e validar todo o conteúdo.
+- Os valores de referência e pontos de corte seguem diretrizes publicadas, citadas nas Referências técnicas, e
+  devem ser conferidos pelo usuário.
+- Os dados do paciente ficam neste computador, no navegador, e não são enviados pela internet. Em computadores
+  compartilhados, use o modo sem rastro.
+- Fornecido como está, sem garantia de qualquer tipo; o uso é de responsabilidade do usuário.
+- Desenvolvido por Murilo Foppa, com implementação assistida por inteligência artificial (Claude, Anthropic),
+  sob especificação e validação do autor.
+- ©2026 Murilo Foppa. Cópia, redistribuição ou modificação só com permissão do autor.
+  Contato: cardioreporter@gmail.com

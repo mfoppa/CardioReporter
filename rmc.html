@@ -370,6 +370,8 @@ body.sem-ref .ref-pill, body.sem-ref .ref-inline{ display:none !important; }
   .pv-table{ width:66%; margin:0 auto; background:#faf8f3; border-radius:4px; padding:6px 0; font-size:10px; }
   .pv-group-header{ padding:7px 12px 2px; font-weight:700; font-size:10.5px; break-inside:avoid; page-break-inside:avoid; break-after:avoid; page-break-after:avoid; }
   .pv-row{ display:grid; grid-template-columns:56% 20% 24%; align-items:start; padding:2px 6px; break-inside:avoid; page-break-inside:avoid; }
+  .pv-row.pv-row4{ grid-template-columns:44% 16% 16% 24%; }   /* 0.12.1: ventrículos com a coluna "indexado" */
+  .pv-idx{ text-align:left; font-weight:700; white-space:nowrap; color:#3d4649; }
  /* só o limite do normal */
   .pv-ruler-legend{ width:66%; margin:4px auto 0; font-size:8px; color:#9a9992; text-align:center; }
   .pv-cite{ width:66%; margin:4px auto 0; font-size:10px; color:#9a9992; font-style:italic; text-align:right; line-height:1.4; white-space:nowrap; }
@@ -431,6 +433,35 @@ textarea.autogrow.ed-ok{ box-shadow: inset 4px 0 0 #8fae5e; }
 .stale-box .btn{ margin-left:8px; padding:3px 10px; font-size:12px; }
 .edited-flag-cac.stale{ color:#8a3a00; font-weight:700; }
 @media print{ .stale-box{ display:none !important; } }
+  /* ==COMMON:css-pdf-eco== (ECO, ETE, STR; PDF V2 das Medidas — 0.12.4/0.12.6 no ECO; bloco comum desde 0.12.9-teste3, item 70) */
+  /* 0.12.4 (itens 40, 44, 47, 48): tabela com a coluna "Indexado", bloco "Análise segmentar e valvar", referências, texto do hospital e rodapé */
+  .pv-table4{ width:92%; margin:0 auto; background:#faf8f3; border-radius:4px; padding:6px 0; font-size:10px; }
+  .pv-row4{ display:grid; grid-template-columns:44% 15% 15% 26%; align-items:start; padding:1px 6px; break-inside:avoid; page-break-inside:avoid; }
+  .pv-row4 .pv-name{ text-align:right; padding-right:8px; } .pv-row4 .pv-value{ font-weight:700; } .pv-row4 .pv-idx{ font-weight:700; color:#1f4f47; }
+  .pv-row4.pv-cab > div{ font-size:8px; color:#23282b; font-weight:600; }
+  /* 0.12.6 (itens 61–63): tudo no tom dos rótulos; o valor de referência em negrito, o outro sem; Valor e Indexado centralizados; "Medidas" no canto */
+  .pv-row4 .pv-value, .pv-row4 .pv-idx{ text-align:center; color:#23282b; }
+  .pv-row4 .pv-sec, .pv-row4 .pv-idx small.pv-sec{ font-weight:400; color:#23282b; }
+  .pv-row4.pv-cab{ align-items:end; } .pv-row4.pv-cab > div{ line-height:1; padding-bottom:1px; }
+  .pv-row4.pv-cab > .pv-cab-tit{ text-align:left; font-size:10.5px; font-weight:700; padding-left:6px; }
+  .pv-table4 .pv-tick span, .pv-table4 .pv-ref-text, .pv-ref-orig{ color:#23282b; } .pv-ref-orig{ font-weight:400; }
+  .pv-ruler-legend{ color:#23282b; }
+  .pv-grupo{ break-inside:avoid; page-break-inside:avoid; }
+  .pv-idx small{ display:block; font-weight:600; font-size:8px; }
+  .pv-asv{ border:1px solid #e3dcc6; background:#fbfaf5; border-radius:6px; padding:6px 10px; margin:8px auto 0; width:92%; box-sizing:border-box; break-inside:avoid; page-break-inside:avoid; }
+  .pv-asv-t{ font-size:8.5px; font-weight:700; color:#6d5f2e; text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px; }
+  .pv-asv-cols{ display:flex; gap:10px; align-items:flex-start; flex-wrap:wrap; }
+  .pv-asv-c{ border:1px solid #e3dcc6; border-radius:6px; background:#fff; padding:5px 8px; text-align:center; font-size:9px; min-width:96px; }
+  .pv-asv-c b{ display:block; font-size:9px; font-weight:600; color:#333; margin-bottom:2px; }
+  .pv-asv .pv-bullseye-wrap svg{ width:78px; height:78px; } .pv-asv .pv-bullseye-title{ font-size:9px; }
+  .pv-fim{ margin-top:18px; break-inside:avoid; page-break-inside:avoid; }
+  .pv-refs{ font-size:8px; color:#9a9992; text-align:center; }
+  .pv-hosp{ margin-top:5px; border:1px solid #d8e3df; background:#f4f8f6; border-radius:5px; padding:5px 9px; font-size:9px; color:#33433f; }
+  .pv-rodape{ display:flex; justify-content:space-between; gap:10px; font-size:7.5px; color:#8a8f93; border-top:1px solid #e5e5e5; padding-top:3px; margin-top:10px; }
+  table.pv-pg{ width:100%; border-collapse:collapse; } table.pv-pg > tbody > tr > td, table.pv-pg > tfoot > tr > td{ padding:0; }
+  /* ==/COMMON:css-pdf-eco== */
+
+.pv-bseg{ display:flex; flex-wrap:nowrap; justify-content:center; align-items:flex-start; gap:6px; width:92%; margin:8px auto 0; padding:6px 0; background:#faf8f3; border-radius:4px; break-inside:avoid; page-break-inside:avoid; }
 </style>
 </head>
 <body>
@@ -449,7 +480,7 @@ textarea.autogrow.ed-ok{ box-shadow: inset 4px 0 0 #8fae5e; }
   var m=/^\s*([A-Z]{2,5})\s+—/.exec(document.title||''), SG=m?m[1]:'', COR=CORES[SG]||'#4a5568';
   window.CR_SIGLA=SG;
   var im=document.querySelectorAll('img.mh-logo'); for(var i=0;i<im.length;i++){ im[i].src=LOGO; im[i].alt='CardioReporter'; }
-  var porTxt=function(){ var sub=document.querySelectorAll('.mh-sub'); for(var j=0;j<sub.length;j++) sub[j].innerHTML='por Murilo Foppa &copy;2026 (cardioreporter@gmail.com)'; };
+  var porTxt=function(){ var sub=document.querySelectorAll('.mh-sub'); for(var j=0;j<sub.length;j++) sub[j].innerHTML='&copy;2026 Murilo Foppa · cardioreporter@gmail.com<br><span style="font-size:.88em;color:#6b7378">Versão em teste, não destinada a uso clínico · cópia, redistribuição ou modificação só com permissão do autor</span>';   /* 0.12.1: direitos provisórios (até a licença definitiva); 0.12.3: duas linhas, sem "uso pessoal autorizado" (ambíguo com a faixa de uso clínico) */ };
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',porTxt); else porTxt();
   if(!SG) return;
   // Ícone da aba: quadrado na cor do exame com a sigla em branco.
@@ -469,8 +500,7 @@ textarea.autogrow.ed-ok{ box-shadow: inset 4px 0 0 #8fae5e; }
 </script>
   <div style="text-align:center;">
     <p class="mh-title">Gerador de Laudos</p>
-    <p class="mh-warn">* USO EXCLUSIVO — NÃO AUTORIZADO PARA USO CLÍNICO *</p>
-    <p class="mh-sub">por Murilo Foppa &copy;2026 (cardioreporter@gmail.com)</p>
+    <p class="mh-sub">&copy;2026 Murilo Foppa · cardioreporter@gmail.com<br><span style="font-size:.88em;color:#6b7378">Versão em teste, não destinada a uso clínico · cópia, redistribuição ou modificação só com permissão do autor</span></p>
   </div>
 </div>
 
@@ -797,7 +827,7 @@ textarea.autogrow.ed-ok{ box-shadow: inset 4px 0 0 #8fae5e; }
     </div>
     <label data-sessao-opc style="cursor:pointer; margin-left:18px; font-size:12px; color:#5b6367;"><input type="checkbox" autocomplete="off" id="marca-educativo" style="width:auto; vertical-align:middle;"> Interesse educativo</label>
     <label data-sessao-opc style="cursor:pointer; margin-left:18px; font-size:12px; color:#5b6367;" title="O arquivo RTF sai com o prefixo INC_ (laudo incompleto)"><input type="checkbox" autocomplete="off" id="marca-incompleto" style="width:auto; vertical-align:middle;"> Laudo incompleto</label>
-    <label data-sessao-opc style="cursor:pointer; margin-left:18px; font-size:12px; color:#5b6367;" title="O arquivo sai com _REV no fim do nome (laudo revisado)"><input type="checkbox" autocomplete="off" id="marca-revisado" style="width:auto; vertical-align:middle;"> Laudo revisado</label>
+    <label data-sessao-opc style="cursor:pointer; margin-left:18px; font-size:12px; color:#5b6367;" title="O arquivo sai com _REV no fim do nome (laudo revisado)"><input type="checkbox" autocomplete="off" id="marca-revisado" style="width:auto; vertical-align:middle;"> Laudo revisado (2ª versão)</label>
     <div id="sessao-atalhos" style="text-align:center; font-size:12px; color:#5b6367; background:var(--ref-bg); border:1px dashed #B5541F; border-radius:4px; padding:8px 14px; margin-top:12px;"></div>
   </div>
 </div>
@@ -1821,6 +1851,7 @@ function motorLinhas(f, modo){
 // Refaz as linhas de cada fonte. Roda após qualquer alteração do formulário (silencioso = sem aviso na tela).
 function motorRessincroniza(silencioso){
   var imp = motorImp(); if (!imp || __motorOcupado) return;
+  if (typeof crGerarBloqueia === 'function' && crGerarBloqueia('conclusao')) return;   // 0.12.2-teste: fluxo "Gerar" do ECO (Conclusão só no clique)
   if (typeof crLimitado === 'function' && crLimitado()) return;   // 0.11.7: "Exame limitado/texto livre" = Conclusão em texto livre (nada entra sozinho)
   __motorOcupado = true;
   try {
@@ -2192,8 +2223,27 @@ var SESSAO = (function(){
     sr.title = 'Computador público: nada desta aba é guardado neste computador (rascunho, lista, pasta, preferências).';
     sr.addEventListener('click', function(){ if (SR) escolhaSR(); else ligarSR(); });
     esq.appendChild(sr);
-    Array.prototype.slice.call(barra.children).forEach(function(x){ if (x !== esq && x.id !== 'btnAjudaManual' && /^(BUTTON|SPAN|DIV)$/.test(x.tagName)) esq.appendChild(x); });   // ferramentas do exame (ex.: Medir CAC no DICOM)
+    Array.prototype.slice.call(barra.children).forEach(function(x){ if (x !== esq && x.id !== 'btnAjudaManual' && x.id !== 'btnAvisoUso' && /^(BUTTON|SPAN|DIV)$/.test(x.tagName)) esq.appendChild(x); });   // ferramentas do exame (ex.: Medir CAC no DICOM)
     barra.classList.add('cr-barra-topo');
+  }
+  // 0.12.1: texto do Aviso de uso (o mesmo do manual, do LEIA-ME do zip e da página de rosto). Nada disso entra no texto, RTF ou PDF do laudo.
+  var AVISO_USO_HTML = '<b style="font-size:15px">Aviso de uso — CardioReporter</b>' +
+    '<p style="margin:8px 0"><b>Versão em teste, não destinada a uso clínico.</b> O CardioReporter é uma ferramenta de apoio à redação de laudos de exames de imagem cardiovascular. Não é um dispositivo médico certificado e não substitui a avaliação do médico.</p><ul style="margin:6px 0 8px 18px;padding:0">' +
+    '<li>As frases, classificações e conclusões são sugestões geradas a partir dos dados digitados. O médico que assina o laudo é responsável por revisar, editar e validar todo o conteúdo.</li>' +
+    '<li>Os valores de referência e pontos de corte seguem diretrizes publicadas, citadas nas Referências técnicas, e devem ser conferidos pelo usuário.</li>' +
+    '<li>Os dados do paciente ficam neste computador, no navegador, e não são enviados pela internet. Em computadores compartilhados, use o modo sem rastro.</li>' +
+    '<li>Fornecido como está, sem garantia de qualquer tipo; o uso é de responsabilidade do usuário.</li>' +
+    '<li>Desenvolvido por Murilo Foppa, com implementação assistida por inteligência artificial (Claude, Anthropic), sob especificação e validação do autor.</li>' +
+    '<li>©2026 Murilo Foppa. Cópia, redistribuição ou modificação só com permissão do autor. Contato: cardioreporter@gmail.com</li></ul>';
+  function avisoUso(){
+    var o = document.getElementById('aviso-uso'); if (o) { o.remove(); return; }
+    o = document.createElement('div'); o.id = 'aviso-uso';
+    o.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:99999;display:flex;align-items:center;justify-content:center';
+    o.innerHTML = '<div role="dialog" aria-label="Aviso de uso" style="background:#fff;max-width:560px;margin:16px;padding:18px 22px;border-radius:8px;font-size:13px;line-height:1.5;color:#23292c;max-height:88vh;overflow:auto">' +
+      AVISO_USO_HTML + '<p style="margin:8px 0;font-size:11.5px;color:#5b6367">Versão ' + ((typeof versaoDoArquivo === 'function') ? versaoDoArquivo() : '') + '</p>' +
+      '<button type="button" class="btn secondary" id="aviso-uso-fechar">Fechar</button></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click', function(ev){ if (ev.target === o || ev.target.id === 'aviso-uso-fechar') o.remove(); });
   }
   function botaoAjuda(){
     var nv = document.getElementById('btnNovoLaudo'); if (!nv || document.getElementById('btnAjudaManual')) return;
@@ -2202,6 +2252,11 @@ var SESSAO = (function(){
     var b = document.createElement('button'); b.type = 'button'; b.className = 'btn secondary'; b.id = 'btnAjudaManual'; b.textContent = '? Ajuda';
     b.title = 'Abre o manual de uso deste exame';
     barra.appendChild(b);   // 0.11.1: sozinha à direita da barra (margin-left:auto no CSS)
+    // 0.12.1: "⚠ Aviso de uso" ao lado do "? Ajuda" (discreto; sem janela automática e sem aceite). O texto não entra no laudo.
+    var av = document.createElement('button'); av.type = 'button'; av.className = 'btn secondary'; av.id = 'btnAvisoUso'; av.textContent = '⚠ Aviso';   // rótulo curto: a barra do CAC/RMC/ECO (782 px) não comporta '⚠ Aviso de uso' numa linha
+    av.title = 'Aviso de uso: limitações, responsabilidade, privacidade e direitos';
+    barra.appendChild(av);
+    av.addEventListener('click', function(ev){ ev.stopPropagation(); avisoUso(); });
     function curta(){
       var o = document.getElementById('ajuda-curta'); if (o) { o.remove(); return; }
       o = document.createElement('div'); o.id = 'ajuda-curta';
@@ -2211,7 +2266,7 @@ var SESSAO = (function(){
         '<p style="margin:8px 0"><b>Atalhos:</b> Ctrl+Shift+C copia · Ctrl+S salva o RTF · Ctrl+Shift+R abre Laudos.</p>' +
         '<p style="margin:8px 0;color:#8c1d18;font-weight:700">Revisar manualmente o laudo na plataforma clínica final.</p>' +
         '<p style="margin:8px 0"><a href="' + url + '" target="_blank" rel="noopener">Abrir o manual completo</a></p>' +
-        '<p style="margin:8px 0;font-size:11px;color:#5b6367">por Murilo Foppa ©2026 (cardioreporter@gmail.com)</p>' +
+        '<p style="margin:8px 0;font-size:11px;color:#5b6367">©2026 Murilo Foppa · cardioreporter@gmail.com. Versão em teste, não destinada a uso clínico; cópia, redistribuição ou modificação só com permissão do autor. Veja também “⚠ Aviso”.</p>' +
         '<button type="button" class="btn secondary" id="ajuda-fechar">Fechar</button></div>';
       document.body.appendChild(o);
       o.addEventListener('click', function(ev){ if (ev.target === o || ev.target.id === 'ajuda-fechar') o.remove(); });
@@ -2243,7 +2298,11 @@ var SESSAO = (function(){
       av.textContent = '* REVISAR MANUALMENTE O LAUDO NA PLATAFORMA CLINICA FINAL *';
       if (slot && slot.parentNode) slot.parentNode.insertBefore(av, slot); else w.appendChild(av);
     }
-    Array.prototype.forEach.call(document.querySelectorAll('[data-sessao-opc]'), function(x){ w.appendChild(x); });
+    // 0.12.1: as caixas do exame ([data-sessao-opc]: Interesse educativo, Laudo incompleto, Laudo revisado) vão para a MESMA linha dos botões
+    // (Copy&Paste · Salvar PDF · ☐ … · ☐ … · ☐ …); "Salvar o RTF ao copiar" e os atalhos continuam na linha de baixo.
+    var tb = b.parentElement;
+    if (tb){ tb.style.display = 'flex'; tb.style.flexWrap = 'wrap'; tb.style.alignItems = 'center'; tb.style.rowGap = '6px'; }
+    Array.prototype.forEach.call(document.querySelectorAll('[data-sessao-opc]'), function(x){ (tb || w).appendChild(x); });
     var cb = w.querySelector('input'); cb.checked = salvarAoCopiarLigado();
     cb.addEventListener('change', function(ev){ ev.stopPropagation(); if (cb.checked) d(K_SALVAR_AO_COPIAR); else s(K_SALVAR_AO_COPIAR, '0'); avisa(cb.checked ? 'A partir de agora o RTF é salvo junto com o Copy&Paste.' : 'Com a opção desligada, o RTF só é salvo com Ctrl+S ou pelo painel Laudos.'); });
     var barra = b.parentElement; if (barra && barra.parentNode) barra.parentNode.insertBefore(w, barra.nextSibling);
@@ -2358,6 +2417,7 @@ var SESSAO = (function(){
       '.cr-barra-topo #btnSemRastro.btn{background:#fff;color:#4a4560;border-color:#8b7fd6}',
       'body.cr-semrastro .cr-barra-topo #btnSemRastro.btn{background:#26232e;color:#f3f0fa;border-color:#26232e}',
       '.cr-barra-topo #btnAjudaManual.btn{margin-left:auto;background:#fff;color:#637083;border-color:#dfe5ec}',
+      '.cr-barra-topo #btnAvisoUso.btn{margin-left:4px;padding-left:7px;padding-right:7px;background:#fff;color:#7b8594;border-color:#e3e7ec;font-weight:500}',
       /* 0.11.1: modo sem rastro */
       '#cr-sr-faixa{position:sticky;top:0;z-index:9000;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#26232e;color:#f3f0fa;padding:8px 16px;font-size:13px;border-bottom:3px solid #8b7fd6}',
       '#cr-sr-faixa b{letter-spacing:.03em}#cr-sr-faixa .cr-sr-d{color:#cfc8f0}#cr-sr-faixa .cr-sr-d b{color:#fff}',
@@ -2395,8 +2455,8 @@ var SESSAO = (function(){
     var n = ativos().length, mo = outrosPend().length;
     var bl = document.getElementById('btnLaudos');
     if (bl){
-      bl.textContent = '🗂 Laudos (rascunhos)';   // 0.11.1: rótulo fixo; as contagens ficam na dica
-      bl.title = 'Laudos deste navegador (' + n + ' deste exame' + (mo ? ', +' + mo + ' pendente(s) em outros exames' : '') + '): retomar, abrir ou colar um laudo, salvar vários de uma vez e descartar (Ctrl+Shift+R).';
+      bl.textContent = '🗂 Rascunhos neste computador';   // 0.12.1 (antes "🗂 Laudos (rascunhos)"): deixa claro onde ficam os rascunhos; as contagens ficam na dica
+      bl.title = 'Rascunhos guardados só neste navegador, neste computador. Não são enviados pela internet. Em computador compartilhado, use 🕶 Sem rastro.\n(' + n + ' deste exame' + (mo ? ', +' + mo + ' pendente(s) em outros exames' : '') + ' · retomar, abrir ou colar um laudo, salvar vários de uma vez e descartar · Ctrl+Shift+R)';
       bl.setAttribute('data-n', n); bl.setAttribute('data-mo', mo);
       if (!bl.__sr){ bl.__sr = 1; bl.addEventListener('click', function(){ gerenciar(); }); }
     }
@@ -2777,7 +2837,7 @@ var SESSAO = (function(){
   }
   function desenhaM(){
     if (!ovM) return;
-    var cab = '<div class="segid-modal sr-md" role="dialog" aria-modal="true" aria-label="Laudos"><div class="sr-hd"><span style="font-size:20px">🗂</span><h3>Laudos · ' + esc(sigla()) + '</h3>';
+    var cab = '<div class="segid-modal sr-md" role="dialog" aria-modal="true" aria-label="Laudos"><div class="sr-hd"><span style="font-size:20px">🗂</span><h3>Rascunhos neste computador · ' + esc(sigla()) + '</h3>';
     if (pend){
       ovM.innerHTML = cab + '</div><div class="sr-cf"><p>' + pend.msg + '</p>' + (pend.lista ? '<ul class="sr-cf-l">' + pend.lista.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') +
         '<div class="bt">' + (pend.so ? '' : '<button type="button" class="segid-btn" data-n="1">' + esc(pend.nao || 'Cancelar') + '</button>') +
@@ -3077,7 +3137,7 @@ try{ window.SESSAO = SESSAO; }catch(e){}   // 0.3.1: também como global (em exa
 // "laudo_cac_v0.1.0.html" → "v0.1.0"; "laudo_cac_v0.1.0 (1).html" → "v0.1.0"; nomes antigos: "laudo_cac_v19.html" → "v19"; "laudo_rmc_v22_1.html" → "v22.1".
 // 0.10.3: preenchida pelo montar.js; vale mesmo que o arquivo seja renomeado (ex.: rmc.html no GitHub Pages)
 function versaoDoArquivo(){
-  var CR_VERSAO = '0.12.0';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
+  var CR_VERSAO = '0.12.11';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
   if (CR_VERSAO.indexOf('@@') < 0) return 'v' + CR_VERSAO;
   try {
     var nome = (document.location.pathname || '').split('/').pop() || '';
@@ -3830,6 +3890,7 @@ const FAMILIA_CFG = {
   rascunhoNaoVazio: ['field-medico', 'magneto_texto', 'tecnica_texto', 'incluir-referencias-txt', 'incluir-referencias-pdf']
 };
 
+var CR_LAYOUT_ON = true;   // RMC 0.12.11-teste (item 73, fase 1): caixa Sessão, card Saída do laudo, Valores normais, linha da Conclusão, texto e PDF no padrão da família Eco. false = 0.12.1
 var SEG_REPETE_PAREDE = false;   // formato da lista de segmentos (ver agruparSegmentosPorParede); escolha deste exame
 /* ==COMMON:familia-eco== (idêntico em RMC, Eco e Ecostress — a "família Eco"; H35, H38) */
 // Funções e estado que RMC, Eco e Ecostress compartilham. Só estes 3 arquivos carregam este bloco
@@ -4174,6 +4235,7 @@ function bullseyeChips(el, estados, modo, aoEscolher){
     return '<button type="button" class="bs-chip' + (i === modo ? ' on' : '') + '" title="' + escapeHtml(s.name) + '" aria-label="' + escapeHtml(s.name) + '" aria-pressed="' + (i === modo) + '" data-modo="' + i + '" style="background:' + s.fill + ';color:' + (s.txt || '#23282b') + '">' + escapeHtml(s.code || '·') + '</button>';
   }).join('');
   if (el._extra) el._extra.forEach(function(x){ el.appendChild(x); });   // 0.10.13: ação na mesma fileira (chip ·→H), depois dos estados
+  if (el._limpar) el._limpar.forEach(function(x){ el.appendChild(x); });   // 0.12.1: "Limpar" por último na fileira
   el.onclick = function(e){ const b = e.target.closest('button[data-modo]'); if (b) aoEscolher(+b.dataset.modo); };
 }
 // Figura de tela. c: {svg, segs, fonte, + (estados, estado, chips) OU (fill, rotulo, titulo)}, aoMudar() após redesenhar, aoClicar() após um clique em segmento, adiar (não desenha na criação).
@@ -4187,9 +4249,27 @@ function bullseyeFigura(c){
     c.corTexto = c.corTexto || function(s){ return st(s).txt; };
     c.clique = true;
   }
-  f.desenhar = function(){ c.svg.innerHTML = bullseyeCamadas(c.segs, c); if (f.extras) f.extras(); if (c.aoMudar) c.aoMudar(); };
+  f.desenhar = function(){ c.svg.innerHTML = bullseyeCamadas(c.segs, c); if (f.extras) f.extras(); if (f.syncLimpar) f.syncLimpar(); if (c.aoMudar) c.aoMudar(); };
   if (E){
-    c.svg.onclick = function(e){ const p = e.target.closest('path[data-seg]'); if (p){ c.estado[p.dataset.seg] = f.modo; f.desenhar(); if (c.aoClicar) c.aoClicar(); } };
+    // 0.12.1: chip "Limpar" (todos os segmentos voltam ao estado inicial, índice 0 = Normal) com "Desfazer": depois de limpar, o mesmo chip
+    // vira "↺ Desfazer" e devolve os estados anteriores; qualquer clique num segmento (ou mudança feita por fora) encerra o desfazer.
+    const lb = document.createElement('button'); lb.type = 'button'; lb.className = 'bs-chip bs-acao bs-limpar';
+    const lsep = document.createElement('span'); lsep.className = 'bs-sep'; lsep.setAttribute('aria-hidden', 'true');
+    let snap = null;
+    const algum = function(){ return c.segs.some(function(s){ return (c.estado[s.id] || 0) !== 0; }); };
+    f.syncLimpar = function(){
+      if (snap && algum()) snap = null;
+      lb.textContent = snap ? '↺ Desfazer' : 'Limpar';
+      lb.title = snap ? 'Desfazer "Limpar": devolve os segmentos como estavam' : 'Limpar: todos os segmentos voltam a Normal';
+      lb.classList.toggle('on', !!snap); lb.disabled = !snap && !algum();
+    };
+    lb.addEventListener('click', function(){
+      if (snap){ const v = snap; snap = null; c.segs.forEach(function(s){ c.estado[s.id] = v[s.id] || 0; }); }
+      else { if (!algum()) return; snap = {}; c.segs.forEach(function(s){ snap[s.id] = c.estado[s.id] || 0; c.estado[s.id] = 0; }); }
+      const guardaSnap = snap; f.desenhar(); snap = guardaSnap; f.syncLimpar(); if (c.aoClicar) c.aoClicar(); snap = guardaSnap; f.syncLimpar();
+    });
+    c.chips._limpar = [lsep, lb];
+    c.svg.onclick = function(e){ const p = e.target.closest('path[data-seg]'); if (p){ snap = null; c.estado[p.dataset.seg] = f.modo; f.desenhar(); if (c.aoClicar) c.aoClicar(); } };
     const escolher = function(i){ f.modo = i; bullseyeChips(c.chips, E, i, escolher); };
     bullseyeChips(c.chips, E, f.modo, escolher);
   }
@@ -4357,7 +4437,7 @@ function motilExtras(fig, o){
   btn.setAttribute('aria-label', 'Demais segmentos para hipocinesia');
   const sep = document.createElement('span'); sep.className = 'bs-sep'; sep.setAttribute('aria-hidden', 'true');
   const guarda = document.createElement('input'); guarda.type = 'hidden'; guarda.id = 'motil-demais-' + (c.svg.id || 'fig'); guarda.value = '';
-  c.chips._extra = [sep, btn]; c.chips.appendChild(sep); c.chips.appendChild(btn); c.chips.insertAdjacentElement('afterend', guarda);
+  c.chips._extra = [sep, btn]; const ref0 = c.chips._limpar && c.chips._limpar[0].parentNode === c.chips ? c.chips._limpar[0] : null; c.chips.insertBefore(sep, ref0); c.chips.insertBefore(btn, ref0); c.chips.insertAdjacentElement('afterend', guarda);
   const mudados = function(){ try { const v = JSON.parse(guarda.value || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
   const mudar = function(ids, de, para){ ids.forEach(function(id){ if ((c.estado[id] || 0) === de) c.estado[id] = para; }); fig.desenhar(); if (c.aoClicar) c.aoClicar(); };
   btn.addEventListener('click', function(){
@@ -4408,6 +4488,7 @@ function autoPosicaoOrdem(key, taId, L){
 }
 // Põe as linhas desejadas para a chave. [] = retirar (linha editada à mão NUNCA é apagada). Atualiza no mesmo lugar; sem linha anterior, entra na posição da ordem fixa (ou no fim, se fim=true / sem ordem), adotando a linha idêntica que já esteja lá.
 function autoSync(key, linhas, motivo, fim){
+  if (typeof crGerarBloqueia === 'function' && crGerarBloqueia('achados')) return;   // 0.12.2-teste: fluxo "Gerar" do ECO (só escreve no clique)
   if (typeof crLimitado === 'function' && crLimitado()) linhas = [];   // 0.11.7: modo "Exame limitado/texto livre" (COMMON:limitado) = sem linhas automáticas
   const taId = AUTO_CFG.ta[key], ta = document.getElementById(taId); if (!ta) return;
   let m = AUTO_M[key];
@@ -4467,6 +4548,7 @@ function autoDesfazTroca(key){ return autoTroca(key, false, true); }
 // Troca DINÂMICA (trocas[chave].dinamica): a frase normal vira alt(frase original), que pode mudar a cada rodada (ex.: grau da disfunção pela FE)
 // ou voltar a ser a própria original (restaura). Atualiza a linha no mesmo lugar; linha trocada e depois editada à mão congela até ↺ Religar.
 function autoTrocaSync(key){
+  if (typeof crGerarBloqueia === 'function' && crGerarBloqueia('achados')) return null;
   const c = AUTO_CFG.trocas && AUTO_CFG.trocas[key]; if (!c) return null;
   const ta = document.getElementById(c.ta); if (!ta) return null;
   const st = AUTO_TROCA[key];
@@ -4508,6 +4590,7 @@ function autoStatus(key, ligado){
   return { cls: 'vc-st', texto: m && m.linhas.length ? (g.ok || '● O achado "' + AUTO_CFG.rot[AUTO_CFG.ta[key]] + '" acompanha estes valores.') : (g.vazio != null ? g.vazio : 'Preencha os valores para a linha aparecer no achado.') };
 }
 function autoReligar(k){
+  if (typeof crGerarBloqueia === 'function' && crGerarBloqueia('achados')) return;
   const m = AUTO_M[k]; if (!m) return;
   m.editado = false; m.linhas = [];
   const novas = AUTO_CFG.linhas(k);
@@ -4643,8 +4726,27 @@ function rmVe(o){
   rmRegistra('ve', f, (dil || mas) ? ['comp', dil && mas ? 'dilatado e hipertrófico.' : dil ? 'dilatado.' : 'hipertrófico.'] : ['nenhuma', '']);   // Conclusão: só dilatação e hipertrofia (M/V e geometria ficam nos achados)
   return f;
 }
+// 0.12.1: volume do VD × idade. Limite superior do VDF indexado (mL/m², bSSFP, trabeculações no volume) por faixa etária e sexo:
+// SCMR 2025 (Kawel-Boehm et al., JCMR 2025;27:101853), Tabela 11 (por idade; fontes Chang 2012, Macedo 2013, Zhang 2021, Raisi-Estabragh 2024).
+// A pílula usa o limite único por sexo (Tabela 9: H 116, M 99). Acima da pílula e até o limite da faixa etária = "limítrofe" (em jovens os
+// volumes são maiores). Menos de 20 anos: usa a faixa 20–29 (as tabelas são de adultos).
+const RM_VD_IDADE = { H: [[30, 129], [40, 111], [50, 114], [60, 112], [70, 105], [999, 106]], M: [[30, 102], [40, 100], [50, 97], [60, 91], [70, 90], [999, 90]] };
+const RM_VD_LIMITROFE = 'Volume do ventrículo direito no limite superior da normalidade, compatível com a faixa etária.';
+function rmVdLimIdade(){
+  const sx = val('h-sexo'), id = num('h-idade'), t = sx === 'M' ? RM_VD_IDADE.H : sx === 'F' ? RM_VD_IDADE.M : null;
+  if (!t || id === null) return null;
+  for (let i = 0; i < t.length; i++) if (id < t[i][0]) return t[i][1];
+  return null;
+}
 function rmVd(o){
-  const dil = rmFora('m-vd-vdfi'), dis = rmFora('m-vd-fe'); if (!dil && !dis) return o;
+  let dil = rmFora('m-vd-vdfi'), dis = rmFora('m-vd-fe'), lim = false;
+  if (dil){ const ul = rmVdLimIdade(), v = num('m-vd-vdfi'); if (ul !== null && v !== null && v <= ul){ dil = false; lim = true; } }
+  if (!dil && !dis && !lim) return o;
+  if (lim){
+    const f = 'Sem alterações morfofuncionais regionais, com ' + (dis ? 'disfunção sistólica' : 'função sistólica preservada') + '. ' + RM_VD_LIMITROFE;   // uma linha só (a troca é por linha)
+    if (dis) rmRegistra('vd', f, ['full', 'Ventrículo direito com disfunção sistólica.']); else rmRegistra('vd', f, ['nenhuma', '']);
+    return f;
+  }
   const f = 'Sem alterações morfofuncionais regionais, com volume ' + (dil ? 'aumentado' : 'normal') + ' e ' + (dis ? 'disfunção sistólica' : 'função sistólica preservada') + '.';
   rmRegistra('vd', f, ['full', 'Ventrículo direito ' + (dil && dis ? 'dilatado e com disfunção sistólica.' : dil ? 'dilatado, com função sistólica preservada.' : 'com disfunção sistólica.')]);
   return f;
@@ -4679,7 +4781,7 @@ Object.keys(RM_REGRAS).forEach(function(k){
   t.alt = function(l){ let x = VE_FUNCAO_NORMAL.test(l) ? base(l) : l; if (!rmOff()) x = x.replace(RE, function(m){ return rmVe(m); }); return x; }; })();
 AUTO_GRUPOS.medidas = Object.keys(RM_REGRAS).concat(['motilidade']);
 Object.assign(AUTO_CFG.rot, { 'field-vd': 'Ventrículo Direito', 'field-ae': 'Átrio Esquerdo', 'field-ad': 'Átrio Direito', 'field-vasos_toracicos': 'Vasos Torácicos' });
-['input', 'change'].forEach(function(ev){ document.addEventListener(ev, function(e){ const id = e.target && e.target.id; if (id && (/^m-/.test(id) || ['h-sexo', 'h-peso', 'h-altura'].indexOf(id) >= 0)) autoRodar('medidas'); }); });
+['input', 'change'].forEach(function(ev){ document.addEventListener(ev, function(e){ const id = e.target && e.target.id; if (id && (/^m-/.test(id) || ['h-sexo', 'h-peso', 'h-altura', 'h-idade'].indexOf(id) >= 0)) autoRodar('medidas'); }); });
 document.addEventListener('sem-ref', function(){ autoRodar('medidas', true); });
 let AUTO_PAUSA = 0, AUTO_SEM = {}, AUTO_TIMERS = {};   // AUTO_SEM: troca "desfeita" pelo médico (não refaz até a fonte esvaziar)
 function autoMarcado(id){ const e = document.getElementById(id); return !!(e && e.checked); }
@@ -4914,44 +5016,44 @@ const MEASURES = [
     { id:'m-ve-ds', label:'Diâmetro sistólico', unit:'mm', type:'num', limMin:10, limMax:100, refH:'—', refM:'—' },
     { id:'m-ve-espsept', label:'Espessura septal', unit:'mm', type:'num', limMin:2, limMax:30, refH:'—', refM:'—' },
     { id:'m-ve-pp', label:'Parede posterior', unit:'mm', type:'num', limMin:2, limMax:30, refH:'—', refM:'—' },
-    { id:'m-ve-vdf', label:'Volume diastólico final', unit:'mL', type:'num', limMin:30, limMax:600, refH:'< 204 mL', refM:'< 158 mL' },
-    { id:'m-ve-vsf', label:'Volume sistólico final', unit:'mL', type:'num', limMin:5, limMax:400, refH:'< 88 mL', refM:'< 63 mL' },
-    { id:'m-ve-ve', label:'Volume ejetivo', unit:'mL', type:'calc', refH:'> 53 mL', refM:'> 45 mL' },
+    { id:'m-ve-vdf', label:'Volume diastólico final', unit:'mL', type:'num', limMin:30, limMax:600, refH:'≤ 204 mL', refM:'≤ 158 mL' },
+    { id:'m-ve-vsf', label:'Volume sistólico final', unit:'mL', type:'num', limMin:5, limMax:400, refH:'≤ 88 mL', refM:'≤ 63 mL' },
+    { id:'m-ve-ve', label:'Volume ejetivo', unit:'mL', type:'calc', refH:'≥ 53 mL', refM:'≥ 45 mL' },
     { id:'m-ve-fe', label:'Fração de ejeção', unit:'%', type:'calc', refH:'≥ 51%', refM:'≥ 54%', cuts:{ reverse:true, H:[50.9,40.9,29.9], M:[53.9,40.9,29.9] } },   // 0.10.13: limite inferior do normal pela SCMR 2025 (Kawel-Boehm, Tab. 3: H 51–77%, M 54–79%); leve/moderada/grave = cortes do Eco (sem fonte própria na RMC)
-    { id:'m-ve-massa', label:'Massa', unit:'g', type:'num', limMin:20, limMax:400, refH:'< 150 g', refM:'< 101 g' },
-    { id:'m-ve-vdfi', label:'Vol. diast. indexado', unit:'mL/m²', type:'calc', refH:'< 102 mL/m²', refM:'< 90 mL/m²' },
-    { id:'m-ve-massaindex', label:'Massa indexada', unit:'g/m²', type:'calc', refH:'< 72 g/m²', refM:'< 56 g/m²' },
+    { id:'m-ve-massa', label:'Massa', unit:'g', type:'num', limMin:20, limMax:400, refH:'≤ 150 g', refM:'≤ 101 g' },
+    { id:'m-ve-vdfi', label:'Vol. diast. indexado', unit:'mL/m²', type:'calc', refH:'≤ 102 mL/m²', refM:'≤ 90 mL/m²' },
+    { id:'m-ve-massaindex', label:'Massa indexada', unit:'g/m²', type:'calc', refH:'≤ 72 g/m²', refM:'≤ 56 g/m²' },
     { id:'m-ve-mv', label:'Relação massa/volume', unit:'g/mL', type:'calc', refH:'≤ 1,3 g/mL', refM:'≤ 1,0 g/mL' },   // 0.11.13: massa ÷ VDF (SCMR 2025, papilares no volume; média + 2 DP)
   ]},
   { subgroup: 'Ventrículo Direito',
     lineGroups: [ ['m-vd-vdf','m-vd-vdfi'], ['m-vd-vsf','m-vd-ve'], ['m-vd-fe'] ],
     rows: [
-    { id:'m-vd-vdf', label:'Volume diastólico final', unit:'mL', type:'num', limMin:20, limMax:500, refH:'< 231 mL', refM:'< 172 mL' },
-    { id:'m-vd-vsf', label:'Volume sistólico final', unit:'mL', type:'num', limMin:5, limMax:400, refH:'< 104 mL', refM:'< 75 mL' },
-    { id:'m-vd-ve', label:'Volume ejetivo', unit:'mL', type:'calc', refH:'> 33 mL', refM:'> 32 mL' },
-    { id:'m-vd-fe', label:'Fração de ejeção', unit:'%', type:'calc', refH:'> 44%', refM:'> 47%' },
-    { id:'m-vd-vdfi', label:'Vol. diast. indexado', unit:'mL/m²', type:'calc', refH:'< 116 mL/m²', refM:'< 99 mL/m²' },
+    { id:'m-vd-vdf', label:'Volume diastólico final', unit:'mL', type:'num', limMin:20, limMax:500, refH:'≤ 231 mL', refM:'≤ 172 mL' },
+    { id:'m-vd-vsf', label:'Volume sistólico final', unit:'mL', type:'num', limMin:5, limMax:400, refH:'≤ 104 mL', refM:'≤ 75 mL' },
+    { id:'m-vd-ve', label:'Volume ejetivo', unit:'mL', type:'calc', refH:'≥ 33 mL', refM:'≥ 32 mL' },
+    { id:'m-vd-fe', label:'Fração de ejeção', unit:'%', type:'calc', refH:'≥ 44%', refM:'≥ 47%' },
+    { id:'m-vd-vdfi', label:'Vol. diast. indexado', unit:'mL/m²', type:'calc', refH:'≤ 116 mL/m²', refM:'≤ 99 mL/m²' },
   ]},
   { subgroup: 'Átrio Esquerdo',
     lineGroups: [ ['m-ae-d3cam','m-ae-d4cam','m-ae-area'] ],
     rows: [
-    { id:'m-ae-d3cam', label:'Diam. (3 câm)', unit:'mm', type:'num', limMin:15, limMax:80, refH:'< 40 mm', refM:'< 39 mm' },
-    { id:'m-ae-d4cam', label:'Diam. (4 câm)', unit:'mm', type:'num', limMin:15, limMax:90, refH:'< 52 mm', refM:'< 51 mm' },
-    { id:'m-ae-area', label:'Área (4 câmaras)', unit:'cm²', type:'num', limMin:5, limMax:60, refH:'< 29 cm²', refM:'< 27 cm²' },
+    { id:'m-ae-d3cam', label:'Diam. (3 câm)', unit:'mm', type:'num', limMin:15, limMax:80, refH:'≤ 40 mm', refM:'≤ 39 mm' },
+    { id:'m-ae-d4cam', label:'Diam. (4 câm)', unit:'mm', type:'num', limMin:15, limMax:90, refH:'≤ 52 mm', refM:'≤ 51 mm' },
+    { id:'m-ae-area', label:'Área (4 câmaras)', unit:'cm²', type:'num', limMin:5, limMax:60, refH:'≤ 29 cm²', refM:'≤ 27 cm²' },
   ]},
   { subgroup: 'Átrio Direito',
     lineGroups: [ ['m-ad-d4cam','m-ad-area'] ],
     rows: [
-    { id:'m-ad-d4cam', label:'Diam. (4 câm)', unit:'mm', type:'num', limMin:15, limMax:90, refH:'< 59 mm', refM:'< 55 mm' },
-    { id:'m-ad-area', label:'Área (4 câmaras)', unit:'cm²', type:'num', limMin:5, limMax:60, refH:'< 31 cm²', refM:'< 25 cm²' },
+    { id:'m-ad-d4cam', label:'Diam. (4 câm)', unit:'mm', type:'num', limMin:15, limMax:90, refH:'≤ 59 mm', refM:'≤ 55 mm' },
+    { id:'m-ad-area', label:'Área (4 câmaras)', unit:'cm²', type:'num', limMin:5, limMax:60, refH:'≤ 31 cm²', refM:'≤ 25 cm²' },
   ]},
   { subgroup: 'Vasos Torácicos',
     lineGroups: [ ['m-raizaorta','m-aortaasc'], ['m-aortadesc','m-truncopulm'] ],
     rows: [
-    { id:'m-raizaorta', label:'Raiz da aorta', unit:'mm', type:'num', limMin:10, limMax:80, refH:'< 39 mm', refM:'< 35 mm' },
-    { id:'m-aortaasc', label:'Aorta ascendente', unit:'mm', type:'num', limMin:10, limMax:80, refH:'< 35 mm', refM:'< 33 mm' },
-    { id:'m-aortadesc', label:'Aorta descendente', unit:'mm', type:'num', limMin:10, limMax:60, refH:'< 26 mm', refM:'< 26 mm' },
-    { id:'m-truncopulm', label:'Tronco art. pulmonar', unit:'mm', type:'num', limMin:10, limMax:60, refH:'< 33 mm', refM:'< 31 mm' },
+    { id:'m-raizaorta', label:'Raiz da aorta', unit:'mm', type:'num', limMin:10, limMax:80, refH:'≤ 39 mm', refM:'≤ 35 mm' },
+    { id:'m-aortaasc', label:'Aorta ascendente', unit:'mm', type:'num', limMin:10, limMax:80, refH:'≤ 35 mm', refM:'≤ 33 mm' },
+    { id:'m-aortadesc', label:'Aorta descendente', unit:'mm', type:'num', limMin:10, limMax:60, refH:'≤ 26 mm', refM:'≤ 26 mm' },
+    { id:'m-truncopulm', label:'Tronco art. pulmonar', unit:'mm', type:'num', limMin:10, limMax:60, refH:'≤ 33 mm', refM:'≤ 31 mm' },
   ]},
 ];
 const MEASURE_ROW_BY_ID = {};
@@ -5020,6 +5122,64 @@ const MEDIDAS_LAYOUT_TELA = {
 };
 renderColunaMedidas('measures-col-left', MEDIDAS_LAYOUT_TELA.esquerda);
 renderColunaMedidas('measures-col-right', MEDIDAS_LAYOUT_TELA.direita);
+/* 0.12.11-teste3 (RMC, item 73, fase 3 — item 24 do inventário): indexados como chip editável na linha da medida absoluta, como no ECO/STR
+   ("Volume diastólico final [150] mL → 79 mL/m²"); o chip é o próprio campo calculado (mesmo id, ↺ volta ao cálculo, mesmo estado no rascunho);
+   a linha própria do indexado some e a pílula da linha passa a ser a do indexado. Ordem das Medidas mantida (item 25). */
+/* ==COMMON:medidas-eco== — peças das Medidas da família Eco (ECO, ETE, STR; 0.12.9-teste3, item 70: eram cópias em cada exame) =====
+   aoLimiteSeios/aoPilulaSeios: seios de Valsalva pelo nomograma da ASE 2015 (Figura 13, Roman 1989): esperado (cm) = 1,02 + 0,98·SC (< 20 anos; EPE 0,18) ·
+   0,97 + 1,12·SC (20–39; EPE 0,24) · 1,92 + 0,74·SC (≥ 40; EPE 0,37); dilatação = medido > esperado + 1,96·EPE (limite superior do IC 95%). Sem idade ou SC:
+   média + 2 DP da Tabela 14 — 40 (H) / 36 mm (M). A pílula mostra o limite do paciente; achados-medidas e o PDF usam o mesmo limite (só com CR_DICT_ON).
+   pdfReguaCentrada: números da régua do PDF com o meio sobre a transição de cor (0.12.6, item 58).
+   medChipsMonta: indexados como chip editável na linha da medida absoluta (0.12.6, item 55); o exame define MED_CHIPS = [[id absoluto, [ids indexados]], …]. */
+function aoLimiteSeios(){
+  const id = num('h-idade'), sc = scParaCalculo();
+  if (id !== null && sc){
+    const k = id < 20 ? [1.02, 0.98, 0.18] : id < 40 ? [0.97, 1.12, 0.24] : [1.92, 0.74, 0.37];
+    const esp = (k[0] + k[1] * sc) * 10; return { lim: Math.round(esp + 1.96 * k[2] * 10), esp: esp, nomo: true };
+  }
+  const sx = val('h-sexo'); return sx === 'M' ? { lim: 40 } : sx === 'F' ? { lim: 36 } : null;
+}function aoPilulaSeios(){
+  if (!CR_DICT_ON) return;
+  const r = MEASURE_ROW_BY_ID['m-ao-seios'], L = aoLimiteSeios(), e = document.getElementById('m-ao-seios'); if (!e) return;
+  const pill = e.closest('.measure-line') && e.closest('.measure-line').querySelector('.ref-pill');
+  if (L && L.nomo){ r.refH = r.refM = '≤ ' + L.lim + ' mm'; if (pill) pill.textContent = '≤ ' + L.lim + ' (SC e idade)'; }
+  else { r.refH = '≤ 40 mm'; r.refM = '≤ 36 mm'; if (pill) pill.textContent = 'H ≤ 40; M ≤ 36'; }
+  applyHighlight('m-ao-seios', r);
+}function pdfReguaCentrada(h){
+  let acc = 0;
+  return h.replace(/class="pv-tick([^"]*)" style="margin-left:([\d.]+)%;"/g, (m, c, p) => { acc += parseFloat(p); return 'class="pv-tick' + c + '" style="position:absolute;left:' + acc + '%;margin-left:0;width:0;display:flex;justify-content:center"'; })
+    .replace('<div class="pv-ruler-ticks">', '<div class="pv-ruler-ticks" style="position:relative;height:8px">');
+}function medChipsMonta(){
+  MED_CHIPS.forEach(([host, idxs]) => {
+    const h = document.getElementById(host), hl = h && h.closest('.measure-line'); if (!hl || hl.querySelector('.idx-chip')) return;
+    const chip = document.createElement('span'); chip.className = 'idx-chip'; chip.innerHTML = '<span class="idx-seta">→</span>';
+    idxs.forEach((id, i) => {
+      const e = document.getElementById(id), l = e && e.closest('.measure-line'); if (!l) return;
+      if (i) { const sp = document.createElement('span'); sp.className = 'idx-sep'; sp.textContent = '·'; chip.appendChild(sp); }
+      const rst = l.querySelector('.calc-rst'), un = l.querySelector('.unit');
+      e.placeholder = '—'; e.title = 'Calculado pela SC (' + (MEASURE_ROW_BY_ID[id].label) + ') — clique para digitar à mão; ↺ volta ao cálculo';
+      chip.appendChild(e); if (un) chip.appendChild(un); if (rst) chip.appendChild(rst);
+      if (i === 0){ const p = l.querySelector('.ref-pill'), hp = hl.querySelector('.ref-inline'); if (p && hp){ hp.innerHTML = ''; hp.appendChild(p); } }
+      else { const p = l.querySelector('.ref-pill'); if (p) chip.title = 'Referência (' + MEASURE_ROW_BY_ID[id].label + '): ' + p.textContent; }
+      l.style.display = 'none'; l.classList.add('idx-oculta');
+    });
+    const ref = hl.querySelector('.ref-inline'); hl.insertBefore(chip, ref);
+  });
+}/* ==/COMMON:medidas-eco== */
+
+const MED_CHIPS = [['m-ve-vdf', ['m-ve-vdfi']], ['m-ve-massa', ['m-ve-massaindex']], ['m-vd-vdf', ['m-vd-vdfi']]];
+if (CR_LAYOUT_ON){
+  medChipsMonta();
+  const st = document.createElement('style');
+  st.textContent = '.idx-chip{display:inline-flex;align-items:center;gap:1px;margin:0;padding:1px 4px;border-radius:5px;background:#eef5f2;border:1px solid transparent;color:#2f5d5a;font-size:12px;font-weight:600;white-space:nowrap}' +
+    '.idx-chip:hover{border-color:#8fb3a6}.idx-chip:focus-within{background:#fff;border-color:#2f5d5a}.idx-chip .idx-seta{font-weight:600}.idx-chip .idx-sep{margin:0 2px}' +
+    '.measure-line:has(.idx-chip){flex-wrap:wrap;row-gap:2px;column-gap:5px}.measure-line:has(.idx-chip) .ref-inline{margin-left:auto}.measure-line:has(.idx-chip) .ref-pill{font-size:10px;padding:1px 5px}' +
+    '.measure-line:has(.idx-chip) .mline-fields input{width:44px!important}' +
+    '.idx-chip input.calc-field{width:30px!important;min-width:0;border:0!important;background:transparent!important;padding:0 1px!important;font:inherit;color:inherit;text-align:right;box-shadow:none!important}' +
+    '.idx-chip .unit{font-size:11.5px;font-weight:500;margin:0}.idx-chip:has(input.man){background:#fdf3dc;border-color:#e0b44a;color:#7a4d00}' +
+    '.idx-chip .calc-rst{margin-left:1px}';
+  document.head.appendChild(st);
+}
 // "Válvulas e Fluxos" fica fora do mapeamento de 2 colunas: continua como bloco de largura cheia, logo abaixo das 2 colunas.
 const measuresRootExtra = document.getElementById('measures-root-extra');
 {
@@ -6420,7 +6580,9 @@ function atualizarPreviewPerf(){
   ssoUI();
   autoRodar('perfusao-bullseye', true);
 }
-// Extensão da isquemia (%) — soma independente por figura: Normal=0, Subendoc=2,5%, Transmural=5%, por segmento; apical × 0,6
+// 0.12.1: "Escore: X/32" (só na tela): método das 32 metades — normal 0, subendocárdico 1, transmural 2 por segmento, apicais inteiros (sem fator apical)
+function perfEscore32(segArr, stateObj){ return segArr.reduce(function(acc, seg){ return acc + (stateObj[seg.id] || 0); }, 0); }
+// Extensão da isquemia (%) — soma independente por figura: Normal=0, Subendoc=2,5%, Transmural=4% (0.12.0), por segmento; apical × 0,6
 // (FATOR_APICAL) e arredondamento normal desde a 0.11.10 (antes: para cima).
 const bullseyeFigPerf = {};
 function bullseyePerfCriarFiguras(){
@@ -6428,7 +6590,7 @@ function bullseyePerfCriarFiguras(){
     bullseyeFigPerf[q[0]] = bullseyeFigura({
       svg: document.getElementById('bullseye-perf-' + q[0] + '-svg'), chips: document.getElementById('bullseye-perf-' + q[0] + '-modes'),
       segs: q[1], estados: PERFUSAO_STATES, estado: q[2], fonte: 7.5, fontePdf: 6,
-      aoMudar: function(){ document.getElementById('bullseye-perf-' + q[0] + '-score').textContent = 'Extensão: ' + perfSomaPct(q[1], q[2]) + '%'; },
+      aoMudar: function(){ document.getElementById('bullseye-perf-' + q[0] + '-score').textContent = 'Extensão: ' + perfSomaPct(q[1], q[2]) + '% · Escore: ' + perfEscore32(q[1], q[2]) + '/32'; },
       aoClicar: function(){ atualizarPreviewPerf(); scheduleSave(); }
     });
   });
@@ -7637,17 +7799,14 @@ const SINTESE = [
   { id: 'sint-fibrose', rank: 10.5, titulo: 'Realce tardio', linha: function(){
       const on = rtcAtivos(), tx = val('field-realce');
       if (!on.rt || !frasePresente(tx, RTC_SEQ[0].linhas[0])) return '';   // realce tardio na Técnica e a linha normal ainda intacta
-      const tecOn = on.t2 || on.map;
-      const tecIntacta = RTC_SEQ.filter(function(s){ return (s.k === 't2' || s.k === 'map') && on[s.k]; }).every(function(s){ return s.linhas.every(function(l){ return frasePresente(tx, l); }); });
+      const tecOn = on.t2;   // 0.12.1: frase completa só com T2/STIR (realce + mapas sem T2 → "Ausência de áreas de fibrose.")
+      const tecIntacta = RTC_SEQ.filter(function(s){ return s.k === 't2' && on[s.k]; }).every(function(s){ return s.linhas.every(function(l){ return frasePresente(tx, l); }); });
       return (tecOn && tecIntacta) ? SINT_FIBROSE_LONGA : SINT_FIBROSE;
   } },
   { id: 'sint-isquemia', rank: 10.8, titulo: 'Perfusão', linha: function(){
       return (gateAberto('perfusao') && igualPadrao('perfusao')) ? SINT_ISQUEMIA : '';
   } },
-  { id: 'sint-final', rank: 100, titulo: 'Síntese final', linha: function(){
-      if (gateAberto('perfusao') || rtcAtivos().t2 || rtcAtivos().map) return '';   // com estresse ou caracterização tecidual, a frase da isquemia/fibrose já fecha a Conclusão
-      return ACHADOS.some(itemAlterado) ? '' : SINT_FINAL;
-  } }
+  // 0.12.1: a síntese final "Ausência de achados sugestivos de cardiomiopatia primária." saiu (fica só no menu "Adicionar frase" da Conclusão)
 ];
 SINTESE.forEach(function(x){ __CV_RANK[x.id] = x.rank; });
 MOTOR_CFG = { campo: 'impressao', fontes: function(){
@@ -7733,19 +7892,18 @@ function buildHeaderText(){
   // ORDEM: Indicação do exame, Setor, dados demográficos, depois Ritmo/FC/PA.
   if (val('h-info-clinicas')) L.push('Indicação do exame: ' + val('h-info-clinicas'));
   const setorSaida = setorTextoSaida();   // "Outro (especificar)" usa o texto digitado; sem Setor preenchido não imprime a linha
-  if (setorSaida) L.push('Setor: ' + setorSaida);
+  if (setorSaida && !CR_LAYOUT_ON) L.push('Setor: ' + setorSaida);   // 0.12.11-teste: sem Setor no texto (como o ECO)
   // Campo vazio NÃO aparece no texto (nada de "Peso: — Kg"); linha sem nenhum campo some inteira.
+  // 0.12.1: Peso e Altura fora das saídas (ficam no estado do laudo); idade, sexo, SC, ritmo e FC numa linha; PA na linha seguinte
   const demoLine = juntarMedidas([
     outNum(val('h-idade')) ? 'Idade: ' + anosTexto(outNum(val('h-idade'))) : null,
     val('h-sexo') ? 'Sexo: ' + val('h-sexo') : null,
-    outNum(val('h-peso')) ? 'Peso: ' + outNum(val('h-peso')) + ' kg' : null,
-    outNum(val('h-altura')) ? 'Altura: ' + outNum(val('h-altura')) + ' cm' : null,
     val('h-sc') ? 'SC: ' + val('h-sc') + ' m²' : null,
+    val('h-ritmo') ? 'Ritmo: ' + ritmoTextoSaida() : null,
+    val('h-fc') ? 'FC: ' + outNum(val('h-fc')) + ' bpm' : null,
   ]);
   if (demoLine) L.push(demoLine);
   const fcpa = juntarMedidas([
-    val('h-ritmo') ? 'Ritmo: ' + ritmoTextoSaida() : null,
-    val('h-fc') ? 'FC: ' + outNum(val('h-fc')) + ' bpm' : null,
     val('h-pa') ? 'Pressão arterial: ' + val('h-pa') + ' mmHg' : null,
   ]);
   if (fcpa) L.push(fcpa);
@@ -7758,33 +7916,55 @@ function fieldDisplayValue(row){
   return v;
 }
 
-// Modo EXCLUIR — layout agrupado (lineGroups), só o valor, sem referência
+// Modo EXCLUIR (padrão) — 0.12.1: formato para colar no PACS: um assunto por linha (≤ 60 caracteres), indexado entre parênteses,
+// FE por último, separador "; ", sem caracteres especiais além de acentos, "²" e "%"; relação massa/volume fora (só na frase).
+function rmMed(id){ const r = MEASURE_ROW_BY_ID[id]; const v = r ? fieldDisplayValue(r) : null; return v === null ? null : v + unidadeSaida(r.unit); }
+function rmIdxSist(id){   // volume sistólico indexado (só na saída; não há campo): VSF ÷ SC, inteiro
+  const v = num(id), sc = typeof scParaCalculo === 'function' ? scParaCalculo() : num('h-sc');
+  return v !== null && sc ? Math.round(v / sc) + ' mL/m²' : null;
+}
+function rmPartes(rotulo, partes){ const p = partes.filter(Boolean); return p.length ? rotulo + ': ' + p.join('; ') : null; }
+function rmComIdx(rot, abs, idx){ return abs ? rot + ': ' + abs + (idx ? ' (' + idx + ')' : '') : null; }
+function rmLinhasVentriculo(k, grid){
+  const L = [];
+  if (k === 've'){
+    L.push(rmPartes('Diâmetros', [rmMed('m-ve-dd') && 'diastólico ' + rmMed('m-ve-dd'), rmMed('m-ve-ds') && 'sistólico ' + rmMed('m-ve-ds')]));
+    if (grid){ const t = buildParietalText(); if (t) L.push(t); }
+    else L.push(rmPartes('Espessuras', [rmMed('m-ve-espsept') && 'septo ' + rmMed('m-ve-espsept'), rmMed('m-ve-pp') && 'parede posterior ' + rmMed('m-ve-pp')]));
+  }
+  const pre = 'm-' + k + '-';
+  L.push(rmComIdx('Volume diastólico final', rmMed(pre + 'vdf'), rmMed(pre + 'vdfi')));
+  L.push(rmComIdx('Volume sistólico final', rmMed(pre + 'vsf'), rmIdxSist(pre + 'vsf')));
+  L.push(rmComIdx('Volume ejetivo', rmMed(pre + 've'), null));
+  if (k === 've') L.push(rmComIdx('Massa', rmMed('m-ve-massa'), rmMed('m-ve-massaindex')));
+  L.push(rmComIdx('Fração de ejeção', rmMed(pre + 'fe'), null));
+  return L.filter(Boolean);
+}
+function rmLinhasAtrios(){
+  const L = [], d3 = rmMed('m-ae-d3cam'), d4 = rmMed('m-ae-d4cam'), aa = rmMed('m-ae-area'), ad = rmMed('m-ad-d4cam'), aad = rmMed('m-ad-area');
+  const dae = [d3 && d3 + ' (3 câm)', d4 && d4 + ' (4 câm)'].filter(Boolean);
+  if (dae.length) L.push('Átrio esquerdo: ' + (dae.length > 1 ? 'diâmetros ' : 'diâmetro ') + dae.join('; '));
+  if (aa) L.push('Átrio esquerdo: área ' + aa + ' (4 câm)');
+  const pad = [ad && 'diâmetro ' + ad, aad && 'área ' + aad + ' (4 câm)'].filter(Boolean);
+  if (pad.length) L.push('Átrio direito: ' + pad.join('; '));
+  return L;
+}
+function rmLinhasVasos(){
+  return [rmPartes('Aorta', [rmMed('m-raizaorta') && 'raiz ' + rmMed('m-raizaorta'), rmMed('m-aortaasc') && 'ascendente ' + rmMed('m-aortaasc'), rmMed('m-aortadesc') && 'descendente ' + rmMed('m-aortadesc')]),
+    rmMed('m-truncopulm') ? 'Tronco pulmonar: ' + rmMed('m-truncopulm') : null].filter(Boolean);
+}
 function buildMeasurementsText_Excluir(){
-  const blocks = [];
-  const grid = parietalGridAtiva();
-  MEASURES.forEach(group => {
-    const lines = [];
-    group.lineGroups.forEach(ids => {
-      if (group.subgroup === 'Ventrículo Esquerdo' && grid && (ids.includes('m-ve-espsept') || ids.includes('m-ve-pp'))) return;
-      const parts = ids.map(id => {
-        const row = group.rows.find(r => r.id === id);
-        const v = fieldDisplayValue(row);
-        if (v === null) return null;
-        return `${row.label}: ${v}${unidadeSaida(row.unit)}`;
-      });
-      const line = juntarMedidas(parts);
-      if (line) lines.push(line);
-      if (group.subgroup === 'Ventrículo Esquerdo' && grid && ids.includes('m-ve-ds')){
-        const parietalTxt = buildParietalText();
-        if (parietalTxt) lines.push(parietalTxt);
-      }
-    });
-    if (lines.length === 0) return;
-    blocks.push(group.subgroup + '\n' + lines.join('\n'));
-  });
+  const blocks = [], grid = parietalGridAtiva();
+  [['Ventrículo Esquerdo', rmLinhasVentriculo('ve', grid)], ['Ventrículo Direito', rmLinhasVentriculo('vd', false)], ['Átrios', rmLinhasAtrios()], ['Vasos Torácicos', rmLinhasVasos()]]
+    .forEach(function(b){ if (b[1].length) blocks.push(b[0] + '\n' + b[1].join('\n')); });
   if (blocks.length === 0) return '';
   return 'AVALIAÇÃO QUANTITATIVA\n' + blocks.join('\n');
 }
+// ordem das medidas na saída (Incluir e PDF): FE por último; relação massa/volume fora (0.12.1)
+const RM_ORDEM_SAIDA = { 'Ventrículo Esquerdo': ['m-ve-dd', 'm-ve-ds', 'm-ve-espsept', 'm-ve-pp', 'm-ve-vdf', 'm-ve-vsf', 'm-ve-ve', 'm-ve-massa', 'm-ve-fe'],
+  'Ventrículo Direito': ['m-vd-vdf', 'm-vd-vsf', 'm-vd-ve', 'm-vd-fe'] };
+const RM_IDX_DE = { 'm-ve-vdf': 'm-ve-vdfi', 'm-ve-massa': 'm-ve-massaindex', 'm-vd-vdf': 'm-vd-vdfi' };   // indexado ao lado do absoluto
+function rmRowsSaida(group){ const o = RM_ORDEM_SAIDA[group.subgroup]; return o ? o.map(function(id){ return MEASURE_ROW_BY_ID[id]; }) : group.rows; }
 
 // Modo INCLUIR — uma medida por linha, com faixa normal (H/M)
 function buildMeasurementsText_Incluir(){
@@ -7793,11 +7973,13 @@ function buildMeasurementsText_Incluir(){
   const grid = parietalGridAtiva();
   MEASURES.forEach(group => {
     const lines = [];
-    group.rows.forEach(row => {
+    rmRowsSaida(group).forEach(row => {
       if (group.subgroup === 'Ventrículo Esquerdo' && grid && (row.id === 'm-ve-espsept' || row.id === 'm-ve-pp')) return;
       const v = fieldDisplayValue(row);
       if (v === null) return;
       let line = `${row.label}: ${v}${unidadeSaida(row.unit)}`;
+      const ix = RM_IDX_DE[row.id] ? rmMed(RM_IDX_DE[row.id]) : (row.id === 'm-ve-vsf' || row.id === 'm-vd-vsf') ? rmIdxSist(row.id) : null;
+      if (ix) line += ` (${ix})`;
       const ref = sexSpecificRefFull(row, sexo);
       if (ref) line += `   (${ref})`;
       lines.push(line);
@@ -7890,6 +8072,10 @@ function buildTecnicaText(){
 
 // Montagem PURA do texto final (sem confirmações nem efeitos colaterais) — roda a cada alteração.
 function montarTextoFinal(){
+  if (CR_LAYOUT_ON){   // 0.12.11-teste: uma linha em branco a mais antes dos achados e antes da Conclusão (como o ECO 0.12.4, item 49)
+    const j = a => a.filter(x => x && x.trim()).join('\n\n');
+    return [j([buildHeaderText(), buildTecnicaText(), buildMeasurementsText()]), j([buildAchadosText(), buildPerfusaoText(), buildRealceEdemaText()]), j([buildImpressaoText()])].filter(Boolean).join('\n\n\n').trim();
+  }
   const secoes = [buildHeaderText(), buildTecnicaText(), buildMeasurementsText(), buildAchadosText(), buildPerfusaoText(), buildRealceEdemaText(), buildImpressaoText()]
     .filter(s => s && s.trim());
   return secoes.join('\n\n').trim();
@@ -8544,7 +8730,7 @@ function processImport(){
 
   // Medidas (região "medidas" se encontrada). Campos digitados (num) SEMPRE são importados.
   function carveSubgroupRegion(texto, subgroupName){
-    const todosNomes = MEASURES.map(g => g.subgroup);
+    const todosNomes = MEASURES.map(g => g.subgroup).concat(['Átrios']);   // 0.12.1: cabeçalho "Átrios" do formato novo
     const startRe = new RegExp('^\\s*' + escapeRegex(subgroupName) + '\\s*$', 'im');
     const startMatch = texto.match(startRe);
     if (!startMatch) return ''; // subgrupo ausente do texto — não cair de volta pro texto
@@ -8576,6 +8762,30 @@ function processImport(){
     } else naoEncontrados.push(row.label);
   });
   });
+  // 0.12.1: formato novo das Medidas ("Diâmetros: diastólico 52 mm; sistólico 34 mm", "Átrio esquerdo: …", "Aorta: raiz …") — só preenche o que
+  // o formato antigo (rótulo: valor) não achou.
+  (function(){
+    const N = '(-?\\d+(?:[.,]\\d+)?)';
+    const linha = function(re){ const m = medidasText.match(re); return m ? m[0] : ''; };
+    const pega = function(txt, re, id){
+      if (!txt || String(val(id) || '').trim()) return;
+      const m = txt.match(re); if (!m) return;
+      const row = MEASURE_ROW_BY_ID[id], v = m[1].replace(',', '.');
+      setVal(id, row && row.type === 'num' ? v : v.replace('.', ',')); if (row && row.type === 'calc') SKIP_OVERWRITE.add(id);
+      encontrados.push(row ? row.label : id); const k = naoEncontrados.indexOf(row ? row.label : id); if (k > -1) naoEncontrados.splice(k, 1);
+    };
+    const ve = carveSubgroupRegion(medidasText, 'Ventrículo Esquerdo');
+    const dVe = (ve.match(/^\s*Diâmetros\s*:.*$/im) || [''])[0], eVe = (ve.match(/^\s*Espessuras\s*:.*$/im) || [''])[0];
+    pega(dVe, new RegExp('diastólico\\s*' + N, 'i'), 'm-ve-dd'); pega(dVe, new RegExp('(?:^|[^a])sistólico\\s*' + N, 'i'), 'm-ve-ds');
+    pega(eVe, new RegExp('septo\\s*' + N, 'i'), 'm-ve-espsept'); pega(eVe, new RegExp('parede posterior\\s*' + N, 'i'), 'm-ve-pp');
+    const ae1 = linha(/^\s*Átrio esquerdo\s*:\s*diâmetros?.*$/im), ae2 = linha(/^\s*Átrio esquerdo\s*:\s*área.*$/im), ad = linha(/^\s*Átrio direito\s*:.*$/im);
+    pega(ae1, new RegExp(N + '\\s*mm\\s*\\(3 câm', 'i'), 'm-ae-d3cam'); pega(ae1, new RegExp(N + '\\s*mm\\s*\\(4 câm', 'i'), 'm-ae-d4cam');
+    pega(ae2, new RegExp('área\\s*' + N, 'i'), 'm-ae-area');
+    pega(ad, new RegExp('diâmetro\\s*' + N, 'i'), 'm-ad-d4cam'); pega(ad, new RegExp('área\\s*' + N, 'i'), 'm-ad-area');
+    const ao = linha(/^\s*Aorta\s*:.*$/im), tp = linha(/^\s*Tronco pulmonar\s*:.*$/im);
+    pega(ao, new RegExp('raiz\\s*' + N, 'i'), 'm-raizaorta'); pega(ao, new RegExp('ascendente\\s*' + N, 'i'), 'm-aortaasc'); pega(ao, new RegExp('descendente\\s*' + N, 'i'), 'm-aortadesc');
+    pega(tp, new RegExp(':\\s*' + N, 'i'), 'm-truncopulm');
+  })();
   // Técnica (região "tecnica" se encontrada) — importa o bloco inteiro para o campo somável
   // tecnica_texto; o campo Magneto fica em branco.
   const tecnicaBloco = blocoSecaoImport('TÉCNICA', tecnicaText !== undefined ? tecnicaText.trim() : null);
@@ -8700,15 +8910,19 @@ function buildPrintMeasuresTable(){
   const sexo = val('h-sexo');
   const modo = val('incluir-referencias-pdf') || 'excluir';
   const grid = parietalGridAtiva();
+  let rmcTemIdx = false;
   let rowsHtml = '';
   MEASURES.forEach(group => {
-    const rowsForGroup = [];
-    group.rows.forEach(row => {
+    const rowsForGroup = [], comIdx = !!RM_ORDEM_SAIDA[group.subgroup];   // 0.12.1: ventrículos com coluna "indexado"; átrios e vasos como antes
+    rmRowsSaida(group).forEach(row => {
       if (group.subgroup === 'Ventrículo Esquerdo' && grid && (row.id === 'm-ve-espsept' || row.id === 'm-ve-pp')) return;
       const raw = outNum(val(row.id));
       if (raw === '') return;
       const labelHtml = escapeHtml(row.label), unitHtml = escapeHtml(unidadeSaida(row.unit));
-      const refSpecifico = sexSpecificRefCompact(row, sexo);
+      const idxId = RM_IDX_DE[row.id], idxTxt = idxId ? rmMed(idxId) : (row.id === 'm-ve-vsf' || row.id === 'm-vd-vsf') ? rmIdxSist(row.id) : null;
+      const refRow = idxId && MEASURE_ROW_BY_ID[idxId] && sexSpecificRefCompact(MEASURE_ROW_BY_ID[idxId], sexo) ? MEASURE_ROW_BY_ID[idxId] : row;   // com indexado, a referência é a do indexado
+      let refSpecifico = sexSpecificRefCompact(refRow, sexo);
+      if (comIdx && refSpecifico && refRow.unit && refRow.unit !== '%') refSpecifico += ' ' + escapeHtml(refRow.unit);   // ventrículos: a referência diz a que unidade se aplica
       // A tabela do PDF segue a MESMA opção escolhida em "Referências no PDF": Excluir → sem coluna de
       // referência; Incluir Limites do normal → só o limite do normal do sexo do paciente ("N < 150"), em
       // negrito, na própria coluna.
@@ -8718,7 +8932,18 @@ function buildPrintMeasuresTable(){
       } else {
         refCell = refSpecifico ? `<span class="pv-ref-text so-limite">${refSpecifico}</span>` : '<span class="pv-ref-empty">—</span>';
       }
-      rowsForGroup.push(`<div class="pv-row">
+      if (CR_LAYOUT_ON){   // 0.12.11-teste: tabela Valor · Indexado · Referência do ECO (COMMON:css-pdf-eco): o valor que a referência avalia em negrito
+        const refIdx = !!(idxTxt && idxId && refRow !== row); if (idxTxt) rmcTemIdx = true;
+        rowsForGroup.push('<div class="pv-row4"><div class="pv-name">' + labelHtml + '</div><div class="pv-value' + (refIdx ? ' pv-sec' : '') + '">' + escapeHtml(raw) + unitHtml + '</div><div class="pv-idx' + (idxTxt && !refIdx ? ' pv-sec' : '') + '">' + (idxTxt ? escapeHtml(idxTxt) : '') + '</div><div class="pv-ref">' + refCell + '</div></div>');
+        return;
+      }
+      if (comIdx) rowsForGroup.push(`<div class="pv-row pv-row4">
+        <div class="pv-name">${labelHtml}</div>
+        <div class="pv-value">${escapeHtml(raw)}${unitHtml}</div>
+        <div class="pv-idx">${idxTxt ? escapeHtml(idxTxt) : ''}</div>
+        <div class="pv-ref">${refCell}</div>
+      </div>`);
+      else rowsForGroup.push(`<div class="pv-row">
         <div class="pv-name">${labelHtml}</div>
         <div class="pv-value">${escapeHtml(raw)}${unitHtml}</div>
         <div class="pv-ref">${refCell}</div>
@@ -8726,6 +8951,7 @@ function buildPrintMeasuresTable(){
     });
     if (rowsForGroup.length === 0) return;
     let blocoHtml = `<div class="pv-group-header">${escapeHtml(group.subgroup)}</div>` + rowsForGroup.join('');
+    if (CR_LAYOUT_ON) blocoHtml = '<div class="pv-grupo">' + blocoHtml + '</div>';
     rowsHtml += blocoHtml;
   });
   const bullseyeHtml = buildBullseyesPdfHtml();
@@ -8756,6 +8982,10 @@ function buildPrintMeasuresTable(){
   let legendaHtml = legendaMotilHtml ? `<div class="pv-ruler-legend">${legendaMotilHtml}</div>` : '';
   legendaHtml += legendaRealceHtml;
   legendaHtml += legendaPerfusaoHtml;
+  if (CR_LAYOUT_ON){   // 0.12.11-teste: tabela do ECO + bullseyes num bloco que não se parte; a citação fixa sai (vai para "Fontes:" no fim)
+    const cab = (rmcTemIdx || modo !== 'excluir') ? '<div class="pv-row4 pv-cab"><div class="pv-cab-tit">Medidas</div><div>Valor</div><div>' + (rmcTemIdx ? 'Indexado' : '') + '</div><div>' + (modo !== 'excluir' ? 'Referência' : '') + '</div></div>' : '';
+    return '<div class="pv-section-title">Avaliação Quantitativa</div>' + (rowsHtml ? '<div class="pv-table4">' + cab + rowsHtml + '</div>' : '') + (bullseyeHtml ? '<div class="pv-bseg">' + bullseyeHtml + '</div>' : '') + legendaHtml;
+  }
   const tableBlock = bullseyeHtml
     ? `<div style="display:block; width:98%; margin:0 auto; background:#faf8f3; border-radius:4px; padding:6px 0;">
          ${rowsHtml ? `<div class="pv-table" style="width:66%; margin:0 auto; background:transparent; padding:0;">${rowsHtml}</div>` : ''}
@@ -8856,8 +9086,11 @@ function buildPrintImpressao(impressaoOverride){
       ? `<div class="pv-doctor"><div class="pv-doctor-inner"><div class="pv-doctor-name">${escapeHtml(m[1].trim())}</div><div class="pv-doctor-cremers">${escapeHtml(m[2].trim())}</div></div></div>`
       : `<div class="pv-doctor"><div class="pv-doctor-inner"><div class="pv-doctor-name">${escapeHtml(medico)}</div></div></div>`;
   }
-  return `<div class="pv-fim"><div class="pv-section-title">Conclusão</div><div class="pv-impressao">${paragrafos}${doctorHtml}</div><div class="pv-signature">Laudo gerado por CardioReporter &copy;2026</div></div>`;
+  return `<div class="pv-fim"${CR_LAYOUT_ON ? ' style="margin-top:16px;"' : ''}><div class="pv-section-title">Conclusão</div><div class="pv-impressao">${paragrafos}${doctorHtml}</div>${CR_LAYOUT_ON ? '' : '<div class="pv-signature">Laudo gerado por CardioReporter &copy;2026</div>'}</div>`;
 }
+/* 0.12.11-teste: fontes usadas no fim do PDF (forma curta, como o ECO) e texto institucional por hospital (tabela vazia até o Murilo mandar os textos) */
+function rmcRefsUsadas(){ const tem = MEASURES.some(g => g.rows.some(r => outNum(val(r.id)) !== '')); return tem ? 'SCMR (JCMR 2025;27:101853)' : ''; }
+const HOSPITAL_TEXTO_PDF = {};
 function buildPrintView(){
   const nome = val('h-nome'), id = val('h-id'), id2 = val('h-id2');   // vazio não aparece
   const idade = val('h-idade'), sexo = val('h-sexo'), sc = val('h-sc');
@@ -8876,9 +9109,7 @@ function buildPrintView(){
 
   const data = val('h-data');
   const demograficos = [
-    peso ? escapeHtml(outNum(peso)) + ' kg' : null,
-    altura ? escapeHtml(outNum(altura)) + ' cm' : null,
-    sc ? escapeHtml(sc) + ' m²' : null,
+    sc ? 'SC: ' + escapeHtml(sc) + ' m²' : null,   // 0.12.1: só a SC (peso e altura fora do PDF)
     fc ? 'FC ' + escapeHtml(outNum(fc)) + ' bpm' : null,
   ].filter(Boolean).join(' &middot; ');
   const idLabel = [id ? `<b>ID</b> ${escapeHtml(id)}` : null, id2 ? `<b>ID2</b> ${escapeHtml(id2)}` : null].filter(Boolean).join(' &nbsp; ');
@@ -8918,6 +9149,15 @@ function buildPrintView(){
   const precisaQuebra = sobraPx > 0 && sobraPx < pageContentHeightPx * 0.2;
   html += buildPrintAchados(precisaQuebra);
   html += buildPrintImpressao(impressaoParaPdf);
+  if (CR_LAYOUT_ON){   // 0.12.11-teste: "Fontes:" (só as usadas) + texto do hospital no fim; rodapé em todas as páginas (tfoot repetido pelo navegador)
+    const refs = rmcRefsUsadas(), ht = HOSPITAL_TEXTO_PDF[hospital] || '';
+    if (refs || ht) html += '<div class="pv-fim">' + (refs ? '<div class="pv-refs">Fontes: ' + escapeHtml(refs) + '</div>' : '') + (ht ? '<div class="pv-hosp">' + ht.split('\n').map(escapeHtml).join('<br>') + '</div>' : '') + '</div>';
+    html += `</div>`;
+    const rodE = [nome ? escapeHtml(nome) : '', id ? 'ID ' + escapeHtml(id) : '', data ? escapeHtml(data) : ''].filter(Boolean).join(' · ');
+    const rodD = 'CardioReporter · RMC ' + escapeHtml(versaoDoArquivo()) + ' · redigido com apoio de ferramenta de redação; revisado e assinado pelo médico responsável';
+    document.getElementById('printView').innerHTML = '<table class="pv-pg"><tbody><tr><td>' + html + '</td></tr></tbody><tfoot><tr><td><div class="pv-rodape"><span>' + rodE + '</span><span>' + rodD + '</span></div></td></tr></tfoot></table>';
+    return;
+  }
   html += `</div>`;
   document.getElementById('printView').innerHTML = html;
   // Sem rodapé corrido próprio: só o rodapé nativo do navegador (caminho do arquivo + página)
@@ -9154,7 +9394,7 @@ document.addEventListener('change', function(e){
 })();
 </script>
 <script>
-/* ==COMMON:folha== (idêntico nos 6; texto final em "folha": aba "Laudo", papel creme, travado por padrão + linha de estado) */
+/* ==COMMON:folha== (idêntico nos 7; 0.12.1 layout B (folha sobre a mesa); texto final em "folha": aba "Laudo", papel creme, travado por padrão + linha de estado) */
 (function () {
   var ta = document.getElementById('finalText'), flag = document.getElementById('finalText-flag'), rest = document.getElementById('btnAtualizarLaudo');
   if (!ta || !flag || !rest || !ta.parentNode || ta.parentNode.classList.contains('fl-page')) return;
@@ -9172,10 +9412,17 @@ document.addEventListener('change', function(e){
     '.fl-btn:hover{background:var(--accent);color:#fff}',
     '.fl-lk{font:inherit;font-size:11px;font-weight:400;color:var(--accent);background:none;border:0;cursor:pointer;text-decoration:underline;padding:0 0 0 6px}',
     '.fl-det{flex-basis:100%;font-size:11px;color:var(--ink-soft);line-height:1.5}',
-    '.fl-well{background:#fff;border:0;border-radius:6px;padding:22px 0 18px}',
-    '.fl-page{position:relative;max-width:660px;margin:0 auto;background:#fff;border:1px solid #cfc9bb;box-shadow:none;padding:26px 34px 22px}',
-    '.fl-page.pg-aj{box-shadow:inset 5px 0 0 #d4b52a}',
-    '.fl-page.pg-de{box-shadow:inset 5px 0 0 #c98a00}',
+    // 0.12.1 (opção B do mockup do Laudo final): folha A4 sobre a "mesa" cinza-claro, linha verde no topo; status e "Ajustar texto" acima da folha
+    '.fl-well{background:#eceae4;border:0;border-radius:8px;padding:14px 16px 26px}',
+    '.fl-well .fl-stat{max-width:660px;margin:0 auto 10px}',
+    '.fl-page{position:relative;max-width:660px;margin:0 auto;background:#fff;border:0;border-top:4px solid var(--accent);box-shadow:0 1px 2px rgba(0,0,0,.08),0 8px 24px rgba(0,0,0,.10);padding:30px 38px 26px}',
+    '#txtPanel .tabs{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;gap:0;border-bottom:1px solid var(--line);margin-bottom:12px}',
+    '#txtPanel .tabs .tab{border:0!important;border-radius:0!important;margin:0!important;background:#fff;color:var(--ink-soft);padding:6px 14px;font-weight:600}',
+    '#txtPanel .tabs .tab.on{background:var(--accent);color:#fff}',
+    '#panePdf #pdfPreview{background:#eceae4;border-radius:8px;padding:16px}',
+    '#panePdf #pdfPreview > *{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08),0 8px 24px rgba(0,0,0,.10);border-top:4px solid var(--accent)}',
+    '.fl-page.pg-aj{box-shadow:inset 5px 0 0 #d4b52a,0 8px 24px rgba(0,0,0,.10)}',
+    '.fl-page.pg-de{box-shadow:inset 5px 0 0 #c98a00,0 8px 24px rgba(0,0,0,.10)}',
     '.fl-page.pg-unl{box-shadow:0 0 0 2px var(--accent)}',
     '.fl-page.pg-unl.pg-aj{box-shadow:inset 5px 0 0 #d4b52a,0 0 0 2px var(--accent)}',
     '.fl-page.pg-unl.pg-de{box-shadow:inset 5px 0 0 #c98a00,0 0 0 2px var(--accent)}',
@@ -9198,7 +9445,7 @@ document.addEventListener('change', function(e){
   var page = document.createElement('div'); page.className = 'fl-page';
   var ribbon = document.createElement('span'); ribbon.className = 'fl-ribbon'; ribbon.textContent = 'Modo ajuste — mudanças só neste texto';
   var chip = document.createElement('button'); chip.type = 'button'; chip.className = 'fl-chip';
-  ta.parentNode.insertBefore(stat, ta); ta.parentNode.insertBefore(well, ta);
+  ta.parentNode.insertBefore(well, ta); well.appendChild(stat);   // 0.12.1: status dentro da mesa, acima da folha
   page.appendChild(ribbon); page.appendChild(chip); page.appendChild(ta); well.appendChild(page);
   flag.classList.add('fl-hide'); rest.classList.add('fl-hide');   // o estado passa a ser mostrado na linha acima da folha (os originais seguem no DOM, usados pelo restante do código)
 
@@ -9364,11 +9611,15 @@ function crFerramentas(cfg){
     });
     if (semSvg.length){
       var sp = document.createElement('div'); sp.className = 'cr-pn-sep'; cols.appendChild(sp);
-      var co = document.createElement('div'); co.className = 'cr-pn-col'; cols.appendChild(co);
-      semSvg.forEach(function(b){ var bt = botao(b); co.appendChild(bt.el); syncs.push(function(){ bt.sync(ligado(b)); }); });
+      // 0.12.1: cada botão sem miniatura na sua própria coluna, na mesma linha dos botões com miniatura (antes: empilhados numa coluna só)
+      semSvg.forEach(function(b){ var co = document.createElement('div'); co.className = 'cr-pn-col'; cols.appendChild(co); var bt = botao(b); co.appendChild(bt.el); syncs.push(function(){ bt.sync(ligado(b)); }); });
     }
     antes.parentNode.insertBefore(pn, antes);
-    var cs = getComputedStyle(antes); pn.style.maxWidth = cs.maxWidth; pn.style.marginLeft = cs.marginLeft === '0px' ? '' : 'auto'; pn.style.marginRight = pn.style.marginLeft; pn.style.marginTop = '18px'; pn.style.boxSizing = 'border-box';
+    // 0.12.11: largura e centralização copiadas do quadro da Conclusão — refeitas quando a janela muda de tamanho (antes, só na abertura: aberto em janela
+    // estreita e depois alargado, o Resumo ficava encostado à esquerda)
+    var alinha = function(){ var cs = getComputedStyle(antes); pn.style.maxWidth = cs.maxWidth; pn.style.marginLeft = cs.marginLeft === '0px' ? '' : 'auto'; pn.style.marginRight = pn.style.marginLeft; };
+    pn.style.marginTop = '18px'; pn.style.boxSizing = 'border-box'; alinha();
+    var tmA = null; window.addEventListener('resize', function(){ clearTimeout(tmA); tmA = setTimeout(alinha, 80); });
   }
   var tmr = null;
   crFerrSync = function(){ syncs.forEach(function(f){ f(); }); };
@@ -9377,6 +9628,268 @@ function crFerramentas(cfg){
   crFerrSync();
 }
 /* ==/COMMON:ferramentas== */
+
+/* ==COMMON:ui-0129== — Conclusão e "Saída do laudo" (0.12.9-teste; itens 67 e 69 — ECO, ETE e STR) =====
+   Só move e reestiliza (os ids e os mecanismos de sempre continuam: #impressao_add, #btnLimparImpressao, #btnDesfazerImpressao,
+   #chk-sem-ref + COMMON:sem-ref, o seletor de referências do PDF, #sessao-opc, [data-sessao-opc]).
+   Item 67: o card "Gerar Conclusão" só gera; a edição fica colada ao texto, numa linha discreta [+ Adicionar frase ▾] [Limpar] [↩ Desfazer];
+            "Incluir todos na Conclusão" sai (no fluxo Gerar faz o mesmo que ⟳ Gerar Conclusão).
+   Item 69: "Gerador de Output" sai. No card "Preenchimento dos achados": Valores normais: Adulto · Sem valores normais (pediátrico/atípico)
+            (= a antiga caixa "Sem valores de referência"; aviso leve com idade < 18, sem marcar sozinho; volta a Adulto em Novo laudo).
+            Card "Saída do laudo": linha "Marcar o laudo" e duas caixas — Copy&Paste (+ Salvar o RTF ao copiar) e Salvar PDF
+            (+ Valores normais no PDF: Nenhum · Limite · Régua · Limite + régua; cinza e travado em Nenhum com "Sem valores normais").
+   cfg: { pdfSel: id do seletor de referências do PDF, vnAntesDe: id do elemento do card dos achados antes do qual entra "Valores normais",
+        txtSel (opcional, 0.12.11 RMC): seletor de referências do texto — vira "Valores normais no texto: Nenhum · Limite" na caixa do Copy&Paste } */
+function crUi0129(cfg){
+  cfg = cfg || {};
+  var $ = function(id){ return document.getElementById(id); };
+  if (document.body.dataset.ui0129) return; document.body.dataset.ui0129 = '1';
+  var st = document.createElement('style');
+  st.textContent = [
+    '.cr-esc{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;margin:-1px!important;padding:0!important;border:0!important}',
+    '.cr-cf-acoes{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 0 6px}',
+    '.cr-cf-acoes select{flex:0 1 auto;width:auto!important;max-width:340px;min-width:0!important;font-size:12.5px!important;padding:3px 8px!important;border:1px solid #c9d1cd!important;border-radius:5px;background:#fff!important;color:#2e4a43;cursor:pointer;margin:0!important}',
+    '.cr-cf-acoes .btn{padding:3px 10px!important;font-size:12px!important;margin:0!important;background:#fff!important;color:#2e4a43!important;border:1px solid #c9d1cd!important;box-shadow:none!important;font-weight:600;border-radius:5px!important;letter-spacing:0!important;text-transform:none!important}',
+    '.cr-cf-acoes .btn:hover{background:#f2f6f4!important}',
+    '.cr-seg{display:inline-flex;flex-wrap:wrap;border:1px solid #b9cfc7;border-radius:6px;overflow:hidden;background:#fff;vertical-align:middle}',
+    '.cr-seg button{border:0;border-left:1px solid #d6e2dd;background:#fff;color:#2e4a43;font:600 12.5px Inter,system-ui,sans-serif;padding:5px 11px;cursor:pointer;margin:0}',
+    '.cr-seg button:first-child{border-left:0}.cr-seg button[aria-pressed="true"]{background:#2e4a43;color:#fff}',
+    '.cr-seg.travado{opacity:.45}.cr-seg.travado button{cursor:not-allowed}',
+    '.cr-vn{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;margin:8px 0 4px}.cr-vn-lab{font-size:13px;font-weight:600;color:#23282b}',
+    '.cr-vn-dica{font-size:12px;color:#7a4d00;background:#fdf3dc;border:1px solid #edd29a;border-radius:5px;padding:3px 8px}',
+    '.cr-vn-nota{display:block;font-size:12px;color:#5b6367;margin:2px 0 6px}',
+    '.cr-sd-marca{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;font-size:12.5px;color:#5b6367;margin:0 0 10px}',
+    '.cr-sd-marca .cr-sd-lab{font-weight:600;color:#23282b;font-size:13px}.cr-sd-marca label{margin:0!important}.cr-sd-marca em{font-size:11.5px;color:#8a8f93}',
+    '.cr-sd-cx{display:flex;gap:12px;flex-wrap:wrap}',
+    '.cr-sd-box{flex:1 1 260px;background:#fff;border:1px solid #cfdcd7;border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;box-sizing:border-box}',
+    '.cr-sd-box .btn{margin:0!important}.cr-sd-box #sessao-opc{margin:0!important;text-align:left!important}',
+    '.cr-sd-pdfop{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5b6367}.cr-sd-pdfnota{font-size:11.5px;color:#8a8f93}'
+  ].join('');
+  document.head.appendChild(st);
+  var syncs = [];
+  // ---- item 67: linha de edição colada ao texto da Conclusão
+  (function(){
+    var imp = $('impressao'), add = $('impressao_add'), lim = $('btnLimparImpressao'), des = $('btnDesfazerImpressao'), inc = $('btnRecarregarAchados');
+    if (!imp || !add || !lim || $('cr-cf-acoes')) return;
+    var tb = lim.parentElement, fld = add.closest('.field');
+    var row = document.createElement('div'); row.className = 'cr-cf-acoes'; row.id = 'cr-cf-acoes';
+    imp.parentNode.insertBefore(row, imp);
+    row.appendChild(add); row.appendChild(lim); if (des) row.appendChild(des);
+    if (add.options[0] && !add.options[0].value) add.options[0].textContent = '+ Adicionar frase';
+    add.title = 'Acrescenta uma frase pronta à Conclusão (no ponto do cursor)';
+    lim.textContent = 'Limpar'; lim.title = 'Apaga a Conclusão (pede confirmação se foi editada à mão)';
+    if (des){ des.textContent = '↩ Desfazer'; des.title = 'Desfaz a última alteração da Conclusão (Adicionar frase, Limpar ou ⟳ Gerar Conclusão)'; }
+    if (inc) inc.style.display = 'none';
+    if (tb && tb !== row){ [...tb.querySelectorAll('button')].forEach(function(b){ if (b !== inc && b.style.display !== 'none') row.appendChild(b); }); tb.style.display = 'none'; }   // 0.12.11 (RMC): outros botões da barra antiga (ex.: "Incluir todos na Conclusão") vão para a mesma linha
+    if (fld) fld.style.display = 'none';
+  })();
+  // ---- item 69 (1): "Valores normais" no card dos achados
+  (function(){
+    var chk = $('chk-sem-ref'), alvo = cfg.vnAntesDe && $(cfg.vnAntesDe);
+    if (!chk || !alvo || $('cr-vn')) return;
+    var gbox = chk.closest('.template-box');
+    var w = document.createElement('div'); w.className = 'cr-vn'; w.id = 'cr-vn';
+    w.innerHTML = '<span class="cr-vn-lab">Valores normais</span><span class="cr-seg" id="cr-vn-seg" role="group" aria-label="Valores normais">' +
+      '<button type="button" data-vn="0" title="Valores normais do adulto: pílulas, frases automáticas e PDF">Adulto</button>' +
+      '<button type="button" data-vn="1" title="Sem valores normais: pílulas ocultas, frases na redação normal, saídas sem valores normais">Sem valores normais (pediátrico/atípico)</button></span>' +
+      '<span class="cr-vn-dica" id="cr-vn-dica" style="display:none"></span>';
+    alvo.parentNode.insertBefore(w, alvo);
+    var lb = chk.closest('label') || chk; lb.classList.add('cr-esc'); w.appendChild(lb);
+    var nota = $('sem-ref-nota');
+    if (nota){ nota.classList.add('cr-vn-nota'); nota.textContent = nota.textContent.replace(/Pílulas de referência ocultas e saídas sem referências/, 'Pílulas de valores normais ocultas e saídas sem valores normais').replace(/referência do adulto/, 'valores normais do adulto'); alvo.parentNode.insertBefore(nota, alvo); }
+    if (gbox) gbox.style.display = 'none';
+    w.querySelectorAll('[data-vn]').forEach(function(b){ b.addEventListener('click', function(){
+      var on = b.dataset.vn === '1'; if (chk.checked === on) return;
+      chk.checked = on; chk.dispatchEvent(new Event('change', { bubbles: true })); sync();
+    }); });
+    function sync(){
+      w.querySelectorAll('[data-vn]').forEach(function(b){ b.setAttribute('aria-pressed', String((b.dataset.vn === '1') === chk.checked)); });
+      var id = $('h-idade'), n = id ? parseFloat(String(id.value).replace(',', '.')) : NaN, d = $('cr-vn-dica');
+      if (d){ var mostra = !chk.checked && n >= 0 && n < 18; d.style.display = mostra ? '' : 'none'; if (mostra) d.textContent = 'Paciente com ' + n + (n === 1 ? ' ano' : ' anos') + ' — usar "Sem valores normais"?'; }
+    }
+    syncs.push(sync); chk.addEventListener('change', sync); document.addEventListener('sem-ref', sync);
+    sync();
+  })();
+  // ---- item 69 (2): card "Saída do laudo" em dois níveis (o card é montado depois que COMMON:sessao cria #sessao-opc)
+  var tent = 0;
+  (function saida(){
+    var card = $('gr-box-out'), cp = $('btnCopiar'), pdf = $('btnPdf'), op = $('sessao-opc');
+    if (!card || !cp || !pdf || !op){ if (tent++ < 80) setTimeout(saida, 100); return; }
+    if ($('cr-sd-cx')) return;
+    var tit = card.querySelector('.gr-ct'), velha = cp.closest('.toolbar');
+    var mk = document.createElement('div'); mk.className = 'cr-sd-marca'; mk.id = 'cr-sd-marca';
+    mk.innerHTML = '<span class="cr-sd-lab">Marcar o laudo</span>';
+    document.querySelectorAll('[data-sessao-opc]').forEach(function(l){ l.style.marginLeft = '0'; mk.appendChild(l); });
+    var em = document.createElement('em'); em.textContent = 'vão para o nome do arquivo'; mk.appendChild(em);
+    var cx = document.createElement('div'); cx.className = 'cr-sd-cx'; cx.id = 'cr-sd-cx';
+    var b1 = document.createElement('div'); b1.className = 'cr-sd-box'; b1.id = 'cr-sd-copia';
+    var b2 = document.createElement('div'); b2.className = 'cr-sd-box'; b2.id = 'cr-sd-pdf';
+    cx.appendChild(b1); cx.appendChild(b2);
+    b1.appendChild(cp); b1.appendChild(op); b2.appendChild(pdf);
+    var ROT = { excluir: 'Nenhum', incluir: 'Limite', graduar: 'Régua', ambos: 'Limite + régua' };
+    var tsel = cfg.txtSel && $(cfg.txtSel);   // 0.12.11 (RMC): o texto/RTF ainda pode levar os valores normais — opção na caixa do Copy&Paste
+    if (tsel){
+      var to = document.createElement('div'); to.className = 'cr-sd-pdfop';
+      to.innerHTML = '<span>Valores normais no texto</span><span class="cr-seg" id="cr-txt-seg" role="group" aria-label="Valores normais no texto"></span>';
+      var tseg = to.querySelector('.cr-seg');
+      ['excluir', 'incluir'].forEach(function(v){ if (!tsel.querySelector('option[value="' + v + '"]')) return;
+        var b = document.createElement('button'); b.type = 'button'; b.dataset.v = v; b.textContent = ROT[v];
+        b.addEventListener('click', function(){ if (tsel.disabled || tsel.value === v) return; tsel.value = v; tsel.dispatchEvent(new Event('change', { bubbles: true })); syncTxt(); });
+        tseg.appendChild(b); });
+      b1.appendChild(to); tsel.classList.add('cr-esc'); to.appendChild(tsel);
+      var syncTxt = function(){ tseg.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.v === tsel.value)); b.disabled = tsel.disabled; }); tseg.classList.toggle('travado', !!tsel.disabled); };
+      tsel.addEventListener('change', syncTxt); document.addEventListener('sem-ref', syncTxt); syncs.push(syncTxt); syncTxt();
+    }
+    var sel = cfg.pdfSel && $(cfg.pdfSel);
+    if (sel){
+      var po = document.createElement('div'); po.className = 'cr-sd-pdfop';
+      po.innerHTML = '<span>Valores normais no PDF</span><span class="cr-seg" id="cr-pdf-seg" role="group" aria-label="Valores normais no PDF"></span><span class="cr-sd-pdfnota" id="cr-pdf-nota" style="display:none">sem valores normais (paciente pediátrico/atípico)</span>';
+      var seg = po.querySelector('.cr-seg');
+      ['excluir', 'incluir', 'graduar', 'ambos'].forEach(function(v){
+        if (!sel.querySelector('option[value="' + v + '"]')) return;
+        var b = document.createElement('button'); b.type = 'button'; b.dataset.v = v; b.textContent = ROT[v];
+        b.addEventListener('click', function(){ if (sel.disabled || sel.value === v) return; sel.value = v; sel.dispatchEvent(new Event('change', { bubbles: true })); syncPdf(); });
+        seg.appendChild(b);
+      });
+      b2.appendChild(po); sel.classList.add('cr-esc'); po.appendChild(sel);
+      var syncPdf = function(){
+        seg.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.v === sel.value)); b.disabled = sel.disabled; });
+        seg.classList.toggle('travado', !!sel.disabled); var nt = $('cr-pdf-nota'); if (nt) nt.style.display = sel.disabled ? '' : 'none';
+      };
+      sel.addEventListener('change', syncPdf); document.addEventListener('sem-ref', syncPdf); syncs.push(syncPdf); syncPdf();
+    }
+    if (tit && tit.nextSibling) card.insertBefore(mk, tit.nextSibling); else card.appendChild(mk);
+    card.insertBefore(cx, mk.nextSibling);
+    if (velha) velha.style.display = 'none';
+  })();
+  // rascunho/RTF reabertos mudam os valores sem evento: confere de tempos em tempos (barato)
+  setInterval(function(){ syncs.forEach(function(f){ f(); }); }, 700);
+}
+/* ==/COMMON:ui-0129== */
+
+/* ==COMMON:cards-eco== — caixa "Sessão" e card "Saída do laudo" da família Eco (ECO, ETE, STR; 0.12.9-teste3, item 70: eram cópias em cada exame) =====
+   crSessaoTopo(): a barra de cima vira a caixa verde "Sessão" (0.12.4) com a hierarquia do item 50/51 (Novo laudo │ Continuar: Importar · Rascunhos · chave
+   Modo sem rastro; ⚠ Aviso e ? Ajuda na linha do nome do exame). crSaidaCard(): Copy&Paste, Salvar PDF e as caixas num card abaixo da folha (item 38);
+   espera COMMON:sessao criar #sessao-opc. Só move e reestiliza (mesmos ids). */
+function crCardsCss(){   // estilo comum dos cards de ações (verde) — Sessão, Saída do laudo e cards do Gerar
+  if (document.getElementById('cr-cards-css')) return;
+  const st = document.createElement('style'); st.id = 'cr-cards-css';
+  st.textContent = '.gr-card{background:#eef3f1;border:1.5px solid #9fbfb4;border-radius:10px;padding:12px 14px;margin:18px 0}' +
+    '.gr-ct{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#4b6d63;margin-bottom:8px}' +
+    '.gr-ct span{font-weight:400;text-transform:none;letter-spacing:0;color:#6b7378}' +
+    '.gr-topo{background:#eef3f1;border:1.5px solid #9fbfb4;border-radius:10px;padding:10px 12px!important}' +
+    '.gr-out{max-width:880px;margin:18px auto 24px;box-sizing:border-box}.gr-out .toolbar{margin:0!important;align-items:flex-start!important;justify-content:flex-start!important}.gr-out .toolbar>label{margin-top:10px}.gr-copia{display:flex;flex-direction:column;align-items:flex-start;gap:4px}' +
+    '.gr-copia .sessao-opc{font-size:12px;color:#5b6367;white-space:nowrap}.gr-out #sessao-atalhos{margin-top:10px!important}' +
+    '@media (max-width:620px){.gr-out{margin:18px 8px 24px}.gr-ct{font-size:11px}}';
+  document.head.appendChild(st);
+}
+function crGerarCss(){   // botão ⟳ GERAR, faixa amarela e etiquetas de estado — os mesmos do ECO (0.12.3-teste5); "ok" = "ger" (gerado)
+  if (document.getElementById('cr-gerar-css')) return;
+  crCardsCss();
+  const st = document.createElement('style'); st.id = 'cr-gerar-css';
+  st.textContent = '.gr-bar{display:none;align-items:center;gap:10px;flex-wrap:wrap;background:#fff4dc;border:1px solid #e6c27a;color:#6b4a00;border-radius:6px;padding:6px 10px;margin:0 0 8px;font-size:13px}' +
+    '.gr-card .gr-bar{margin:8px 0 0}' +
+    '.gr-tag{font-size:11px;border-radius:10px;padding:1px 8px;border:1px solid;margin-left:8px;font-weight:normal;vertical-align:middle;white-space:nowrap}.gr-tag:empty{display:none}' +
+    '.gr-tag.tpl{color:#555;border-color:#bbb;background:#f4f4f4}.gr-tag.ger,.gr-tag.ok{color:#2e7d32;border-color:#9cc79f;background:#eef7ee}.gr-tag.ed{color:#1f5fa8;border-color:#9db8dd;background:#eef3fb}.gr-tag.old{color:#b26a00;border-color:#e6c27a;background:#fff4dc}' +
+    '.gr-big{display:block;width:100%;margin-top:12px;padding:11px;border:0;border-radius:8px;background:#2f6f5e;color:#fff;font-size:15.5px;font-weight:700;letter-spacing:.06em;cursor:pointer;box-shadow:0 2px 0 #1d4a3e}' +
+    '.gr-big:hover{background:#285f51}.gr-big:focus-visible{outline:3px solid #a8c9bd;outline-offset:2px}' +
+    '@media (max-width:620px){.gr-big{font-size:14px;letter-spacing:.03em}}';
+  document.head.appendChild(st);
+}
+function crSessaoTopo(){
+  crCardsCss();
+  const topo = document.getElementById('btnNovoLaudo') && document.getElementById('btnNovoLaudo').closest('.toolbar'); if (topo && !topo.classList.contains('gr-topo')){ topo.classList.add('gr-topo'); const t = document.createElement('div'); t.className = 'gr-ct'; t.style.cssText = 'flex-basis:100%;margin-bottom:0'; t.innerHTML = 'Sessão <span>ações — não entram no laudo</span>'; topo.insertBefore(t, topo.firstChild); }
+  if (topo) crSessaoCaixa(topo);
+  return topo;
+}
+function crSessaoCaixa(topo){
+  if (topo.dataset.sessao) return; topo.dataset.sessao = '1';
+  const $ = id => document.getElementById(id), esq = $('cr-barra-esq'), grp = $('cr-novo-grp'), imp = $('btnLerDicom'), ras = $('btnLaudos'), sr = $('btnSemRastro'), aj = $('btnAjudaManual'), av = $('btnAvisoUso');
+  if (!esq || !grp || !ras || !sr) return;
+  const arq = grp.querySelector('.cr-dicom-arq');
+  const sep = document.createElement('span'); sep.className = 'ss-sep';
+  const lbl = document.createElement('span'); lbl.className = 'ss-lbl'; lbl.textContent = 'Continuar:';
+  grp.classList.remove('tem-ac');
+  esq.insertBefore(sep, grp.nextSibling); esq.insertBefore(lbl, sep.nextSibling);
+  if (imp){ imp.classList.remove('cr-novo-ac'); imp.classList.add('ss-imp'); esq.insertBefore(imp, lbl.nextSibling); if (arq) esq.insertBefore(arq, imp.nextSibling); }
+  sr.classList.add('ss-chave'); sr.setAttribute('role', 'switch');
+  const srSync = () => { const on = document.body.classList.contains('cr-semrastro'); sr.setAttribute('aria-checked', on ? 'true' : 'false'); ras.title = on ? 'Modo sem rastro ligado: nada é gravado neste computador' : 'Rascunhos guardados só neste navegador, neste computador. Não são enviados pela internet. Em computador compartilhado, use o Modo sem rastro.'; };
+  srSync(); new MutationObserver(srSync).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  // 0.12.6 (item 51): "⚠ Aviso" sai da caixa — canto superior esquerdo, na linha do nome do exame (simétrico à "? Ajuda", à direita)
+  const h1 = document.querySelector('#formSheet h1.title');
+  if (aj && h1){ h1.classList.add('ss-h1'); aj.classList.add('ss-ajuda'); h1.appendChild(aj); }
+  if (av && h1){ av.classList.add('ss-aviso'); av.dataset.rot = av.textContent; h1.appendChild(av); }
+  const st = document.createElement('style');
+  st.textContent = [
+    '.gr-topo .cr-barra-esq{flex:1 1 100%;gap:10px}',
+    '.gr-topo #btnNovoLaudo.btn{background:#fff;border:1.5px solid #2e4a43;color:#1f3a33;font-weight:600;border-radius:4px}',
+    '.gr-topo .ss-sep{width:1px;align-self:stretch;min-height:28px;background:#c4d6cf;margin:0 2px}',
+    '.gr-topo .ss-lbl{font-size:12px;color:#6b7378}',
+    '.gr-topo #btnLerDicom.btn,.gr-topo #btnLaudos.btn{background:#fff;border:1px solid #b9cfc7;color:#2e4a43;font-size:13px;font-weight:600;border-radius:4px;padding-left:13px;padding-right:13px}',
+    'body.cr-semrastro .gr-topo #btnLaudos.btn{border-style:dashed;color:#7a8784}',
+    '.gr-topo #btnSemRastro.ss-chave.btn{font-size:0;background:transparent;border:0;padding:4px 2px;display:inline-flex;align-items:center;gap:4px;box-shadow:none;cursor:pointer}',
+    '.gr-topo #btnSemRastro.ss-chave::before{content:"";width:34px;height:19px;border-radius:10px;flex:none;background:radial-gradient(circle at 9.5px 50%,#fff 6.5px,transparent 7.2px),#cfd6d3;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}',
+    'body.cr-semrastro .gr-topo #btnSemRastro.ss-chave::before{background:radial-gradient(circle at 24.5px 50%,#fff 6.5px,transparent 7.2px),#6f62c4}',
+    '.gr-topo #btnSemRastro.ss-chave::after{content:"🕶 Modo sem rastro";font-size:13px;font-weight:600;color:#3d3d55;white-space:nowrap}',
+    '.gr-topo #btnSemRastro.ss-chave:focus-visible{outline:2px solid #6f62c4;outline-offset:2px;border-radius:6px}',
+    '.gr-topo .gr-ct{margin-bottom:8px!important}',
+    'body.cr-semrastro .gr-topo #btnSemRastro.ss-chave.btn{background:transparent;border:0;color:inherit}',
+    '#formSheet h1.ss-h1 #btnAvisoUso.ss-aviso{position:absolute;left:0;top:50%;transform:translateY(-50%);margin:0;font:600 13px Inter,system-ui,sans-serif;background:#fdf3dc;border:1px solid #d9a441;color:#7a4d00;border-radius:6px;padding:5px 11px;cursor:pointer}',
+    '#formSheet h1.ss-h1{position:relative}',
+    '#formSheet h1.ss-h1 #btnAjudaManual.ss-ajuda{position:absolute;right:0;top:50%;transform:translateY(-50%);margin:0;font:600 13px Inter,system-ui,sans-serif;color:#4b6d63;background:#fff;border:1px solid #c9d8d2;border-radius:14px;padding:4px 11px;cursor:pointer}',
+    '@media (max-width:600px){',
+    ' .gr-topo .ss-sep{display:none}',
+    ' .gr-topo .ss-lbl{flex-basis:100%}',
+    ' .gr-topo #btnLaudos.btn{font-size:0}',
+    ' .gr-topo #btnLaudos.btn::after{content:"🗂 Rascunhos";font-size:13px}',
+    ' #formSheet h1.ss-h1{padding-right:40px;padding-left:40px}',
+    ' #formSheet h1.ss-h1 #btnAvisoUso.ss-aviso{font-size:0;padding:5px 9px}',
+    ' #formSheet h1.ss-h1 #btnAvisoUso.ss-aviso::before{content:"⚠";font-size:13px}',
+    ' #formSheet h1.ss-h1 #btnAjudaManual.ss-ajuda{font-size:0;padding:4px 9px}',
+    ' #formSheet h1.ss-h1 #btnAjudaManual.ss-ajuda::before{content:"?";font-size:13px}',
+    '}'].join('');
+  document.head.appendChild(st);
+}function crSaidaCard(){
+  crCardsCss();
+  let n = 0;
+  (function saida(){
+    const op = document.getElementById('sessao-opc'), cp = document.getElementById('btnCopiar');
+    if (!op || !cp){ if (n++ < 60) setTimeout(saida, 100); return; }
+    if (document.getElementById('gr-box-out')) return;
+    const tb = cp.parentElement, sheet = tb.closest('.sheet');
+    const card = document.createElement('div'); card.className = 'gr-card gr-out'; card.id = 'gr-box-out';
+    card.innerHTML = '<div class="gr-ct">Saída do laudo <span>ações — não entram no laudo</span></div>';
+    const col = document.createElement('div'); col.className = 'gr-copia'; tb.insertBefore(col, cp); col.appendChild(cp);
+    op.style.cssText = 'margin:0;text-align:left;font-size:12px;color:#5b6367'; col.appendChild(op);   // #sessao-opc (só "Salvar o RTF ao copiar") logo abaixo do Copy&Paste — o modo sem rastro continua achando a caixa
+    card.appendChild(tb);
+    ['sessao-aviso-rev', 'sessao-atalhos'].forEach(id => { const e = document.getElementById(id); if (e) card.appendChild(e); });
+    sheet.parentNode.insertBefore(card, sheet.nextSibling);
+  })();
+}
+/* 0.12.11 (RMC): FC, PA e Ritmo sobem para a linha de Idade/Sexo/Peso/Altura/SC; IMC vira texto pequeno ao lado da SC (como o ECO 0.12.6, item 53).
+   cfg.mover = ids dos campos que sobem (o resto da linha deles fica onde está). */
+function crInfoLinha(cfg){
+  const $ = id => document.getElementById(id), id = $('h-idade'), r1 = id && id.closest('.row'); if (!r1 || r1.dataset.info) return; r1.dataset.info = '1';
+  const imc = $('h-imc') && $('h-imc').closest('.field'), scI = $('h-sc');
+  if (imc && scI){ imc.classList.add('imc-mini'); const lb = imc.querySelector('label'); if (lb) lb.textContent = 'IMC';
+    const w = document.createElement('div'); w.className = 'sc-imc'; scI.parentNode.insertBefore(w, scI); w.appendChild(scI); w.appendChild(imc); }
+  const sep = document.createElement('span'); sep.className = 'info-sep'; r1.appendChild(sep);
+  const velhas = new Set();
+  (cfg && cfg.mover || []).forEach(k => { const e = $(k), f = e && e.closest('.field'); if (!f) return; const r = f.closest('.row'); if (r && r !== r1) velhas.add(r); r1.appendChild(f); });
+  velhas.forEach(r => { if (!r.querySelector('.field')) r.remove(); });
+  const lf = $('h-fc') && $('h-fc').closest('.field').querySelector('label'), lp = $('h-pa') && $('h-pa').closest('.field').querySelector('label');
+  if (lf) lf.textContent = 'FC (bpm)'; if (lp) lp.textContent = 'PA (mmHg)';
+  if ($('h-fc')) $('h-fc').style.width = '50px'; if ($('h-pa')) $('h-pa').style.width = '70px'; if ($('h-ritmo')) $('h-ritmo').style.width = '112px';
+  ['h-idade', 'h-peso', 'h-altura', 'h-sc'].forEach(k => { const e = $(k); if (e){ e.style.minWidth = '0'; e.style.width = '52px'; } });
+  r1.style.columnGap = '12px'; [...r1.children].forEach(f => { if (f.classList.contains('field')){ f.style.minWidth = '0'; f.style.width = 'auto'; f.style.flex = '0 0 auto'; } });
+  if (!document.getElementById('cr-info-css')){ const st = document.createElement('style'); st.id = 'cr-info-css';
+    st.textContent = '.info-sep{width:1px;align-self:stretch;background:#dfe5e2;margin:0 4px}.sc-imc{display:flex;align-items:baseline;gap:6px}' +
+      '.imc-mini{display:flex!important;flex-direction:row!important;align-items:baseline;gap:3px;margin:0!important;min-width:0!important;width:auto!important}.imc-mini label{font-size:11px!important;font-weight:400!important;color:#6b7378!important;margin:0!important}' +
+      '.imc-mini input#h-imc{width:34px!important;min-width:0!important;border:0!important;background:transparent!important;padding:0!important;font-size:11px!important;color:#6b7378!important}' +
+      '@media (max-width:700px){.info-sep{flex-basis:100%;height:0;background:none;margin:0}}';
+    document.head.appendChild(st); }
+}
+/* ==/COMMON:cards-eco== */
 
 // 0.11.4: cartões de ferramenta × campos do laudo (padrão de 08/12)
 crFerramentas({ secao: 'titulo-grupo-cartoes', titulo: 'Análise segmentar e módulos',
@@ -9388,10 +9901,76 @@ crFerramentas({ secao: 'titulo-grupo-cartoes', titulo: 'Análise segmentar e mó
     { r: 'Estresse', cartao: 'calc-wrap-perfusao', caixa: 'calc-mbf-ativar', svg: 'bullseye-perf-estresse-svg', seq: 'est' },
     { r: 'Repouso', cartao: 'calc-wrap-perfusao', caixa: 'calc-mbf-ativar', svg: 'bullseye-perf-repouso-svg', seq: 'est' },
     { r: 'Espessuras', cartao: 'bullseye-esp-box', caixa: 'bullseye-esp-ativar', svg: 'bullseye-esp-svg' },
-    { r: 'Fluxos', cartao: 'calc-wrap-fluxosvolumes', caixa: 'calc-fluxosvolumes-ativar', seq: 'flx' },
-    { r: 'Mapas', cartao: 'calc-wrap-mapas', caixa: null, seq: 'map' }],
+    { r: 'Mapas', cartao: 'calc-wrap-mapas', caixa: null, seq: 'map' },   // 0.12.1: Mapas antes de Fluxos (topo e painel)
+    { r: 'Fluxos', cartao: 'calc-wrap-fluxosvolumes', caixa: 'calc-fluxosvolumes-ativar', seq: 'flx' }],
   feita: function(k){ try { return !!protoSeqAtual()[k]; } catch (e) { return true; } },
-  painel: { antesDe: (document.getElementById('impressao') || {}).closest ? document.getElementById('impressao').closest('.template-box') : null } });
+  painel: { titulo: CR_LAYOUT_ON ? 'Resumo' : null, antesDe: (document.getElementById('impressao') || {}).closest ? document.getElementById('impressao').closest('.template-box') : null } });
+
+/* 0.12.11-teste (RMC, item 73, fase 1): tela no padrão da família Eco pelos blocos comuns — caixa Sessão (COMMON:cards-eco), FC/PA/Ritmo na linha do paciente
+   e IMC como texto, card "Preenchimento dos achados" (por ora só Valores normais, antes dos Achados), Conclusão com [+ Adicionar frase] [Limpar] [Incluir todos]
+   colados ao texto e card "Saída do laudo" (COMMON:ui-0129), painel "Resumo" com miniaturas desmarcadas. Só move e reestiliza (mesmos ids). */
+function rmcLayout(){
+  if (!CR_LAYOUT_ON || document.body.dataset.rmcLayout) return; document.body.dataset.rmcLayout = '1';
+  crSessaoTopo();
+  crInfoLinha({ mover: ['h-fc', 'h-pa', 'h-ritmo'] });
+  const h2 = [...document.querySelectorAll('#formSheet h2.section')].find(h => /^Morfologia Cardíaca/.test(h.textContent.trim()));
+  if (h2 && !document.getElementById('gr-box-ach')){
+    const card = document.createElement('div'); card.className = 'gr-card'; card.id = 'gr-box-ach';
+    card.innerHTML = '<div class="gr-ct">Preenchimento dos achados <span>ações — não entram no laudo</span></div><div id="rmc-vn-slot"></div>';
+    h2.parentNode.insertBefore(card, h2);
+  }
+  crSaidaCard();
+  crUi0129({ pdfSel: 'incluir-referencias-pdf', txtSel: 'incluir-referencias-txt', vnAntesDe: 'rmc-vn-slot' });
+  const pn = document.getElementById('cr-ferr-painel'), tog = pn && pn.querySelector('.cr-pn-tog input');
+  if (tog){ let v = null; try { v = localStorage.getItem('cardioreporter-miniaturas'); } catch (e) {} if (v !== '1'){ tog.checked = false; pn.classList.add('sem-mini'); } }
+  rmcFase2();
+}
+/* 0.12.11-teste2 (RMC, item 73, fase 2 — o que o Murilo decidiu no inventário; fluxo Gerar e dicionário por peças ficam para depois):
+   (item 3, adaptado) "+ Conclusão" vira chave "✓ Na Conclusão" / "✗ Fora da Conclusão", no fim da linha de ações [Selecionar ▾] [Limpar Campo] [chave];
+   sem o fluxo Gerar não há etiqueta de estado no título, então o "(editado)" continua no botão.
+   (item 23, adaptado) bolinha dos botões 🛠 (topo e Resumo) com o estado da linha da ferramenta no achado: cinza = vazia/desligada · verde = no achado
+   (acompanha os valores) · azul = linha editada à mão no achado (não acompanha mais; ↺ Religar). Sem "desatualizado": na RMC as linhas acompanham na hora.
+   (itens 22, 29, 30) protocolos prontos, cortes das valvas/fluxos e QP:QS ficam como estão. */
+const RMC_FERR_CHAVES = { 'Motilidade': ['motilidade'], 'Realce': ['realce'], 'Estresse': ['perfusao-bullseye', 'mbf-quant', 'mbf-padrao', 'sso'], 'Repouso': ['perfusao-bullseye', 'mbf-quant', 'mbf-padrao', 'sso'],
+  'Mapas': ['mapas-t1', 'mapas-t2', 'mapas-t2e'], 'Fluxos': ['fluxosvolumes'] };
+const RMC_EST_COR = { ok: '#2e7d32', ed: '#1f5fa8' };
+function rmcFerrEstadoDe(nome){
+  const ks = RMC_FERR_CHAVES[nome]; if (!ks || typeof AUTO_M === 'undefined') return { e: 'vazio', t: '' };
+  const ms = ks.map(k => AUTO_M[k]).filter(m => m && m.linhas && m.linhas.length);
+  if (ms.some(m => m.editado || (typeof autoIntacta === 'function' && !autoIntacta(m)))) return { e: 'ed', t: 'linha editada à mão no achado — não acompanha mais (↺ Religar sob o achado)' };
+  if (ms.length) return { e: 'ok', t: 'no achado — a linha acompanha os valores' };
+  return { e: 'vazio', t: 'nada no achado' };
+}
+function rmcFerrEstado(){
+  document.querySelectorAll('.cr-tb').forEach(b => {
+    const nm = b.textContent.replace('🛠', '').trim(), st = rmcFerrEstadoDe(nm), d = b.querySelector('.d'); if (!d || !RMC_FERR_CHAVES[nm]) return;
+    const cor = RMC_EST_COR[st.e] || ''; d.style.background = cor; d.style.borderColor = cor; b.dataset.estado = st.e;
+    if (!b.classList.contains('na')) b.title = nm + (st.t ? ' — ' + st.t : '');
+  });
+}
+function rmcFase2(){
+  if (document.body.dataset.rmcFase2) return; document.body.dataset.rmcFase2 = '1';
+  const orig = cbtnEstado;
+  cbtnEstado = function(b, naConcl, ligada, editado, opts){
+    orig(b, naConcl, ligada, editado, opts);
+    if (!b || (opts && opts.todos)) return;
+    const rot = naConcl ? '✓ Na Conclusão' + (editado ? ' (editado)' : '') : (editado ? '● Fora da Conclusão (editado)' : '✗ Fora da Conclusão');
+    if (b.textContent !== rot) b.textContent = rot;
+  };
+  document.querySelectorAll('.achado-row').forEach(row => {
+    const b = [...row.querySelectorAll(':scope > .btn.secondary')].find(x => /Conclusão/.test(x.textContent) && !/Incluir todos/.test(x.textContent)); if (!b) return;
+    if (/^\+ Conclusão$/.test(b.textContent)) b.textContent = '✗ Fora da Conclusão';
+    else if (/\+ Conclusão \(editado\)/.test(b.textContent)) b.textContent = '● Fora da Conclusão (editado)';
+    row.appendChild(b);
+  });
+  if (typeof crFerrSync === 'function'){ const f0 = crFerrSync; crFerrSync = function(){ f0(); rmcFerrEstado(); }; }
+  // a linha automática muda (ou passa a "editada") fora dos cliques: acompanhar o motor das linhas
+  let tm = null; const ag = () => { clearTimeout(tm); tm = setTimeout(rmcFerrEstado, 40); };
+  const a0 = autoSync; autoSync = function(){ const r = a0.apply(this, arguments); ag(); return r; };
+  ['autoReligar', 'autoImporta', 'autoReset'].forEach(n => { const f = window[n]; if (typeof f === 'function') window[n] = function(){ const r = f.apply(this, arguments); ag(); return r; }; });
+  rmcFerrEstado();
+}
+if (CR_LAYOUT_ON){ if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(rmcLayout, 0)); else setTimeout(rmcLayout, 0); }
 </script>
 </body>
 </html>
