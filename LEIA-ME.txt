@@ -1,5 +1,5 @@
 CardioReporter — gerador de laudos de exames de imagem cardiovascular
-Versão: os 7 exames 0.12.12 (14/12/2026)
+Versão: os 7 exames 0.12.16 (15/12/2026)
 Contato: cardioreporter@gmail.com
 
 CONTEÚDO DESTA PASTA
@@ -18,7 +18,9 @@ dispositivo médico certificado e não substitui a avaliação do médico.
   devem ser conferidos pelo usuário.
 - Os dados do paciente ficam neste computador, no navegador, e não são enviados pela internet. Em computadores
   compartilhados, use o modo sem rastro.
-- Fornecido como está, sem garantia de qualquer tipo; o uso é de responsabilidade do usuário.
+- Fornecido no estado em que se encontra ("as is"), sem garantia de qualquer tipo, expressa ou implícita, inclusive de funcionamento, exatidão ou adequação a um uso específico.
+- O autor não tem obrigação de prestar suporte, manutenção, correções ou atualizações, e pode alterar ou descontinuar o CardioReporter a qualquer momento, sem aviso.
+- O autor não se responsabiliza por danos decorrentes do uso; o uso é de responsabilidade do usuário.
 - Desenvolvido por Murilo Foppa, com implementação assistida por inteligência artificial (Claude, Anthropic),
   sob especificação e validação do autor.
 - ©2026 Murilo Foppa. Cópia, redistribuição ou modificação só com permissão do autor.

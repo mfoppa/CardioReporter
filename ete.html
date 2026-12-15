@@ -698,11 +698,11 @@ textarea.autogrow.ed-ok{ box-shadow: inset 4px 0 0 #8fae5e; }
 <div class="modal-overlay" id="modal-laudo-desatualizado">
   <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-desatualizado-titulo">
     <h3 id="modal-desatualizado-titulo">Laudo final desatualizado</h3>
-    <p>O laudo final foi editado manualmente e está diferente do que os campos atuais (inclusive a Conclusão) gerariam agora. O que você quer fazer?</p>
-    <p id="modal-ignoram" style="display:none; margin-top:-8px; font-size:12.5px; font-weight:600; color:var(--ink-soft);"></p>
+    <p>Você editou o texto final, e os campos (ou a Conclusão) mudaram depois disso.</p>
+    <p id="modal-ignoram" style="display:none; margin-top:-8px; font-size:12px; font-weight:400; color:var(--ink-soft);"></p>
     <div class="modal-actions">
-      <button type="button" class="btn" id="btn-modal-atualizar">Atualizar e continuar</button>
-      <button type="button" class="btn secondary" id="btn-modal-usar-mesmo-assim">Usar o texto atual mesmo assim</button>
+      <button type="button" class="btn" id="btn-modal-atualizar">Descartar minhas edições e refazer pelos campos</button>
+      <button type="button" class="btn secondary" id="btn-modal-usar-mesmo-assim">Manter o texto que editei</button>
       <button type="button" class="btn secondary" id="btn-modal-cancelar-export">Cancelar</button>
     </div>
   </div>
@@ -1137,7 +1137,7 @@ function msgValorIncomum(row, raw){
   return 'Valor incomum para "' + row.label + '": ' + raw + u + '.\nFaixa esperada: ' + row.limMin + ' a ' + row.limMax + u + '.\nConfirmar este valor?';
 }
 function msgTrocaTemplate(onde){ return 'Trocar de ' + NOME_TEMPLATE + ' vai apagar as edições atuais ' + onde + ' (dá pra desfazer por 5s logo depois). Continuar?'; }
-function msgIgnoramPdf(lista){ return 'Ignoram edições manuais no PDF: ' + lista.join(', ') + '.'; }
+function msgIgnoramPdf(lista){ return 'No PDF, estas partes saem sempre dos campos (sem as suas edições): ' + lista.join(', ') + '.'; }   // 0.12.14 (item 80)
 // Pergunta do "Novo laudo" (4 estados de salvo/copiado) — texto único nos 6.
 function msgNovoLaudo(salvo, copiado){
   if (salvo && copiado) return 'Iniciar um novo laudo? Os dados preenchidos saem da tela; o rascunho continua guardado em "Rascunhos" (neste computador) até você descartá-lo.';
@@ -1296,7 +1296,7 @@ function abrirModalDesatualizado(ignoram){
   var aviso = document.getElementById('modal-ignoram'), tem = !!(ignoram && ignoram.length);
   if (aviso){ aviso.textContent = tem ? msgIgnoramPdf(ignoram) : ''; aviso.style.display = tem ? 'block' : 'none'; }
   CRModal.abrir(document.getElementById('modal-laudo-desatualizado'), {
-    classe: 'show', foco: '#btn-modal-atualizar',
+    classe: 'show', foco: '#btn-modal-usar-mesmo-assim',   // 0.12.14 (item 80): o foco fica em "Manter o texto que editei" (Enter não descarta edições)
     aoEsc: function(){ document.getElementById('btn-modal-cancelar-export').click(); }
   });
 }
@@ -2159,7 +2159,9 @@ var SESSAO = (function(){
     '<li>As frases, classificações e conclusões são sugestões geradas a partir dos dados digitados. O médico que assina o laudo é responsável por revisar, editar e validar todo o conteúdo.</li>' +
     '<li>Os valores de referência e pontos de corte seguem diretrizes publicadas, citadas nas Referências técnicas, e devem ser conferidos pelo usuário.</li>' +
     '<li>Os dados do paciente ficam neste computador, no navegador, e não são enviados pela internet. Em computadores compartilhados, use o modo sem rastro.</li>' +
-    '<li>Fornecido como está, sem garantia de qualquer tipo; o uso é de responsabilidade do usuário.</li>' +
+    '<li>Fornecido no estado em que se encontra ("as is"), sem garantia de qualquer tipo, expressa ou implícita, inclusive de funcionamento, exatidão ou adequação a um uso específico.</li>' +
+    '<li>O autor não tem obrigação de prestar suporte, manutenção, correções ou atualizações, e pode alterar ou descontinuar o CardioReporter a qualquer momento, sem aviso.</li>' +
+    '<li>O autor não se responsabiliza por danos decorrentes do uso; o uso é de responsabilidade do usuário.</li>' +
     '<li>Desenvolvido por Murilo Foppa, com implementação assistida por inteligência artificial (Claude, Anthropic), sob especificação e validação do autor.</li>' +
     '<li>©2026 Murilo Foppa. Cópia, redistribuição ou modificação só com permissão do autor. Contato: cardioreporter@gmail.com</li></ul>';
   function avisoUso(){
@@ -2492,7 +2494,7 @@ var SESSAO = (function(){
     var b = document.createElement('button'); b.type = 'button'; b.id = 'btnCompartilhar'; b.className = 'btn secondary'; b.textContent = '📤 Compartilhar…';
     b.title = 'Celular/tablet: envia o RTF do laudo pela janela de compartilhar do sistema (ex.: “Salvar no Drive” e escolher a pasta). O arquivo vai como <nome>_rtf.txt; o Importar do CardioReporter o lê como RTF. Para o PDF, use Salvar PDF → “Salvar como PDF”.';
     b.addEventListener('click', function(){ compartilhar(); });
-    ref.parentNode.insertBefore(b, ref.nextSibling);
+    ref.parentNode.insertBefore(b, ref.nextSibling);   // depois do Salvar PDF (no card Saída do laudo, na mesma linha)
   }
   // true = gravou na pasta; false = foi por download
   async function escreve(nome, conteudo){
@@ -2701,7 +2703,14 @@ var SESSAO = (function(){
     if (out.length) msg.push('Arquivo não reconhecido: ' + out.map(function(f){ return f.name; }).join(', ') + '. ' + ACEITA);
     if (dic.length){
       if (!(window.DicomId && window.DICOMID_CFG)) msg.push('Este exame não lê DICOM.');
-      else { window.DicomId.lerArquivo(dic[0]); if (dic.length > 1) msg.push((dic.length - 1) + ' outro(s) DICOM/zip não lido(s): a identificação usa um arquivo por vez.'); }
+      else {
+        window.DicomId.lerArquivo(dic[0]);
+        // 0.12.16 (item 87): pasta/várias imagens num exame com medidor de CAC (CAC, CTC, TAVI) → a série fica pronta no medidor, que só abre no clique
+        if (dic.length > 1 && typeof window.CR_MEDIDOR_PREP === 'function'){
+          window.CR_MEDIDOR_PREP(dic).then(function(ok){ if (ok && typeof toast === 'function') toast(dic.length + ' imagens DICOM prontas no medidor — clique em “Medir…” para abrir.'); });
+        }
+        else if (dic.length > 1) msg.push((dic.length - 1) + ' outro(s) DICOM/zip não lido(s): a identificação usa um arquivo por vez.');
+      }
     }
     if (tx.length){
       if (SR) msg.push('Modo sem rastro: RTF e texto não entram na lista (nada é gravado). Desligue o modo para retomar um laudo.');
@@ -2741,7 +2750,21 @@ var SESSAO = (function(){
     b.addEventListener('paste', importarColado);
     ['dragenter', 'dragover'].forEach(function(t){ g.addEventListener(t, function(e){ if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0){ e.preventDefault(); g.classList.add('cr-drop'); } }); });
     g.addEventListener('dragleave', function(){ g.classList.remove('cr-drop'); });
-    g.addEventListener('drop', function(e){ g.classList.remove('cr-drop'); var fs = e.dataTransfer && e.dataTransfer.files; if (!fs || !fs.length) return; e.preventDefault(); importarTudo(fs); });
+    g.addEventListener('drop', function(e){ g.classList.remove('cr-drop'); var dt = e.dataTransfer, fs = dt && dt.files; if (!fs || !fs.length) return; e.preventDefault();
+      // 0.12.16 (item 87): pasta inteira do exame → lê todos os arquivos dela
+      var ents = []; if (dt.items) for (var q = 0; q < dt.items.length; q++){ var it = dt.items[q], en = it.webkitGetAsEntry && it.kind === 'file' ? it.webkitGetAsEntry() : null; if (en) ents.push(en); }
+      if (ents.some(function(x){ return x.isDirectory; })) { lerPasta(ents).then(importarTudo); return; }
+      importarTudo(fs); });
+  }
+  function lerPasta(ents){   // 0.12.16 (item 87): arquivos de pastas arrastadas (recursivo)
+    var out = [];
+    function walk(en){
+      if (en.isFile) return new Promise(function(r){ en.file(function(f){ out.push(f); r(); }, function(){ r(); }); });
+      var rd = en.createReader();
+      function lote(){ return new Promise(function(r){ rd.readEntries(r, function(){ r([]); }); }).then(function(b){ if (!b.length) return; return b.reduce(function(p, x){ return p.then(function(){ return walk(x); }); }, Promise.resolve()).then(lote); }); }
+      return lote();
+    }
+    return ents.reduce(function(p, e){ return p.then(function(){ return walk(e); }); }, Promise.resolve()).then(function(){ return out; });
   }
   try{ window.CRBotaoImportar = botaoImportar; }catch(e){}
   function escolheArquivos(){
@@ -3095,7 +3118,7 @@ try{ window.SESSAO = SESSAO; }catch(e){}   // 0.3.1: também como global (em exa
 // "laudo_cac_v0.1.0.html" → "v0.1.0"; "laudo_cac_v0.1.0 (1).html" → "v0.1.0"; nomes antigos: "laudo_cac_v19.html" → "v19"; "laudo_rmc_v22_1.html" → "v22.1".
 // 0.10.3: preenchida pelo montar.js; vale mesmo que o arquivo seja renomeado (ex.: rmc.html no GitHub Pages)
 function versaoDoArquivo(){
-  var CR_VERSAO = '0.12.12';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
+  var CR_VERSAO = '0.12.16';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
   if (CR_VERSAO.indexOf('@@') < 0) return 'v' + CR_VERSAO;
   try {
     var nome = (document.location.pathname || '').split('/').pop() || '';
@@ -6060,21 +6083,43 @@ function amDiastolica(){
   return eRed ? 1 : 0;
 }
 function amDiastFrase(orig){ const g = amDiastolica(); if (g === null) return orig; return g ? AM_DIAST[g] : 'Função diastólica normal.'; }
-/* ---- VD: diâmetro basal (pílula 41 / 44 / 49 mm); função sistólica pelo pior parâmetro (ASE 2025, coração direito, Tabela 1) ---- */
+/* ---- VD: diâmetro basal (pílula 41 / 44 / 49 mm); função sistólica por hierarquia (item 90; cortes ASE 2025, coração direito, Tabela 1) ---- */
+function amVdGraus(){   // grau de cada parâmetro (0 normal … 3 grave); cortes ASE 2025, coração direito, Tabela 1
+  const t = num('m-vd-tapse'), f = num('m-vd-fac'), l = amAbs('m-vd-rvfwls'), e3 = num('m-vd-fe3d'), s = num('m-vd-s'), G = {};
+  if (e3 !== null) G.fe3d = e3 > 45 ? 0 : e3 >= 39 ? 1 : e3 >= 32 ? 2 : 3;
+  if (f !== null) G.fac = amV2() ? (f > 35 ? 0 : f > 29 ? 1 : f > 22 ? 2 : 3) : (f > 35 ? 0 : f >= 30 ? 1 : f >= 23 ? 2 : 3);   // 0.12.3: ASE 2025, Tabela 1 (29 / 22)
+  if (l !== null) G.sl = l > 20 ? 0 : l >= 15 ? 1 : l >= 11 ? 2 : 3;
+  if (t !== null) G.tapse = t > 17 ? 0 : t >= 13 ? 1 : t > 10 ? 2 : 3;
+  if (s !== null) G.s = amV2() ? (s > 9.5 ? 0 : s > 7.2 ? 1 : s > 5 ? 2 : 3) : (s > 9.5 ? 0 : 1);   // 0.12.3: S′ graduado 9,5 / 7,2 / 5,0 (ASE 2025)
+  return G;
+}
+/* 0.12.16 (item 90, Murilo 15/12): hierarquia — grupo 1 na ordem FE 3D → FAC → RVFWLS (o primeiro medido define o grau); sem grupo 1, o pior de TAPSE e onda s′.
+   Sem o dicionário revisado (amV2 desligado): pior dos 5, como antes. */
+const AM_VD_G1 = ['fe3d', 'fac', 'sl'], AM_VD_G2 = ['tapse', 's'];
 function amVdFuncGrau(){
-  const g = [], t = num('m-vd-tapse'), f = num('m-vd-fac'), l = amAbs('m-vd-rvfwls'), e3 = num('m-vd-fe3d'), s = num('m-vd-s');
-  if (t !== null) g.push(t > 17 ? 0 : t >= 13 ? 1 : t > 10 ? 2 : 3);
-  if (f !== null) g.push(amV2() ? (f > 35 ? 0 : f > 29 ? 1 : f > 22 ? 2 : 3) : (f > 35 ? 0 : f >= 30 ? 1 : f >= 23 ? 2 : 3));   // 0.12.3: ASE 2025, Tabela 1 (29 / 22)
-  if (l !== null) g.push(l > 20 ? 0 : l >= 15 ? 1 : l >= 11 ? 2 : 3);
-  if (e3 !== null) g.push(e3 > 45 ? 0 : e3 >= 39 ? 1 : e3 >= 32 ? 2 : 3);
-  if (s !== null) g.push(amV2() ? (s > 9.5 ? 0 : s > 7.2 ? 1 : s > 5 ? 2 : 3) : (s > 9.5 ? 0 : 1));   // 0.12.3: S′ graduado 9,5 / 7,2 / 5,0 (ASE 2025)   // S′ só normal/reduzido (sem grau na diretriz): reduzido conta como leve
-  return g.length ? Math.max.apply(null, g) : null;
+  const G = amVdGraus(), ks = Object.keys(G);
+  if (!ks.length) return null;
+  if (!amV2()) return Math.max.apply(null, ks.map(function(k){ return G[k]; }));
+  const g1 = AM_VD_G1.filter(function(k){ return k in G; });
+  if (g1.length) return G[g1[0]];
+  return Math.max.apply(null, AM_VD_G2.filter(function(k){ return k in G; }).map(function(k){ return G[k]; }));
+}
+// Função preservada pelo parâmetro principal, com outros reduzidos: complemento no achado (fora da Conclusão)
+function amVdComplemento(){
+  if (!amV2()) return '';
+  const G = amVdGraus(), g1 = AM_VD_G1.filter(function(k){ return k in G; });
+  if (!g1.length || G[g1[0]] !== 0) return '';
+  const N1 = { fe3d: 'da fração de ejeção 3D', fac: 'da FAC', sl: 'do strain longitudinal da parede livre' }, N2 = { tapse: 'TAPSE', s: 'onda s′' };
+  const p = g1.slice(1).filter(function(k){ return G[k] > 0; }).map(function(k){ return N1[k]; });
+  const r2 = AM_VD_G2.filter(function(k){ return G[k] > 0; }).map(function(k){ return N2[k]; });
+  if (r2.length) p.push('de parâmetros de função longitudinal (' + r2.join(', ') + ')');
+  return p.length ? ' e redução ' + p.join(' e ') : '';
 }
 function amVdFrase(orig){
-  const d = amGrauPilula('m-vd-basal'), f = amVdFuncGrau();
-  if ((d === null || !d) && (f === null || !f)) return orig;
+  const d = amGrauPilula('m-vd-basal'), f = amVdFuncGrau(), c = amVdComplemento();
+  if ((d === null || !d) && (f === null || !f) && !c) return orig;
   const dim = d ? 'Dilatação ' + AM_GRAU_F[d - 1] : 'Dimensões normais';
-  const fun = f ? 'disfunção sistólica ' + AM_GRAU_FUNC[f - 1] : 'função sistólica preservada';
+  const fun = f ? 'disfunção sistólica ' + AM_GRAU_FUNC[f - 1] : 'função sistólica preservada' + c;
   return dim + ', com ' + fun + '.';
 }
 /* ---- Pressão pulmonar pela PSAP (pílula 35 / 50 / 70 mmHg; decisão de 10/12) ---- */
@@ -6962,7 +7007,10 @@ if (CR_DICT_ON){
       ["Dilatação [leve/moderada/importante], com espessuras parietais [normais/aumentadas] (diâmetro diastólico: _ mm; septo: _ mm; parede posterior: _ mm).", "VE-20", "Ventrículo esquerdo com dilatação [leve/moderada/importante]."],
       ["Hipocinesia difusa com disfunção sistólica [leve/moderada/grave] (fração de ejeção: _%).", "VE-21", "Ventrículo esquerdo com disfunção sistólica [leve/moderada/grave] por hipocinesia difusa."],
       ["Disfunção sistólica [leve/moderada/grave] por alteração da contratilidade segmentar (fração de ejeção: _%).", "VE-22", "Ventrículo esquerdo com disfunção sistólica [leve/moderada/grave] por alteração da contratilidade segmentar."]] },
-    vd: { oc: [1, 2], novas: [["Dilatação [leve/moderada/importante], com disfunção sistólica [leve/moderada/grave] (diâmetro basal: _ mm; TAPSE: _ mm; S′: _ cm/s; FAC: _%).", "VD-6", "Ventrículo direito com dilatação [leve/moderada/importante] e disfunção sistólica [leve/moderada/grave]."]] },
+    vd: { oc: [1, 2], novas: [["Dilatação [leve/moderada/importante], com disfunção sistólica [leve/moderada/grave] (diâmetro basal: _ mm; TAPSE: _ mm; S′: _ cm/s; FAC: _%).", "VD-6", "Ventrículo direito com dilatação [leve/moderada/importante] e disfunção sistólica [leve/moderada/grave]."],
+      // 0.12.16 (item 90): impressão qualitativa (vale sobre a medida); limítrofe fica só no achado
+      ["Disfunção sistólica [leve/moderada/grave] à análise qualitativa, com redução de _.", "VD-7", "Ventrículo direito com disfunção sistólica [leve/moderada/grave]."],
+      ["Função sistólica limítrofe à análise qualitativa.", "VD-8", null]] },
     ae: { oc: [1, 2], novas: [["Aumento [leve/moderado/importante] (volume indexado: _ mL/m²).", "AE-6", "Átrio esquerdo aumentado."]] },
     vao: { oc: [4, 6, 7, 14], novas: [
       ["calcificada, com mobilidade reduzida.", "VAO-16", "Válvula aórtica calcificada, com mobilidade reduzida."],
@@ -9795,7 +9843,11 @@ function crFerramentas(cfg){
             Card "Saída do laudo": linha "Marcar o laudo" e duas caixas — Copy&Paste (+ Salvar o RTF ao copiar) e Salvar PDF
             (+ Valores normais no PDF: Nenhum · Limite · Régua · Limite + régua; cinza e travado em Nenhum com "Sem valores normais").
    cfg: { pdfSel: id do seletor de referências do PDF, vnAntesDe: id do elemento do card dos achados antes do qual entra "Valores normais",
-        txtSel (opcional, 0.12.11 RMC): seletor de referências do texto — vira "Valores normais no texto: Nenhum · Limite" na caixa do Copy&Paste } */
+        txtSel (opcional, 0.12.11 RMC): seletor de referências do texto — vira "Valores normais no texto: Nenhum · Limite" na caixa do Copy&Paste,
+        soSaida (0.12.13, item 76 — CAC, CTC, TAVI): só o card "Saída do laudo" (sem a linha da Conclusão e sem "Valores normais"),
+        concl (0.12.14 — tomografias): ids da Conclusão quando não são os da família Eco { imp, add, lim, des, inc } e manterIncluir (fica o "Incluir todos na Conclusão") }
+   0.12.13 (item 76): "Marcar o laudo" em caixa branca no padrão das caixas Copy&Paste/Salvar PDF; "☐ Salvar o RTF ao copiar" na mesma linha
+   do botão Copy&Paste (e "📤 Compartilhar…", no celular, na linha do Salvar PDF). */
 function crUi0129(cfg){
   cfg = cfg || {};
   var $ = function(id){ return document.getElementById(id); };
@@ -9814,7 +9866,8 @@ function crUi0129(cfg){
     '.cr-vn{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;margin:8px 0 4px}.cr-vn-lab{font-size:13px;font-weight:600;color:#23282b}',
     '.cr-vn-dica{font-size:12px;color:#7a4d00;background:#fdf3dc;border:1px solid #edd29a;border-radius:5px;padding:3px 8px}',
     '.cr-vn-nota{display:block;font-size:12px;color:#5b6367;margin:2px 0 6px}',
-    '.cr-sd-marca{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;font-size:12.5px;color:#5b6367;margin:0 0 10px}',
+    '.cr-sd-marca{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;font-size:12.5px;color:#5b6367;margin:0 0 12px;background:#fff;border:1px solid #cfdcd7;border-radius:8px;padding:9px 12px;box-sizing:border-box}',
+    '.cr-sd-linha{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}.cr-sd-linha .btn{margin:0!important}',
     '.cr-sd-marca .cr-sd-lab{font-weight:600;color:#23282b;font-size:13px}.cr-sd-marca label{margin:0!important}.cr-sd-marca em{font-size:11.5px;color:#8a8f93}',
     '.cr-sd-cx{display:flex;gap:12px;flex-wrap:wrap}',
     '.cr-sd-box{flex:1 1 260px;background:#fff;border:1px solid #cfdcd7;border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;box-sizing:border-box}',
@@ -9824,8 +9877,9 @@ function crUi0129(cfg){
   document.head.appendChild(st);
   var syncs = [];
   // ---- item 67: linha de edição colada ao texto da Conclusão
-  (function(){
-    var imp = $('impressao'), add = $('impressao_add'), lim = $('btnLimparImpressao'), des = $('btnDesfazerImpressao'), inc = $('btnRecarregarAchados');
+  if (!cfg.soSaida) (function(){
+    var k = cfg.concl || {};
+    var imp = $(k.imp || 'impressao'), add = $(k.add || 'impressao_add'), lim = $(k.lim || 'btnLimparImpressao'), des = $(k.des || 'btnDesfazerImpressao'), inc = $(k.inc || 'btnRecarregarAchados');
     if (!imp || !add || !lim || $('cr-cf-acoes')) return;
     var tb = lim.parentElement, fld = add.closest('.field');
     var row = document.createElement('div'); row.className = 'cr-cf-acoes'; row.id = 'cr-cf-acoes';
@@ -9835,12 +9889,12 @@ function crUi0129(cfg){
     add.title = 'Acrescenta uma frase pronta à Conclusão (no ponto do cursor)';
     lim.textContent = 'Limpar'; lim.title = 'Apaga a Conclusão (pede confirmação se foi editada à mão)';
     if (des){ des.textContent = '↩ Desfazer'; des.title = 'Desfaz a última alteração da Conclusão (Adicionar frase, Limpar ou ⟳ Gerar Conclusão)'; }
-    if (inc) inc.style.display = 'none';
-    if (tb && tb !== row){ [...tb.querySelectorAll('button')].forEach(function(b){ if (b !== inc && b.style.display !== 'none') row.appendChild(b); }); tb.style.display = 'none'; }   // 0.12.11 (RMC): outros botões da barra antiga (ex.: "Incluir todos na Conclusão") vão para a mesma linha
-    if (fld) fld.style.display = 'none';
+    if (inc && !cfg.manterIncluir) inc.style.display = 'none';
+    if (tb && tb !== row){ [...tb.querySelectorAll('button')].forEach(function(b){ if ((b !== inc || cfg.manterIncluir) && b.style.display !== 'none') row.appendChild(b); }); tb.style.display = 'none'; }   // 0.12.11 (RMC): outros botões da barra antiga (ex.: "Incluir todos na Conclusão") vão para a mesma linha
+    if (fld && !fld.contains(imp)) fld.style.display = 'none';   // 0.12.14: nas tomografias o menu e o texto ficam no mesmo campo
   })();
   // ---- item 69 (1): "Valores normais" no card dos achados
-  (function(){
+  if (!cfg.soSaida) (function(){
     var chk = $('chk-sem-ref'), alvo = cfg.vnAntesDe && $(cfg.vnAntesDe);
     if (!chk || !alvo || $('cr-vn')) return;
     var gbox = chk.closest('.template-box');
@@ -9881,7 +9935,9 @@ function crUi0129(cfg){
     var b1 = document.createElement('div'); b1.className = 'cr-sd-box'; b1.id = 'cr-sd-copia';
     var b2 = document.createElement('div'); b2.className = 'cr-sd-box'; b2.id = 'cr-sd-pdf';
     cx.appendChild(b1); cx.appendChild(b2);
-    b1.appendChild(cp); b1.appendChild(op); b2.appendChild(pdf);
+    var l1 = document.createElement('div'); l1.className = 'cr-sd-linha'; l1.id = 'cr-sd-linha-cp'; b1.appendChild(l1); l1.appendChild(cp); l1.appendChild(op);   // 0.12.13: "Salvar o RTF ao copiar" ao lado do botão
+    var l2 = document.createElement('div'); l2.className = 'cr-sd-linha'; l2.id = 'cr-sd-linha-pdf'; b2.appendChild(l2); l2.appendChild(pdf);
+    var sh = $('btnCompartilhar'); if (sh) l2.appendChild(sh);   // botão do celular (COMMON:sessao) criado antes do card
     var ROT = { excluir: 'Nenhum', incluir: 'Limite', graduar: 'Régua', ambos: 'Limite + régua' };
     var tsel = cfg.txtSel && $(cfg.txtSel);   // 0.12.11 (RMC): o texto/RTF ainda pode levar os valores normais — opção na caixa do Copy&Paste
     if (tsel){
@@ -10029,7 +10085,8 @@ function crInfoLinha(cfg){
   const imc = $('h-imc') && $('h-imc').closest('.field'), scI = $('h-sc');
   if (imc && scI){ imc.classList.add('imc-mini'); const lb = imc.querySelector('label'); if (lb) lb.textContent = 'IMC';
     const w = document.createElement('div'); w.className = 'sc-imc'; scI.parentNode.insertBefore(w, scI); w.appendChild(scI); w.appendChild(imc); }
-  const sep = document.createElement('span'); sep.className = 'info-sep'; r1.appendChild(sep);
+  const mover = (cfg && cfg.mover) || [];
+  if (mover.length){ const sep = document.createElement('span'); sep.className = 'info-sep'; r1.appendChild(sep); }   // 0.12.14: tomografias só levam o IMC (FC e Ritmo ficam na Técnica)
   const velhas = new Set();
   (cfg && cfg.mover || []).forEach(k => { const e = $(k), f = e && e.closest('.field'); if (!f) return; const r = f.closest('.row'); if (r && r !== r1) velhas.add(r); r1.appendChild(f); });
   velhas.forEach(r => { if (!r.querySelector('.field')) r.remove(); });
@@ -10045,7 +10102,263 @@ function crInfoLinha(cfg){
       '@media (max-width:700px){.info-sep{flex-basis:100%;height:0;background:none;margin:0}}';
     document.head.appendChild(st); }
 }
+/* 0.12.14 (item 83, tomografias): PDF no padrão da família Eco no que é comum — "Fontes:" (forma curta) e texto do hospital no fim,
+   rodapé em todas as páginas (paciente · ID · data | CardioReporter · versão · aviso de redação; tfoot repetido pelo navegador);
+   sai a linha "Laudo gerado por CardioReporter". O conteúdo do PDF continua o de cada exame. cfg: { sigla, fontes: texto ou função } */
+function crPdfCt(html, cfg){
+  cfg = cfg || {};
+  if (!document.getElementById('cr-pdfct-css')){ const st = document.createElement('style'); st.id = 'cr-pdfct-css';
+    st.textContent = '.pv-fim{margin-top:18px;break-inside:avoid;page-break-inside:avoid}.pv-refs{font-size:8px;color:#9a9992;text-align:center}' +
+      '.pv-hosp{margin-top:5px;border:1px solid #d8e3df;background:#f4f8f6;border-radius:5px;padding:5px 9px;font-size:9px;color:#33433f}' +
+      '.pv-rodape{display:flex;justify-content:space-between;gap:10px;font-size:7.5px;color:#8a8f93;border-top:1px solid #e5e5e5;padding-top:3px;margin-top:10px}' +
+      'table.pv-pg{width:100%;border-collapse:collapse}table.pv-pg>tbody>tr>td,table.pv-pg>tfoot>tr>td{padding:0}';
+    document.head.appendChild(st); }
+  const esc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const v = id => { const e = document.getElementById(id); return e ? String(e.value || '').trim() : ''; };
+  const ht = (typeof HOSPITAL_TEXTO_PDF !== 'undefined' && HOSPITAL_TEXTO_PDF[v('h-hospital')]) || '';
+  const refs = typeof cfg.fontes === 'function' ? cfg.fontes() : (cfg.fontes || '');
+  const fim = (refs || ht) ? '<div class="pv-fim">' + (refs ? '<div class="pv-refs">Fontes: ' + esc(refs) + '</div>' : '') + (ht ? '<div class="pv-hosp">' + String(ht).split('\n').map(esc).join('<br>') + '</div>' : '') + '</div>' : '';
+  html = String(html).replace(/<div class="pv-footer">Laudo gerado por CardioReporter &copy;2026\.<\/div>/, fim);
+  let ver = cfg.versao || ''; if (!ver) try { ver = versaoDoArquivo(); } catch (e) {}
+  const d = v('h-data'), dt = /^\d{4}-\d{2}-\d{2}$/.test(d) ? d.split('-').reverse().join('/') : d;
+  const rodE = [v('h-nome'), v('h-id') ? 'ID ' + v('h-id') : '', dt].filter(Boolean).map(esc).join(' · ');
+  const rodD = 'CardioReporter · ' + esc(cfg.sigla || '') + ' ' + esc(ver) + ' · redigido com apoio de ferramenta de redação; revisado e assinado pelo médico responsável';
+  return '<table class="pv-pg"><tbody><tr><td>' + html + '</td></tr></tbody><tfoot><tr><td><div class="pv-rodape"><span>' + rodE + '</span><span>' + rodD + '</span></div></td></tr></tfoot></table>';
+}
 /* ==/COMMON:cards-eco== */
+
+/* ==COMMON:layout-cards== (0.12.15, item 86 — Murilo 15/12) — layout em cards: seção do laudo = card bege; ação = card verde (.gr-card, COMMON:cards-eco);
+   achados em sub-blocos; ferramenta = linha compacta FECHADA por padrão, botão ▸/▾ à esquerda, resultado numa linha; Atalhos (só botões, no card
+   "Preenchimento dos achados") vão direto à ferramenta e a abrem; Resumo das ferramentas dentro do card "Gerar Conclusão", acima do botão, caixa
+   "Mostrar resumo das ferramentas" SEMPRE desmarcada ao abrir. Só move e reestiliza (mesmos ids); cada exame chama com a sua configuração.
+   Primeiro exame: CAC (0.12.15); os outros entram na rodada da família Gerar. */
+var LC = { ferr: {}, ordem: [], resumo: null, t: null };
+function crLcCss(){
+  if (document.getElementById('cr-lc-css')) return;
+  if (typeof crCardsCss === 'function') crCardsCss();
+  const st = document.createElement('style'); st.id = 'cr-lc-css';
+  st.textContent = '.lc-sec{border:1.5px solid #d9cfb7;border-radius:12px;padding:4px 16px 14px;margin:18px 0;background:#fdfbf6}' +
+    '.lc-sec>h2.section{margin-top:12px}.lc-sec h2 .gr-tag{text-transform:none;letter-spacing:0;font-family:system-ui,sans-serif;font-weight:400}' +
+    '.lc-sub{border-top:1px solid #e6dcc4;margin-top:14px;padding-top:2px}.lc-sub:first-of-type{border-top:0;margin-top:4px}' +
+    '.lc-sub>h3.lc-h3{font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#7a6a45;margin:10px 0 6px}' +
+    '.lc-sub.lc-fim{border-top-style:dashed}' +
+    '.lc-h3,.lc-sec h2.section.lc-h2sub{font-family:system-ui,sans-serif!important;font-size:12px!important;font-weight:700!important;letter-spacing:.07em!important;text-transform:uppercase;color:#7a6a45!important;border-bottom:0!important;margin:14px 0 6px!important;padding:0!important}' +
+    '.lc-sec h2.section.lc-h2sub:first-child{margin-top:4px!important}' +
+    '.lc-ferr{border:1.5px solid #9fbfb4;background:#eef3f1;border-radius:9px;margin:6px 0 10px;padding:5px 10px}' +
+    '.lc-fh{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#4b6d63;cursor:pointer;list-style:none}.lc-fh::-webkit-details-marker{display:none}' +
+    'details.lc-ferr>summary.lc-fh::before{content:none!important}' +
+    'details.lc-ferr{border-top:1.5px solid #9fbfb4!important;margin-top:6px!important;padding-top:5px!important}details.lc-ferr[open]>.vessel-body{padding:6px 2px 4px}' +
+    '.lc-tg{border:1px solid #2e4a43;border-radius:5px;background:#fff;color:#2e4a43;font:700 12px system-ui,sans-serif;min-width:28px;height:24px;padding:0 6px;cursor:pointer;flex:none}' +
+    '.lc-fh b{font-size:13px;color:#2e4a43;font-weight:700}.lc-res{margin-left:auto;color:#3b4245;font-size:12.5px;text-align:right}' +
+    '.lc-dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:#c8bf9c;flex:none}.lc-dot.g{background:#2e7d32}.lc-dot.a{background:#b26a00}.lc-dot.b{background:#1f5fa8}' +
+    '.lc-corpo{padding:8px 2px 4px}' +
+    '.lc-at{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.lc-at .lc-sep{border-left:1px solid #9fbfb4;align-self:stretch}' +
+    '.lc-atb{display:inline-flex;align-items:center;gap:6px;border:1px solid #e9dfc8;background:#f4efe4;border-radius:6px;padding:4px 10px;font-size:12.5px;font-weight:600;color:#23282b;cursor:pointer}' +
+    '.lc-atb:hover{border-color:#b9a77a}.lc-atb.x{opacity:.45}' +
+    '.lc-sub-at{margin-top:12px;border-top:1px solid #9fbfb4;padding-top:8px}' +
+    '.lc-rz-cx{display:flex;gap:7px;align-items:center;font-size:13px;font-weight:600;cursor:pointer;margin:0 0 4px;color:#23282b}.lc-rz-cx input{width:auto;margin:0}' +
+    '.lc-rz{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:8px 0 2px}' +
+    '.lc-rc{background:#fff;border:1px solid #d9e4e0;border-radius:8px;padding:8px}.lc-rc h4{margin:0 0 6px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:#7a6a45}' +
+    '.lc-rl{font-size:12.5px;margin:3px 0;display:flex;gap:6px;align-items:baseline}.lc-rl.lk{cursor:pointer}.lc-rl.lk:hover{text-decoration:underline}' +
+    '.lc-alvo{box-shadow:0 0 0 3px #c9961a}' +
+    '@media print{.lc-ferr,.lc-sub>h3.lc-h3{display:none!important}.lc-sec{border:0;padding:0;background:none}}';
+  document.head.appendChild(st);
+}
+// Seção do laudo (card bege): título h2 + nós movidos para dentro, na posição do primeiro nó (ou antes de o.antes)
+function crLcSecao(o){
+  crLcCss();
+  const sec = document.createElement('div'); sec.className = 'lc-sec'; if (o.id) sec.id = o.id;
+  const nodes = (o.nodes || []).filter(Boolean), ref = o.antes || nodes[0];
+  if (ref && ref.parentNode) ref.parentNode.insertBefore(sec, ref);
+  let h = o.h2; if (!h){ h = document.createElement('h2'); h.className = 'section'; h.textContent = o.titulo || ''; }
+  else if (o.titulo) { const tn = Array.from(h.childNodes).find(n => n.nodeType === 3 && n.textContent.trim()); if (tn) tn.textContent = o.titulo; else h.insertBefore(document.createTextNode(o.titulo), h.firstChild); }
+  sec.appendChild(h);
+  nodes.forEach(n => { if (n !== h) sec.appendChild(n); });
+  return sec;
+}
+// Sub-bloco dentro de uma seção
+function crLcSub(sec, o){
+  const s = document.createElement('div'); s.className = 'lc-sub' + (o.fim ? ' lc-fim' : ''); if (o.id) s.id = o.id;
+  if (o.titulo){ const h = document.createElement('h3'); h.className = 'lc-h3'; h.textContent = o.titulo; s.appendChild(h); }
+  (o.nodes || []).filter(Boolean).forEach(n => s.appendChild(n));
+  sec.appendChild(s); return s;
+}
+// Card verde de ação
+function crLcCard(o){
+  crLcCss();
+  const c = document.createElement('div'); c.className = 'gr-card'; if (o.id) c.id = o.id;
+  c.innerHTML = '<div class="gr-ct">' + o.titulo + ' <span>' + (o.nota || 'ação — não entra no laudo') + '</span></div>';
+  if (o.antes && o.antes.parentNode) o.antes.parentNode.insertBefore(c, o.antes);
+  else if (o.depois && o.depois.parentNode) o.depois.parentNode.insertBefore(c, o.depois.nextSibling);
+  return c;
+}
+// Ferramenta: linha compacta fechada. o = { id, nome, details (elemento <details> existente) | corpo (nós a esconder) | abrir (função), estado(): {dot:'g'|'a'|'b'|'', res, x}, antes | dentro }
+function crLcFerr(o){
+  crLcCss();
+  let box, tg, res, dot;
+  const cab = '<button type="button" class="lc-tg" aria-label="Abrir ' + o.nome + '">▸</button><b>🛠 ' + o.nome + '</b><span class="lc-dot"></span><span class="lc-res"></span>';
+  if (o.details){
+    box = o.details; box.classList.add('lc-ferr'); box.open = false;
+    const sm = box.querySelector('summary'); sm.className = 'lc-fh'; sm.innerHTML = cab;
+    tg = sm.querySelector('.lc-tg');
+    tg.addEventListener('click', e => { e.preventDefault(); box.open = !box.open; });
+    box.addEventListener('toggle', () => { tg.textContent = box.open ? '▾' : '▸'; });
+  } else {
+    box = document.createElement('div'); box.className = 'lc-ferr';
+    box.innerHTML = '<div class="lc-fh">' + cab + '</div>';
+    tg = box.querySelector('.lc-tg');
+    let corpo = null;
+    if (o.corpo){ corpo = document.createElement('div'); corpo.className = 'lc-corpo'; corpo.style.display = 'none'; [].concat(o.corpo).filter(Boolean).forEach(n => corpo.appendChild(n)); box.appendChild(corpo); }
+    const alterna = () => { if (corpo){ const ab = corpo.style.display === 'none'; corpo.style.display = ab ? '' : 'none'; tg.textContent = ab ? '▾' : '▸'; } else if (o.abrir) o.abrir(); };
+    box.querySelector('.lc-fh').addEventListener('click', e => { if (e.target.closest('a,input,select,textarea') ) return; alterna(); });
+    box._lcAbre = () => { if (corpo){ if (corpo.style.display === 'none') alterna(); } else if (o.abrir) o.abrir(); };
+  }
+  if (o.id) box.id = o.id;
+  if (o.antes && o.antes.parentNode && o.antes !== box) o.antes.parentNode.insertBefore(box, o.antes);
+  else if (o.dentro) o.dentro.appendChild(box);
+  res = box.querySelector('.lc-res'); dot = box.querySelector('.lc-dot');
+  const f = { o: o, box: box, res: res, dot: dot, abre: () => { if (o.details){ box.open = true; } else box._lcAbre(); } };
+  LC.ferr[o.chave || o.nome] = f; LC.ordem.push(o.chave || o.nome);
+  crLcLiga(); crLcAtualiza();
+  return f;
+}
+// Ferramenta que já existe no exame com o seu próprio cartão (não é movida nem reestilizada): entra nos Atalhos e no Resumo. o = { chave, nome, box, abre(), estado() }
+function crLcFerrExistente(o){
+  const f = { o: o, box: o.box, res: document.createElement('span'), dot: document.createElement('span'), existente: true, abre: () => { if (o.abre) o.abre(); } };
+  LC.ferr[o.chave || o.nome] = f; LC.ordem.push(o.chave || o.nome); crLcLiga(); return f;
+}
+// Vai à ferramenta: rola até ela e a abre
+function crLcVai(chave){
+  const f = LC.ferr[chave]; if (!f) return;
+  const sec = f.box.closest('[data-cr-oculto]'); if (sec) return;
+  f.box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  f.box.classList.add('lc-alvo'); setTimeout(() => f.box.classList.remove('lc-alvo'), 1200);
+  f.abre();
+}
+// Atalhos (só botões com bolinha) num card; grupos = [[chave, ...], ...] separados por traço
+function crLcAtalhos(card, grupos){
+  const w = document.createElement('div'); w.className = 'lc-sub-at';
+  w.innerHTML = '<div class="gr-ct" style="margin-bottom:6px">Atalhos <span>vai direto à ferramenta</span></div>';
+  const at = document.createElement('div'); at.className = 'lc-at'; w.appendChild(at);
+  grupos.forEach((g, i) => {
+    if (i) { const s = document.createElement('span'); s.className = 'lc-sep'; at.appendChild(s); }
+    g.forEach(k => {
+      const f = LC.ferr[k]; if (!f) return;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'lc-atb'; b.dataset.lc = k;
+      b.innerHTML = '🛠 ' + f.o.nome + ' <span class="lc-dot"></span>';
+      b.addEventListener('click', () => crLcVai(k)); at.appendChild(b);
+    });
+  });
+  card.appendChild(w); crLcAtualiza(); return w;
+}
+// Resumo das ferramentas no card "Gerar Conclusão", acima do botão. fn() -> [{ titulo, linhas: [{ dot, txt, ferr }] }]. Sempre desmarcado ao abrir.
+function crLcResumo(card, fn, antes){
+  const w = document.createElement('div'); w.className = 'lc-rz-w';
+  w.innerHTML = '<label class="lc-rz-cx"><input type="checkbox" id="lc-rz-on" autocomplete="off"> Mostrar resumo das ferramentas</label><div class="lc-rz" id="lc-rz" style="display:none"></div>';
+  if (antes && antes.parentNode === card) card.insertBefore(w, antes); else card.appendChild(w);
+  const cx = w.querySelector('input'), area = w.querySelector('.lc-rz');
+  cx.checked = false;
+  cx.addEventListener('change', () => { area.style.display = cx.checked ? '' : 'none'; crLcAtualiza(); });
+  LC.resumo = { fn: fn, area: area, cx: cx };
+  return w;
+}
+function crLcAtualiza(){
+  Object.keys(LC.ferr).forEach(k => {
+    const f = LC.ferr[k]; let e = {}; try { e = (f.o.estado && f.o.estado()) || {}; } catch (er) {}
+    f.dot.className = 'lc-dot ' + (e.dot || ''); f.res.textContent = e.res || '';
+    if (!f.existente) f.box.style.opacity = e.x ? '.5' : '';
+    document.querySelectorAll('.lc-atb[data-lc="' + k + '"]').forEach(b => { b.classList.toggle('x', !!e.x); b.querySelector('.lc-dot').className = 'lc-dot ' + (e.dot || ''); });
+  });
+  const R = LC.resumo;
+  if (R && R.cx.checked){
+    let cols = []; try { cols = R.fn() || []; } catch (er) {}
+    const esc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const html = cols.map(c => '<div class="lc-rc"><h4>' + esc(c.titulo) + '</h4>' + (c.linhas || []).map(l => '<div class="lc-rl' + (l.ferr ? ' lk' : '') + '"' + (l.ferr ? ' data-lc="' + esc(l.ferr) + '"' : '') + '><span class="lc-dot ' + (l.dot || '') + '"></span><span>' + esc(l.txt) + '</span></div>').join('') + '</div>').join('');
+    if (R.area.dataset.h !== html){ R.area.dataset.h = html; R.area.innerHTML = html; R.area.querySelectorAll('.lc-rl.lk').forEach(d => d.addEventListener('click', () => crLcVai(d.dataset.lc))); }
+  }
+}
+function crLcLiga(){
+  if (LC.ligado) return; LC.ligado = true;
+  const ag = () => { clearTimeout(LC.t); LC.t = setTimeout(crLcAtualiza, 120); };
+  ['input', 'change', 'click'].forEach(ev => document.addEventListener(ev, ag));
+}
+
+/* crLcFamilia(cfg) — família Eco e RMC (0.12.16, item 86): monta as seções bege a partir dos títulos h2 que já existem, sub-blocos nos achados,
+   Atalhos (chips 🛠) no card "Preenchimento dos achados", Resumo das ferramentas dentro do card "Gerar Conclusão" (caixa desmarcada) e os nomes
+   dos botões ⟳ (item 84). cfg = { indicacaoNaInfo, secoes: [{ id, titulo, h2s: [início dos títulos], grupos: [{ titulo, ids: [campos] }] }],
+   achadosId, conclId, btnAch, btnCon } */
+function crLcFamilia(cfg){
+  crLcCss();
+  const $ = id => document.getElementById(id), fs = $('formSheet'); if (!fs || fs.dataset.lcFam) return; fs.dataset.lcFam = '1';
+  const h2s = () => [...fs.querySelectorAll('h2.section')];
+  const h2De = t => h2s().find(h => h.textContent.trim().toLowerCase().startsWith(t.toLowerCase()) && !h.closest('.lc-sec'));
+  const corte = x => !x || x.matches('h2.section') || x.classList.contains('gr-card') || x.classList.contains('lc-sec') || x.id === 'cr-ferr-painel';
+  const ate = h => { const n = []; for (let x = h.nextElementSibling; !corte(x); x = x.nextElementSibling) n.push(x); return n; };
+  // Informações clínicas
+  const hInfo = h2De('Informações'), ind = $('h-info-clinicas'), rInd = ind && (ind.closest('.row') || ind.closest('.field'));
+  if (hInfo){
+    const n = []; for (let x = hInfo.nextElementSibling; x && !(x.id === 'achados-lock-wrap' || x.querySelector && x.querySelector('#achados-lock-wrap')) && !corte(x); x = x.nextElementSibling){ if (x === rInd && !cfg.indicacaoNaInfo) continue; n.push(x); }
+    crLcSecao({ id: 'lc-sec-info', h2: hInfo, titulo: 'Informações clínicas', nodes: [hInfo].concat(n) });
+  }
+  // seções a partir dos títulos
+  (cfg.secoes || []).forEach(sc => {
+    const hs = sc.h2s.map(h2De).filter(Boolean); if (!hs.length) return;
+    const h0 = hs[0], nodes = [h0].concat(ate(h0));
+    hs.slice(1).forEach(h => { h.classList.add('lc-h2sub'); nodes.push(h); ate(h).forEach(x => nodes.push(x)); });
+    if (sc.primeiroSub) h0.classList.add('lc-h2sub');
+    const sec = sc.primeiroSub ? crLcSecao({ id: sc.id, titulo: sc.titulo, antes: h0, nodes: nodes }) : crLcSecao({ id: sc.id, h2: h0, titulo: sc.titulo, nodes: nodes });
+    if (sc.cardAntes){ const c = $(sc.cardAntes); if (c) sec.parentNode.insertBefore(c, sec); }
+    if (sc.grupos){
+      const blocos = [...sec.querySelectorAll('.achado-block')].filter(b => b.querySelector('textarea[id^="field-"]'));
+      const usados = new Set(), raiz = blocos[0] && blocos[0].parentNode;
+      const subs = sc.grupos.map(g => {
+        const bs = g.ids.map(id => $(id) && $(id).closest('.achado-block')).filter(b => b && blocos.includes(b) && !usados.has(b));
+        if (!bs.length) return null; bs.forEach(b => usados.add(b));
+        const s = document.createElement('div'); s.className = 'lc-sub'; s.id = 'lc-sub-' + g.id;
+        const h = document.createElement('h3'); h.className = 'lc-h3'; h.textContent = g.titulo; s.appendChild(h); bs.forEach(b => s.appendChild(b)); return s;
+      }).filter(Boolean);
+      const resto = blocos.filter(b => !usados.has(b));
+      if (resto.length){ const s = document.createElement('div'); s.className = 'lc-sub lc-fim'; s.id = 'lc-sub-outros'; const h = document.createElement('h3'); h.className = 'lc-h3'; h.textContent = 'Outros achados'; s.appendChild(h); resto.forEach(b => s.appendChild(b)); subs.push(s); }
+      if (raiz){ subs.forEach(s => raiz.appendChild(s)); [...raiz.children].forEach(c => { if (c.matches('h2.section') && c !== sec.firstElementChild) c.style.display = 'none'; }); }
+    }
+  });
+  // Atalhos: chips 🛠 no card "Preenchimento dos achados" (sai o título "Análise segmentar e módulos")
+  const card = $('gr-box-ach'), chips = $('cr-ferr-chips');
+  if (card && chips && !card.contains(chips)){
+    const nota = chips.nextElementSibling && chips.nextElementSibling.classList.contains('cr-ferr-nota') ? chips.nextElementSibling : null;
+    const w = document.createElement('div'); w.className = 'lc-sub-at'; w.innerHTML = '<div class="gr-ct" style="margin-bottom:6px">Atalhos <span>vai direto à ferramenta, junto do achado</span></div>';
+    w.appendChild(chips); if (nota) w.appendChild(nota); card.appendChild(w);
+  }
+  ['titulo-grupo-cartoes', 'titulo-ferramentas'].forEach(id => { const e = $(id); if (e) e.style.display = 'none'; });
+  // nomes dos botões ⟳ (item 84)
+  const bA = $(cfg.btnAch || 'gr-btn-ach'), bC = $(cfg.btnCon || 'gr-btn-con');
+  if (bA) bA.textContent = '⟳ GERAR ACHADOS A PARTIR DAS MEDIDAS';
+  if (bC) bC.textContent = '⟳ GERAR CONCLUSÃO A PARTIR DOS ACHADOS';
+  // Conclusão em card bege
+  const imp = $(cfg.conclId || 'impressao');
+  if (imp){
+    let box = imp.closest('.template-box') || imp.closest('.row') || imp.parentNode; while (box.parentNode && box.parentNode.classList && box.parentNode !== document.body && box.parentNode !== fs && box.parentNode.id !== 'achados-lock-wrap' && !box.parentNode.classList.contains('layout')) box = box.parentNode;
+    let h = box.previousElementSibling; while (h && !h.matches('h2.section')) h = h.previousElementSibling;
+    if (h && !h.closest('.lc-sec') && !$('lc-sec-concl')){ const n = [h]; for (let x = h.nextElementSibling; x && x !== box.nextElementSibling; x = x.nextElementSibling) n.push(x);
+      crLcSecao({ id: 'lc-sec-concl', h2: h, titulo: '', nodes: n }); h.style.marginTop = '12px'; }
+    else if (!h && !box.closest('.lc-sec')){ const sc = crLcSecao({ id: 'lc-sec-concl', titulo: '', antes: box, nodes: [box] }); const h0 = sc.querySelector(':scope > h2'); if (h0) h0.remove(); }
+    const scc = $('lc-sec-concl'); if (scc && !fs.contains(scc)){ scc.style.maxWidth = '880px'; scc.style.margin = '18px auto'; scc.style.boxSizing = 'border-box'; }
+  }
+  // Resumo das ferramentas dentro do card "Gerar Conclusão", acima do botão — caixa sempre desmarcada ao abrir
+  const pn = $('cr-ferr-painel'), bcon = $('gr-box-con');
+  if (pn && bcon && !bcon.contains(pn)){
+    const w = document.createElement('div'); w.className = 'lc-rz-w';
+    w.innerHTML = '<label class="lc-rz-cx"><input type="checkbox" id="lc-rz-on" autocomplete="off"> Mostrar resumo das ferramentas</label>';
+    const area = document.createElement('div'); area.id = 'lc-rz'; area.style.display = 'none'; area.appendChild(pn); w.appendChild(area);
+    const ref = bC && bcon.contains(bC) ? bC : null; if (ref) bcon.insertBefore(w, ref); else bcon.appendChild(w);
+    const cx = w.querySelector('input'); cx.checked = false; cx.addEventListener('change', () => { area.style.display = cx.checked ? '' : 'none'; });
+    pn.style.margin = '6px 0 0';
+  }
+  // a trava da identificação (SEGID) marca 'inert' nos filhos da área travada: os nós movidos levariam a marca junto — limpa e deixa o SEGID reaplicar
+  document.querySelectorAll('#formSheet [inert]').forEach(e => { e.inert = false; });
+  try { if (window.SEGID && SEGID.atualizar) SEGID.atualizar(); } catch (e) {}
+}
+/* ==/COMMON:layout-cards== */
 
 // 0.11.4: cartões de ferramenta × campos do laudo (padrão de 08/12)
 crFerramentas({ secao: 'titulo-ferramentas', titulo: 'Análise segmentar e módulos',
@@ -10122,6 +10435,13 @@ function gerarLayoutEtapas(){
 if (CR_GERAR_ON){
   gerarLayoutEtapas();
   crUi0129({ pdfSel: 'incluir-referencias-pdf', vnAntesDe: 'gr-lab-ferr' });   // 0.12.9-teste (itens 67 e 69)
+  // 0.12.16 (item 86): seções do laudo em cards bege, achados em sub-blocos, Resumo dentro do card Gerar Conclusão (COMMON:layout-cards)
+  crLcFamilia({ indicacaoNaInfo: true, conclId: 'impressao', secoes: [
+    { id: 'lc-sec-med', titulo: 'Medidas', h2s: ['Medidas Ecocardiográficas'] },
+    { id: 'lc-sec-obs', titulo: null, h2s: ['Observações', 'Técnica / Procedimento'] },   // título de cada exame
+    { id: 'lc-sec-ach', titulo: 'Achados', h2s: ['Achados Ecocardiográficos'], grupos: [{ id: 'camaras', titulo: 'Câmaras e função', ids: ['field-ve', 'field-vd', 'field-ae', 'field-aae', 'field-ad'] },
+      { id: 'valvas', titulo: 'Valvas', ids: ['field-vao', 'field-vmi', 'field-vtr', 'field-vpu'] },
+      { id: 'aorta', titulo: 'Aorta, septos e pericárdio', ids: ['field-siv', 'field-sia', 'field-soro', 'field-aorta', 'field-apu', 'field-vcavas', 'field-peric'] }] }] });
   // item 35b: "+ Conclusão" vira chave "✓ Na Conclusão" / "✗ Fora da Conclusão"; o "(editado)" fica só na etiqueta da Conclusão
   const cbtnOrig = cbtnEstado;
   cbtnEstado = function(b, naConcl, ligada, editado, opts){
