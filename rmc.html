@@ -141,7 +141,11 @@ body.sem-ref .ref-pill, body.sem-ref .ref-inline{ display:none !important; }
   .bs-chip.bs-acao.on{ background:var(--accent); color:#fff; }   /* ligado: clique de novo desfaz */
   .bs-chip.bs-acao.on:hover{ background:var(--accent); opacity:.9; }
   .motil-feseg{ font-size:11.5px; color:var(--ink-soft); margin-top:4px; }
+  .bs-acoes{ display:flex; flex-wrap:wrap; gap:4px; justify-content:center; margin-top:4px; }   /* 0.12.19 (item 99): ações embaixo do bullseye */
+  .bs-acoes .bs-sep{ display:none; }
+  .bs-acoes .bs-chip.bs-acao{ min-width:0; padding:0 6px; font-weight:600; }
   /* ==/COMMON:css-bullseye== */
+
   /* v89: campos calculados sobrescritos à mão — âmbar + ↺ (mesmo padrão do Eco v94 e do Ecostress v40) */
   .calc-rst{ display:none; border:0; background:none; color:#8a5d00; font:700 12px system-ui,sans-serif; cursor:pointer; padding:0 1px; flex:0 0 auto; }
   .measure-line input.calc-field.man{ background:#fff6dc; border-bottom-style:solid; border-bottom-color:#c9961a; }
@@ -1323,6 +1327,7 @@ function exibirESelecionarTexto(caixa, raw){
   var aba = document.querySelector('.tab[data-pane="paneTxt"]'); if (aba) aba.click();
   caixa = caixa || document.getElementById('finalText'); if (!caixa) return;
   if (!caixa.value.trim() && raw) caixa.value = raw;
+  if (typeof window.crTfMostrarCaixa === 'function') window.crTfMostrarCaixa();   // 0.12.19: a caixa pode estar no modo "como vai colar"
   caixa.focus(); caixa.select();
 }
 // Cópia formatada (HTML + texto) com queda para texto simples e aviso único.
@@ -2254,6 +2259,12 @@ var SESSAO = (function(){
     var b = document.createElement('button'); b.type = 'button'; b.className = 'btn secondary'; b.id = 'btnAjudaManual'; b.textContent = '? Ajuda';
     b.title = 'Abre o manual de uso deste exame';
     barra.appendChild(b);   // 0.11.1: sozinha à direita da barra (margin-left:auto no CSS)
+    // 0.12.18 (item 91, Murilo 15/12: "nível 1 é suficiente"): "📚 Referências" ao lado do "? Ajuda" — abre a referência técnica do exame
+    // (referencia_tecnica_<exame>.html, na mesma pasta do laudo e do manual): pontos de corte e diretrizes, sem as regras de preenchimento.
+    var rf = document.createElement('button'); rf.type = 'button'; rf.className = 'btn secondary'; rf.id = 'btnReferencias'; rf.textContent = '📚 Referências';
+    rf.title = 'Abre a referência técnica deste exame: pontos de corte e diretrizes usadas';
+    barra.insertBefore(rf, b);
+    rf.addEventListener('click', function(ev){ ev.stopPropagation(); window.open('referencia_tecnica_' + exame() + '.html', '_blank', 'noopener'); });
     // 0.12.1: "⚠ Aviso de uso" ao lado do "? Ajuda" (discreto; sem janela automática e sem aceite). O texto não entra no laudo.
     var av = document.createElement('button'); av.type = 'button'; av.className = 'btn secondary'; av.id = 'btnAvisoUso'; av.textContent = '⚠ Aviso';   // rótulo curto: a barra do CAC/RMC/ECO (782 px) não comporta '⚠ Aviso de uso' numa linha
     av.title = 'Aviso de uso: limitações, responsabilidade, privacidade e direitos';
@@ -2418,6 +2429,7 @@ var SESSAO = (function(){
       '.cr-barra-topo .cr-novo-ac.btn{border-top-left-radius:0;border-bottom-left-radius:0;border-left:0;background:#fff;border-color:#8fb3af;color:var(--accent,#2f5d5a);font-size:12.5px;padding-left:12px;padding-right:12px}',
       '.cr-barra-topo #btnSemRastro.btn{background:#fff;color:#4a4560;border-color:#8b7fd6}',
       'body.cr-semrastro .cr-barra-topo #btnSemRastro.btn{background:#26232e;color:#f3f0fa;border-color:#26232e}',
+      '.cr-barra-topo #btnReferencias.btn{margin-left:auto;background:#fff;color:#637083;border-color:#dfe5ec}.cr-barra-topo #btnReferencias.btn + #btnAjudaManual.btn{margin-left:6px}' +
       '.cr-barra-topo #btnAjudaManual.btn{margin-left:auto;background:#fff;color:#637083;border-color:#dfe5ec}',
       '.cr-barra-topo #btnAvisoUso.btn{margin-left:4px;padding-left:7px;padding-right:7px;background:#fff;color:#7b8594;border-color:#e3e7ec;font-weight:500}',
       /* 0.11.1: modo sem rastro */
@@ -3191,7 +3203,7 @@ try{ window.SESSAO = SESSAO; }catch(e){}   // 0.3.1: também como global (em exa
 // "laudo_cac_v0.1.0.html" → "v0.1.0"; "laudo_cac_v0.1.0 (1).html" → "v0.1.0"; nomes antigos: "laudo_cac_v19.html" → "v19"; "laudo_rmc_v22_1.html" → "v22.1".
 // 0.10.3: preenchida pelo montar.js; vale mesmo que o arquivo seja renomeado (ex.: rmc.html no GitHub Pages)
 function versaoDoArquivo(){
-  var CR_VERSAO = '0.12.16';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
+  var CR_VERSAO = '0.12.19';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
   if (CR_VERSAO.indexOf('@@') < 0) return 'v' + CR_VERSAO;
   try {
     var nome = (document.location.pathname || '').split('/').pop() || '';
@@ -3452,13 +3464,20 @@ const MEDIDOR_VOLUMES_VALIDADE_MIN = 15;   // bloco copiado há mais que isto (o
     }
     return feitos.length;
   }
+  // 0.12.17: frase da Técnica com os parâmetros de aquisição (CAC, CTC, TAVI); '' quando nenhum dos dois foi informado
+  window.crTecParametros = function(kv, esp){
+    var p = [];
+    if (kv > 0) p.push(Math.round(kv) + ' kV');
+    if (esp > 0) p.push('espessura de corte de ' + (Math.round(esp * 10) / 10).toFixed(1).replace('.', ',') + ' mm');
+    return p.length ? 'Parâmetros de aquisição: ' + p.join('; ') + '.' : '';
+  };
   window.CRConferencia = { abrir: abrirConf, preencher: preencher, desmarcar: desmarcar, aberta: function(){ return !!atual; } };
 
   /* ------------------------------------------------------------------ leitor DICOM (só cabeçalho) */
   var QUERO = {
     '00080005':'CS', '00080020':'DA', '00080050':'SH', '00080060':'CS', '00080070':'LO', '00080080':'LO', '00081030':'LO', '00081090':'LO',
     '00100010':'PN', '00100020':'LO', '00100030':'DA', '00100040':'CS', '00101010':'AS', '00101020':'DS', '00101030':'DS',
-    '00180087':'DS', '00181062':'IS', '00181088':'IS'
+    '00180087':'DS', '00181062':'IS', '00181088':'IS', '00180060':'DS', '00180050':'DS'   // 0.12.17: kVp e espessura de corte (tomografias)
   };
   var VR_LONGO = { OB:1, OW:1, OF:1, OD:1, OL:1, OV:1, SQ:1, UT:1, UN:1, UC:1, UR:1, SV:1, UV:1 };
   var INDEF = 0xFFFFFFFF;
@@ -3653,7 +3672,7 @@ const MEDIDOR_VOLUMES_VALIDADE_MIN = 15;   // bloco copiado há mais que isto (o
   }
 
   /* ------------------------------------------------------------------ tags → campos */
-  var CAMPOS_PADRAO = { id:'h-id', nome:'h-nome', nasc:'h-data-nasc', idade:'h-idade', sexo:'h-sexo', data:'h-data', peso:'h-peso', altura:'h-altura', fc:null, id2:'h-id2', magneto:null };
+  var CAMPOS_PADRAO = { id:'h-id', nome:'h-nome', nasc:'h-data-nasc', idade:'h-idade', sexo:'h-sexo', data:'h-data', peso:'h-peso', altura:'h-altura', fc:null, id2:'h-id2', magneto:null, kv:null, esp:null };
   function cfgCampos(cfg){ return Object.assign({}, CAMPOS_PADRAO, (cfg && cfg.campos) || {}); }
   function dataBR(da){ var m = /^(\d{4})(\d{2})(\d{2})$/.exec(String(da || '').replace(/[^\d]/g, '')); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; }
   function num(s){ var v = parseFloat(String(s || '').split('\\')[0].replace(',', '.')); return isFinite(v) ? v : NaN; }
@@ -3710,6 +3729,9 @@ const MEDIDOR_VOLUMES_VALIDADE_MIN = 15;   // bloco copiado há mais que isto (o
       add('fc', 'FC (bpm)', fc > 0 ? String(Math.round(fc)) : '', { conferir: true, nota: 'FC registrada nesta série' });
     }
     add('id2', 'ID2 (accession)', t['00080050'] || '');
+    // 0.12.17: tomografias — kV e espessura de corte da série (só propõe quando o cabeçalho traz; nada a "faltar")
+    if (C.kv && campo('kv')){ var kv = num(t['00180060']); if (kv > 0) L.push({ id: C.kv, rot: 'kV', val: String(Math.round(kv)), conferir: true, nota: 'kVp da série importada' }); }
+    if (C.esp && campo('esp')){ var es = num(t['00180050']); if (es > 0){ es = Math.round(es * 10) / 10; L.push({ id: C.esp, rot: 'Espessura de corte (mm)', val: br(es.toFixed(1)), conferir: true, nota: 'espessura da série importada' }); } }
     var sel = C.magneto ? campo('magneto') : null;
     if (sel){
       var mg = magnetoDe(t, sel);
@@ -4291,8 +4313,9 @@ function bullseyeChips(el, estados, modo, aoEscolher){
   el.innerHTML = estados.map(function(s, i){
     return '<button type="button" class="bs-chip' + (i === modo ? ' on' : '') + '" title="' + escapeHtml(s.name) + '" aria-label="' + escapeHtml(s.name) + '" aria-pressed="' + (i === modo) + '" data-modo="' + i + '" style="background:' + s.fill + ';color:' + (s.txt || '#23282b') + '">' + escapeHtml(s.code || '·') + '</button>';
   }).join('');
-  if (el._extra) el._extra.forEach(function(x){ el.appendChild(x); });   // 0.10.13: ação na mesma fileira (chip ·→H), depois dos estados
-  if (el._limpar) el._limpar.forEach(function(x){ el.appendChild(x); });   // 0.12.1: "Limpar" por último na fileira
+  const alvo = el._acoes || el;   /* 0.12.19 (item 99): as ações (·→H, Copiar anterior, Limpar) ficam numa fileira própria embaixo do bullseye; em cima só os estados */
+  if (el._extra) el._extra.forEach(function(x){ alvo.appendChild(x); });
+  if (el._limpar) el._limpar.forEach(function(x){ alvo.appendChild(x); });   /* "Limpar" por último */
   el.onclick = function(e){ const b = e.target.closest('button[data-modo]'); if (b) aoEscolher(+b.dataset.modo); };
 }
 // Figura de tela. c: {svg, segs, fonte, + (estados, estado, chips) OU (fill, rotulo, titulo)}, aoMudar() após redesenhar, aoClicar() após um clique em segmento, adiar (não desenha na criação).
@@ -4326,6 +4349,7 @@ function bullseyeFigura(c){
       const guardaSnap = snap; f.desenhar(); snap = guardaSnap; f.syncLimpar(); if (c.aoClicar) c.aoClicar(); snap = guardaSnap; f.syncLimpar();
     });
     c.chips._limpar = [lsep, lb];
+    if (!c.chips._acoes){ const ac = document.createElement('div'); ac.className = 'bs-acoes'; ac.id = (c.svg.id || 'bs') + '-acoes'; c.svg.insertAdjacentElement('afterend', ac); c.chips._acoes = ac; }
     c.svg.onclick = function(e){ const p = e.target.closest('path[data-seg]'); if (p){ snap = null; c.estado[p.dataset.seg] = f.modo; f.desenhar(); if (c.aoClicar) c.aoClicar(); } };
     const escolher = function(i){ f.modo = i; bullseyeChips(c.chips, E, i, escolher); };
     bullseyeChips(c.chips, E, f.modo, escolher);
@@ -4494,7 +4518,7 @@ function motilExtras(fig, o){
   btn.setAttribute('aria-label', 'Demais segmentos para hipocinesia');
   const sep = document.createElement('span'); sep.className = 'bs-sep'; sep.setAttribute('aria-hidden', 'true');
   const guarda = document.createElement('input'); guarda.type = 'hidden'; guarda.id = 'motil-demais-' + (c.svg.id || 'fig'); guarda.value = '';
-  c.chips._extra = [sep, btn]; const ref0 = c.chips._limpar && c.chips._limpar[0].parentNode === c.chips ? c.chips._limpar[0] : null; c.chips.insertBefore(sep, ref0); c.chips.insertBefore(btn, ref0); c.chips.insertAdjacentElement('afterend', guarda);
+  c.chips._extra = [sep, btn]; const alvo = c.chips._acoes || c.chips, ref0 = c.chips._limpar && c.chips._limpar[0].parentNode === alvo ? c.chips._limpar[0] : null; alvo.insertBefore(sep, ref0); alvo.insertBefore(btn, ref0); c.chips.insertAdjacentElement('afterend', guarda);
   const mudados = function(){ try { const v = JSON.parse(guarda.value || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
   const mudar = function(ids, de, para){ ids.forEach(function(id){ if ((c.estado[id] || 0) === de) c.estado[id] = para; }); fig.desenhar(); if (c.aoClicar) c.aoClicar(); };
   btn.addEventListener('click', function(){
@@ -5108,7 +5132,7 @@ const MEASURES = [
   { subgroup: 'Vasos Torácicos',
     lineGroups: [ ['m-raizaorta','m-aortaasc'], ['m-aortadesc','m-truncopulm'] ],
     rows: [
-    { id:'m-raizaorta', label:'Raiz da aorta', unit:'mm', type:'num', limMin:10, limMax:80, refH:'≤ 39 mm', refM:'≤ 35 mm' },
+    { id:'m-raizaorta', label:'Raiz da aorta', unit:'mm', type:'num', limMin:10, limMax:80, refH:'≤ 39 mm', refM:'≤ 34 mm' },   // 0.12.17: SCMR 2025, Tab. 63 (Murilo, 15/12: "fixo por sexo")
     { id:'m-aortaasc', label:'Aorta ascendente', unit:'mm', type:'num', limMin:10, limMax:80, refH:'≤ 35 mm', refM:'≤ 33 mm' },
     { id:'m-aortadesc', label:'Aorta descendente', unit:'mm', type:'num', limMin:10, limMax:60, refH:'—', refM:'—' },   // 0.12.13: sem valor de referência (Murilo, 14/12: "retire este valor de referência")
     { id:'m-truncopulm', label:'Tronco art. pulmonar', unit:'mm', type:'num', limMin:10, limMax:60, refH:'≤ 33 mm', refM:'≤ 31 mm' },
@@ -6651,6 +6675,17 @@ function bullseyePerfCriarFiguras(){
       aoMudar: function(){ document.getElementById('bullseye-perf-' + q[0] + '-score').textContent = 'Extensão: ' + perfSomaPct(q[1], q[2]) + '% · Escore: ' + perfEscore32(q[1], q[2]) + '/32'; },
       aoClicar: function(){ atualizarPreviewPerf(); scheduleSave(); }
     });
+  });
+  /* 0.12.19 (item 99): "Copiar anterior" no Repouso — copia o bullseye do Estresse (depois o médico ajusta o que mudou) */
+  const fr = bullseyeFigPerf.repouso, c = fr.cfg, bt = document.createElement('button');
+  bt.type = 'button'; bt.className = 'bs-chip bs-acao perf-copiar'; bt.id = 'perf-copiar-repouso'; bt.textContent = 'Copiar anterior';
+  bt.title = 'Copiar o bullseye do Estresse para o Repouso (depois clique só o que mudou)';
+  const alvo = c.chips._acoes || c.chips, ref0 = c.chips._limpar && c.chips._limpar[0].parentNode === alvo ? c.chips._limpar[0] : null; alvo.insertBefore(bt, ref0); c.chips._extra = (c.chips._extra || []).concat([bt]);   /* fica na ordem ao trocar de modo */
+  bt.addEventListener('click', function(){
+    const tem = bullseyeSegPerfRepouso.some(function(sg){ return (bullseyePerfRepousoState[sg.id] || 0) > 0; });
+    if (tem && !confirm('O Repouso já tem marcações. Substituir pelo bullseye do Estresse?')) return;
+    bullseyeSegPerfRepouso.forEach(function(sg, i){ const o = bullseyeSegPerfEstresse[i]; bullseyePerfRepousoState[sg.id] = o ? (bullseyePerfEstresseState[o.id] || 0) : 0; });
+    fr.desenhar(); if (c.aoClicar) c.aoClicar();
   });
 }
 function bullseyePerfSoma(segArr, stateObj){ return segArr.reduce((acc, seg) => acc + PERFUSAO_STATES[stateObj[seg.id]].peso, 0); }
@@ -9151,7 +9186,7 @@ function buildPrintImpressao(impressaoOverride){
 }
 /* 0.12.11-teste: fontes usadas no fim do PDF (forma curta, como o ECO) e texto institucional por hospital (tabela vazia até o Murilo mandar os textos) */
 function rmcRefsUsadas(){ const tem = MEASURES.some(g => g.rows.some(r => outNum(val(r.id)) !== '')); return tem ? 'SCMR (JCMR 2025;27:101853)' : ''; }
-const HOSPITAL_TEXTO_PDF = {};
+/* 0.12.17 (item 70): HOSPITAL_TEXTO_PDF no COMMON:cards-eco */
 function buildPrintView(){
   const nome = val('h-nome'), id = val('h-id'), id2 = val('h-id2');   // vazio não aparece
   const idade = val('h-idade'), sexo = val('h-sexo'), sc = val('h-sc');
@@ -9493,6 +9528,11 @@ document.addEventListener('change', function(e){
     '.fl-chip:hover{background:var(--accent);color:#fff}',
     '.fl-ribbon{display:none;position:absolute;top:-13px;left:14px;font-size:11px;font-weight:700;color:#fff;background:var(--accent);border-radius:999px;padding:3px 12px}',
     '.fl-page.pg-unl .fl-ribbon{display:block}',
+    /* 0.12.19 (item 97): travada, a folha mostra o texto formatado como vai colar (mesmo HTML do Copy&Paste); "✎ Ajustar texto" mostra a caixa editável */
+    '.fl-vis{min-height:400px;max-height:80vh;overflow:auto;font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif;font-size:14.5px;line-height:1.35;color:var(--ink);cursor:default}',
+    '.fl-vis-vazio{color:#9aa0a3;font-style:italic}',
+    '.fl-page textarea.fl-oculta,.fl-page .fl-oculta{display:none!important}',
+    '@media print{.fl-vis{display:none!important}}',
     '@media (max-width:560px){.fl-page{padding:20px 16px}.fl-well{padding:20px 0 14px}.fl-ribbon{font-size:10px;padding:3px 8px}}'
   ].join('\n');
   document.head.appendChild(css);
@@ -9507,10 +9547,26 @@ document.addEventListener('change', function(e){
   var ribbon = document.createElement('span'); ribbon.className = 'fl-ribbon'; ribbon.textContent = 'Modo ajuste — mudanças só neste texto';
   var chip = document.createElement('button'); chip.type = 'button'; chip.className = 'fl-chip';
   ta.parentNode.insertBefore(well, ta); well.appendChild(stat);   // 0.12.1: status dentro da mesa, acima da folha
-  page.appendChild(ribbon); page.appendChild(chip); page.appendChild(ta); well.appendChild(page);
+  var vis = document.createElement('div'); vis.className = 'fl-vis'; vis.id = 'fl-vis'; vis.setAttribute('aria-label', 'Texto do laudo como vai colar (só leitura)'); vis.title = 'Como vai colar. Para mexer no texto: ✎ Ajustar texto (ou clique duas vezes).';
+  page.appendChild(ribbon); page.appendChild(chip); page.appendChild(ta); page.appendChild(vis); well.appendChild(page);
   flag.classList.add('fl-hide'); rest.classList.add('fl-hide');   // o estado passa a ser mostrado na linha acima da folha (os originais seguem no DOM, usados pelo restante do código)
 
-  var unl = false, ultimo = null, detAberto = false;
+  var unl = false, ultimo = null, detAberto = false, visUlt = null;
+  function htmlColar(raw) {
+    try {
+      if (typeof window.crHtmlColar === 'function') return window.crHtmlColar(raw);
+      if (typeof buildHtmlFormatado === 'function') return buildHtmlFormatado(raw);
+      if (typeof htmlFormatado === 'function') return htmlFormatado(raw);
+    } catch (e) {}
+    return null;
+  }
+  function visRender() {
+    var v = ta.value; if (v === visUlt) return; visUlt = v;
+    var raw = String(v).replace(/^\s*Arquivo:[^\n]*(?:\n|$)\s*/, '');
+    if (!raw.trim()) { vis.innerHTML = '<div class="fl-vis-vazio">O texto do laudo aparece aqui conforme os campos são preenchidos.</div>'; return; }
+    var h = htmlColar(raw);
+    if (h != null) vis.innerHTML = h; else { vis.textContent = ''; var pre = document.createElement('div'); pre.style.whiteSpace = 'pre-wrap'; pre.textContent = raw; vis.appendChild(pre); }
+  }
   function estado() { return flag.classList.contains('show') ? (flag.classList.contains('stale') ? 'de' : 'aj') : 'ok'; }
   function mk(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; }
   function botao(txt, fn) { var b = mk('button', 'fl-btn', txt); b.type = 'button'; b.addEventListener('click', fn); return b; }
@@ -9519,6 +9575,7 @@ document.addEventListener('change', function(e){
     if (e === 'ok' && ultimo && ultimo !== 'ok') unl = false;   // voltou a sincronizar (Restaurar texto automático): trava de novo
     ultimo = e;
     ta.readOnly = !unl;
+    ta.classList.toggle('fl-oculta', !unl); vis.classList.toggle('fl-oculta', unl); if (!unl) { visUlt = null; visRender(); }
     page.classList.toggle('pg-unl', unl); page.classList.toggle('pg-aj', e === 'aj'); page.classList.toggle('pg-de', e === 'de');
     chip.textContent = unl ? '✓ Concluir ajuste' : '✎ Ajustar texto'; chip.setAttribute('aria-pressed', unl ? 'true' : 'false');
     stat.textContent = '';
@@ -9542,6 +9599,9 @@ document.addEventListener('change', function(e){
   function setUnl(v) { unl = v; render(); if (v) ta.focus(); }
   chip.addEventListener('click', function () { setUnl(!unl); });
   ta.addEventListener('dblclick', function () { if (!unl) setUnl(true); });
+  vis.addEventListener('dblclick', function () { if (!unl) setUnl(true); });
+  window.crTfMostrarCaixa = function () { if (!unl) setUnl(true); };   // queda da cópia: seleciona o texto na caixa
+  setInterval(function () { if (!unl && vis.offsetParent && !document.hidden) visRender(); }, 400);   // o texto final muda por código (sem evento)
   var mo = new MutationObserver(render);
   mo.observe(flag, { attributes: true, attributeFilter: ['class'], childList: true, characterData: true, subtree: true });
   var cbox0 = document.getElementById('concl-stale'); if (cbox0) mo.observe(cbox0, { attributes: true, attributeFilter: ['style', 'class'] });
@@ -9886,7 +9946,9 @@ function crSessaoCaixa(topo){
   srSync(); new MutationObserver(srSync).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   // 0.12.6 (item 51): "⚠ Aviso" sai da caixa — canto superior esquerdo, na linha do nome do exame (simétrico à "? Ajuda", à direita)
   const h1 = document.querySelector('#formSheet h1.title');
-  if (aj && h1){ h1.classList.add('ss-h1'); aj.classList.add('ss-ajuda'); h1.appendChild(aj); }
+  if (aj && h1){ h1.classList.add('ss-h1'); aj.classList.add('ss-ajuda');
+    const rf = $('btnReferencias'), dir = document.createElement('span'); dir.className = 'ss-dir';   // 0.12.18 (item 91): "📚 Referências" ao lado do "? Ajuda"
+    if (rf){ rf.classList.add('ss-ajuda', 'ss-ref'); dir.appendChild(rf); } dir.appendChild(aj); h1.appendChild(dir); }
   if (av && h1){ av.classList.add('ss-aviso'); av.dataset.rot = av.textContent; h1.appendChild(av); }
   const st = document.createElement('style');
   st.textContent = [
@@ -9904,8 +9966,9 @@ function crSessaoCaixa(topo){
     '.gr-topo .gr-ct{margin-bottom:8px!important}',
     'body.cr-semrastro .gr-topo #btnSemRastro.ss-chave.btn{background:transparent;border:0;color:inherit}',
     '#formSheet h1.ss-h1 #btnAvisoUso.ss-aviso{position:absolute;left:0;top:50%;transform:translateY(-50%);margin:0;font:600 13px Inter,system-ui,sans-serif;background:#fdf3dc;border:1px solid #d9a441;color:#7a4d00;border-radius:6px;padding:5px 11px;cursor:pointer}',
-    '#formSheet h1.ss-h1{position:relative}',
-    '#formSheet h1.ss-h1 #btnAjudaManual.ss-ajuda{position:absolute;right:0;top:50%;transform:translateY(-50%);margin:0;font:600 13px Inter,system-ui,sans-serif;color:#4b6d63;background:#fff;border:1px solid #c9d8d2;border-radius:14px;padding:4px 11px;cursor:pointer}',
+    '#formSheet h1.ss-h1{position:relative;padding-left:205px;padding-right:205px}',   /* 0.12.18: espaço do "📚 Referências · ? Ajuda" à direita (simétrico) */
+    '#formSheet h1.ss-h1 .ss-dir{position:absolute;right:0;top:50%;transform:translateY(-50%);display:inline-flex;gap:6px;align-items:center}',
+    '#formSheet h1.ss-h1 .ss-ajuda{margin:0;font:600 13px Inter,system-ui,sans-serif;color:#4b6d63;background:#fff;border:1px solid #c9d8d2;border-radius:14px;padding:4px 11px;cursor:pointer}',
     '@media (max-width:600px){',
     ' .gr-topo .ss-sep{display:none}',
     ' .gr-topo .ss-lbl{flex-basis:100%}',
@@ -9915,6 +9978,9 @@ function crSessaoCaixa(topo){
     ' #formSheet h1.ss-h1 #btnAvisoUso.ss-aviso{font-size:0;padding:5px 9px}',
     ' #formSheet h1.ss-h1 #btnAvisoUso.ss-aviso::before{content:"⚠";font-size:13px}',
     ' #formSheet h1.ss-h1 #btnAjudaManual.ss-ajuda{font-size:0;padding:4px 9px}',
+    ' #formSheet h1.ss-h1 #btnReferencias.ss-ajuda{font-size:0;padding:4px 9px}',
+    ' #formSheet h1.ss-h1 #btnReferencias.ss-ajuda::before{content:"📚";font-size:13px}',
+    ' #formSheet h1.ss-h1{padding-left:84px!important;padding-right:84px!important}',
     ' #formSheet h1.ss-h1 #btnAjudaManual.ss-ajuda::before{content:"?";font-size:13px}',
     '}'].join('');
   document.head.appendChild(st);
@@ -9935,6 +10001,10 @@ function crSessaoCaixa(topo){
     sheet.parentNode.insertBefore(card, sheet.nextSibling);
   })();
 }
+/* 0.12.17 (item 70): texto institucional por hospital (só no PDF, depois da assinatura) — um lugar só para os 7 exames (antes uma cópia vazia em
+   ECO, ETE, STR e RMC). Chave = nome do hospital como na lista do cabeçalho; "\n" = quebra de linha. Hospital sem texto → nada. Depois vai para o configurador.
+   Ex.: 'HCPA': 'Imagens armazenadas em meio eletrônico no sistema de imagens (PACS) do Hospital de Clínicas de Porto Alegre.\nLaudo eletrônico no portal do paciente (…), com o número do exame.' */
+var HOSPITAL_TEXTO_PDF = {};
 /* 0.12.11 (RMC): FC, PA e Ritmo sobem para a linha de Idade/Sexo/Peso/Altura/SC; IMC vira texto pequeno ao lado da SC (como o ECO 0.12.6, item 53).
    cfg.mover = ids dos campos que sobem (o resto da linha deles fica onde está). */
 function crInfoLinha(cfg){
