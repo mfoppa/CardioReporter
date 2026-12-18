@@ -506,8 +506,14 @@ body.sem-ref .ref-pill, body.sem-ref .ref-inline{ display:none !important; }
     <div class="field" style="width:116px;"><label for="tec-ritmo">Ritmo</label>
       <select id="tec-ritmo"><option value="">—</option><option value="regular">Regular</option><option value="sinusal">Sinusal</option><option value="irregular">Irregular</option><option value="com taquicardia">Taquicardia</option><option value="de fibrilação atrial">Fibrilação atrial</option><option value="de flutter atrial">Flutter atrial</option><option value="de marcapasso">Marcapasso</option><option value="com extrassístoles frequentes">Extrassístoles frequentes</option></select></div>
     <div class="field" style="width:62px;"><label for="tec-fc">FC (bpm)</label><input type="number" id="tec-fc" min="0" step="1"></div>
-    <div class="field" style="width:62px;"><label for="tec-kv">kV</label><input type="number" id="tec-kv" min="0" step="1"></div>
-    <div class="field" style="width:96px;"><label for="tec-esp" style="white-space:nowrap;">Espessura (mm)</label><input type="text" inputmode="decimal" id="tec-esp"></div>
+    <div class="field cr-aq" style="width:auto;" title="Parâmetros de aquisição: preenchidos pelo DICOM quando disponíveis; ficam guardados no RTF/rascunho e não entram no texto do laudo nem no PDF">
+      <label>Aquisição <span style="font-weight:400;color:#6a7480;">(fora do laudo)</span></label>
+      <div style="display:flex;gap:4px;align-items:center;font-size:12px;">
+        <input type="number" min="0" step="1" id="tec-kv" placeholder="kV" aria-label="kV" style="width:52px;">
+        <input type="text" inputmode="decimal" id="tec-esp" placeholder="mm" aria-label="Espessura de corte (mm)" style="width:48px;">
+        <input type="text" inputmode="decimal" id="tec-dlp" placeholder="DLP" aria-label="DLP (mGy·cm)" style="width:60px;"><span style="color:#6a7480;">mGy·cm</span>
+      </div>
+    </div>
     <div class="field" style="width:92px;"><label for="tec-qual">Qualidade</label>
       <select id="tec-qual"><option>boa</option><option>regular</option><option>limitada</option></select></div>
   </div>
@@ -1815,7 +1821,7 @@ function trocaPreenchidoTxt(ta, alvosTxt, anterior, frase, aoDesfazer){
 //   modo 'dic' = só o que vem do dicionário/calculadoras (entra sozinho) · 'tudo' = inclui texto livre (só depois do clique do médico).
 //   manual:true = a fonte nunca entra sozinha (só pelo botão dela) · livres() = quantas linhas de texto livre o campo tem fora do dicionário.
 // Linha editada à mão ou apagada na Conclusão: a fonte "solta" e não volta sozinha; o botão da fonte e "Incluir todos" religam.
-var MOTOR_CFG = null, __SOLTAS = {}, __LIVRE = {}, __motorOcupado = false;
+var MOTOR_CFG = null, __SOLTAS = {}, __LIVRE = {}, __FORA = {}, __motorOcupado = false;   // __FORA (0.12.20): fontes tiradas à mão pela chave (o ⟳ Gerar Conclusão respeita)
 function motorImp(){ return MOTOR_CFG ? document.getElementById(MOTOR_CFG.campo) : null; }
 function motorFonte(id){ var fs = MOTOR_CFG ? MOTOR_CFG.fontes() : []; for (var i = 0; i < fs.length; i++) if (fs[i].id === id) return fs[i]; return null; }
 function motorLinhas(f, modo){
@@ -1856,17 +1862,17 @@ function motorAlterna(id){
   var l = motorLinhas(f, 'tudo');
   if (cvVinculada(imp, id)){
     if (l.join('\n') !== (__CV[id] || []).join('\n')){ __LIVRE[id] = 1; cvSincroniza(imp, id, l, true); return 'novo'; }   // há texto livre ainda fora: o clique inclui
-    __SOLTAS[id] = 1; delete __LIVRE[id]; cvSincroniza(imp, id, [], true); return 'removido';
+    __SOLTAS[id] = 1; __FORA[id] = 1; delete __LIVRE[id]; cvSincroniza(imp, id, [], true); return 'removido';
   }
   if (!l.length) return 'vazio';
   if (l.every(function(x){ return frasePresente(imp.value, x); })) return 'ja';
-  delete __SOLTAS[id]; __LIVRE[id] = 1;
+  delete __SOLTAS[id]; delete __FORA[id]; __LIVRE[id] = 1;
   cvSincroniza(imp, id, l, true); return 'novo';
 }
 // "Incluir todos": religa todas as fontes (devolve linhas retiradas) e inclui também o texto livre. Fontes manuais (só pelo botão) ficam de fora.
 function motorIncluiTodos(){
   var imp = motorImp(); if (!imp) return false;
-  var algum = false; __SOLTAS = {};
+  var algum = false; __SOLTAS = {}; __FORA = {};
   MOTOR_CFG.fontes().forEach(function(f){
     if (f.manual) return;
     var l = motorLinhas(f, 'tudo'); if (!l.length) return;
@@ -1878,16 +1884,46 @@ function motorIncluiTodos(){
 }
 // Nada entra sozinho até alguém religar: "Limpar conclusão", importação de laudo.
 function motorSoltaTudo(){
-  __SOLTAS = {}; __LIVRE = {}; cvLimpa();
+  __SOLTAS = {}; __LIVRE = {}; __FORA = {}; cvLimpa();
   if (MOTOR_CFG) MOTOR_CFG.fontes().forEach(function(f){ __SOLTAS[f.id] = 1; });
 }
 // Laudo novo: tudo volta a entrar sozinho.
-function motorReinicia(){ __SOLTAS = {}; __LIVRE = {}; cvLimpa(); }
+function motorReinicia(){ __SOLTAS = {}; __LIVRE = {}; __FORA = {}; cvLimpa(); }
+/* 0.12.20 (item 103): ⟳ Gerar Conclusão respeita as escolhas do médico.
+   - achados incluídos à mão (✓ Na Conclusão / Incluir todos) continuam com o texto deles; achados tirados à mão (✗ Fora) continuam fora;
+   - fonte cuja linha foi editada na Conclusão não gera de novo (a linha editada fica);
+   - linhas digitadas na Conclusão depois da última geração ficam (no fim). Sem geração anterior (laudo importado/rascunho antigo), nada é guardado. */
+function motorPreparaGerar(imp, ultimo){
+  var P = { livre: Object.keys(__LIVRE), fora: Object.keys(__FORA), edit: [], keep: [] };
+  // linhas sem vínculo com nenhuma fonte = digitadas/editadas pelo médico. Sem nenhum vínculo (laudo importado, rascunho antigo, nada gerado) não guarda nada.
+  if (Object.keys(__CV).length || (ultimo && String(ultimo).trim())){
+    var lig = {}; Object.keys(__CV).forEach(function(k){ (__CV[k] || []).forEach(function(l){ lig[normLinha(l)] = 1; }); });
+    if (Object.keys(lig).length) imp.value.split('\n').forEach(function(l){ var t = l.trim(), n = normLinha(t); if (t && !lig[n]) P.keep.push(t); });
+  }
+  // fonte cuja linha saiu da Conclusão: editada (há linha guardada parecida com a dela) → a versão do médico fica no lugar; apagada → volta no ⟳
+  var pal = function(x){ var o = {}; normLinha(x).split(/[^a-zà-ú0-9]+/i).forEach(function(w){ if (w.length > 3) o[w] = 1; }); return o; };
+  var pareceu = function(a, b){ var A = pal(a), B = pal(b), n = 0, ka = Object.keys(A), kb = Object.keys(B); ka.forEach(function(w){ if (B[w]) n++; }); return n && n / Math.min(ka.length, kb.length) >= 0.5; };
+  Object.keys(__CV).forEach(function(k){ if (cvVinculada(imp, k)) return;
+    if ((__CV[k] || []).some(function(l){ return P.keep.some(function(q){ return pareceu(l, q); }); })) P.edit.push(k); });
+  return P;
+}
+function motorReiniciaGerar(imp, P){
+  motorReinicia(); imp.value = '';
+  if (!P) return;
+  P.livre.forEach(function(k){ __LIVRE[k] = 1; });
+  P.fora.forEach(function(k){ __SOLTAS[k] = 1; __FORA[k] = 1; });
+  P.edit.forEach(function(k){ __SOLTAS[k] = 1; });
+}
+function motorJuntaDoMedico(txt, P){
+  var t = String(txt || '').replace(/\s+$/, '');
+  (P ? P.keep : []).forEach(function(l){ if (!frasePresente(t, l)) t = (t ? t + '\n' : '') + l; });
+  return t;
+}
 // Rascunho: grava/volta quem está solto e quem leva texto livre. Rascunho antigo (sem isto): só continuam ligadas as fontes que tinham vínculo.
-function motorExporta(){ return { soltas: Object.keys(__SOLTAS), livre: Object.keys(__LIVRE) }; }
+function motorExporta(){ return { soltas: Object.keys(__SOLTAS), livre: Object.keys(__LIVRE), fora: Object.keys(__FORA) }; }
 function motorImporta(obj, cvAntigo){
-  __SOLTAS = {}; __LIVRE = {};
-  if (obj){ (obj.soltas || []).forEach(function(k){ __SOLTAS[k] = 1; }); (obj.livre || []).forEach(function(k){ __LIVRE[k] = 1; }); }
+  __SOLTAS = {}; __LIVRE = {}; __FORA = {};
+  if (obj){ (obj.soltas || []).forEach(function(k){ __SOLTAS[k] = 1; }); (obj.livre || []).forEach(function(k){ __LIVRE[k] = 1; }); (obj.fora || []).forEach(function(k){ __FORA[k] = 1; }); }
   else if (MOTOR_CFG) MOTOR_CFG.fontes().forEach(function(f){ if (!(cvAntigo && cvAntigo[f.id])) __SOLTAS[f.id] = 1; });
 }
 /* ==/COMMON:motor-conclusao== */
@@ -2362,6 +2398,7 @@ var SESSAO = (function(){
       '.cr-barra-esq{display:flex;flex-wrap:wrap;align-items:center;gap:8px}','.cr-barra-topo .btn{padding:8px 13px}',
       '.cr-novo-grp{display:inline-flex;align-items:stretch;border-radius:4px}',
       '.cr-novo-grp.cr-drop{outline:3px dashed #9fbfbc;outline-offset:2px}',
+      '#btnLerDicom.cr-drop{outline:3px dashed #2f5d5a;outline-offset:2px;background:#e3efec}',
       '.cr-barra-topo #btnNovoLaudo.btn{background:#e9f2f1;border-color:#8fb3af;color:var(--accent,#2f5d5a)}',
       '.cr-novo-grp.tem-ac #btnNovoLaudo.btn{border-top-right-radius:0;border-bottom-right-radius:0}',
       '.cr-barra-topo .cr-novo-ac.btn{border-top-left-radius:0;border-bottom-left-radius:0;border-left:0;background:#fff;border-color:#8fb3af;color:var(--accent,#2f5d5a);font-size:12.5px;padding-left:12px;padding-right:12px}',
@@ -2764,20 +2801,27 @@ var SESSAO = (function(){
   function botaoImportar(g){
     g = g || document.getElementById('cr-novo-grp'); if (!g || document.getElementById('btnLerDicom')) return;
     var b = document.createElement('button'); b.type = 'button'; b.className = 'btn secondary cr-novo-ac'; b.id = 'btnLerDicom'; b.textContent = '📥 Importar…';
-    b.title = 'Importar: DICOM ou .zip do exame (identificação), SR (medidas), RTF salvo (retomar) ou laudo em texto (ler o texto). Também: arraste arquivos aqui ou selecione e cole (Ctrl+V) o texto de um laudo. Os arquivos são lidos só neste navegador.';
+    b.title = 'Importar: DICOM ou .zip do exame (identificação), SR (medidas), RTF salvo (retomar) ou laudo em texto (ler o texto). Também: arraste arquivos ou a pasta do exame sobre este botão, ou selecione e cole (Ctrl+V) o texto de um laudo. Os arquivos são lidos só neste navegador.';
     var arq = document.createElement('input'); arq.type = 'file'; arq.multiple = true; arq.style.display = 'none'; arq.className = 'cr-dicom-arq'; arq.setAttribute('aria-hidden', 'true'); arq.tabIndex = -1;
     g.appendChild(b); g.appendChild(arq); g.classList.add('tem-ac');
     b.addEventListener('click', function(){ arq.value = ''; arq.click(); });
     arq.addEventListener('change', function(ev){ ev.stopPropagation(); var fs = Array.prototype.slice.call(arq.files || []); arq.value = ''; importarTudo(fs); });
     arq.addEventListener('input', function(ev){ ev.stopPropagation(); });
     b.addEventListener('paste', importarColado);
-    ['dragenter', 'dragover'].forEach(function(t){ g.addEventListener(t, function(e){ if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0){ e.preventDefault(); g.classList.add('cr-drop'); } }); });
-    g.addEventListener('dragleave', function(){ g.classList.remove('cr-drop'); });
-    g.addEventListener('drop', function(e){ g.classList.remove('cr-drop'); var dt = e.dataTransfer, fs = dt && dt.files; if (!fs || !fs.length) return; e.preventDefault();
+    // 0.12.24 (item 119): o arrasto é do botão 📥 Importar (antes ficava no grupo do Novo laudo, que a caixa Sessão separou do Importar na 0.12.5)
+    ['dragenter', 'dragover'].forEach(function(t){ b.addEventListener(t, function(e){ if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0){ e.preventDefault(); b.classList.add('cr-drop'); } }); });
+    b.addEventListener('dragleave', function(){ b.classList.remove('cr-drop'); });
+    b.addEventListener('drop', function(e){ b.classList.remove('cr-drop'); var dt = e.dataTransfer, fs = dt && dt.files; if (!fs || !fs.length) return; e.preventDefault();
       // 0.12.16 (item 87): pasta inteira do exame → lê todos os arquivos dela
       var ents = []; if (dt.items) for (var q = 0; q < dt.items.length; q++){ var it = dt.items[q], en = it.webkitGetAsEntry && it.kind === 'file' ? it.webkitGetAsEntry() : null; if (en) ents.push(en); }
       if (ents.some(function(x){ return x.isDirectory; })) { lerPasta(ents).then(importarTudo); return; }
       importarTudo(fs); });
+  }
+  // 0.12.24 (item 119, opção a): arquivo solto fora do 📥 Importar (e fora das áreas que aceitam arrasto, como a janela do medidor) não faz nada — sem abrir aba nova
+  if (!window.__crDropDoc){ window.__crDropDoc = true;
+    var temArq = function(e){ return e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0; };
+    document.addEventListener('dragover', function(e){ if (temArq(e) && !e.defaultPrevented){ e.preventDefault(); try { e.dataTransfer.dropEffect = 'none'; } catch (er) {} } });
+    document.addEventListener('drop', function(e){ if (temArq(e) && !e.defaultPrevented) e.preventDefault(); });
   }
   function lerPasta(ents){   // 0.12.16 (item 87): arquivos de pastas arrastadas (recursivo)
     var out = [];
@@ -3141,7 +3185,7 @@ try{ window.SESSAO = SESSAO; }catch(e){}   // 0.3.1: também como global (em exa
 // "laudo_cac_v0.1.0.html" → "v0.1.0"; "laudo_cac_v0.1.0 (1).html" → "v0.1.0"; nomes antigos: "laudo_cac_v19.html" → "v19"; "laudo_rmc_v22_1.html" → "v22.1".
 // 0.10.3: preenchida pelo montar.js; vale mesmo que o arquivo seja renomeado (ex.: rmc.html no GitHub Pages)
 function versaoDoArquivo(){
-  var CR_VERSAO = '0.12.19';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
+  var CR_VERSAO = '0.12.24';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
   if (CR_VERSAO.indexOf('@@') < 0) return 'v' + CR_VERSAO;
   try {
     var nome = (document.location.pathname || '').split('/').pop() || '';
@@ -3401,6 +3445,7 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ fc:'tec-fc', id2:null, kv:'tec-
   }
   // 0.12.17: frase da Técnica com os parâmetros de aquisição (CAC, CTC, TAVI); '' quando nenhum dos dois foi informado
   window.crTecParametros = function(kv, esp){
+    if (!window.CR_TEC_PAR_NO_LAUDO) return '';   // 0.12.24 (item 116, Murilo 18/12): kV, espessura e DLP ficam só no estado do laudo (RTF/rascunho), fora do texto
     var p = [];
     if (kv > 0) p.push(Math.round(kv) + ' kV');
     if (esp > 0) p.push('espessura de corte de ' + (Math.round(esp * 10) / 10).toFixed(1).replace('.', ',') + ' mm');
@@ -4771,7 +4816,8 @@ function grcAchados(soId, forca){
 function grcConclusao(forca){
   const c = GRC.cfg; if (!c) return;
   const imp = document.getElementById(c.conclId), M = c.motor, cur = imp.value, bk = { cv: M.cvExporta(), mo: M.motorExporta() };
-  const roda = () => { M.reinicia(); imp.value = ''; GRC.lib = true; GRC.calc = true; try { M.ressinc(true); } finally { GRC.lib = false; GRC.calc = false; } return imp.value.replace(/\s+$/, ''); };
+  const P = typeof motorPreparaGerar === 'function' && M.reinicia === motorReinicia ? motorPreparaGerar(imp, GRC.conclUltimo) : null;   // 0.12.20 (item 103)
+  const roda = () => { if (P) motorReiniciaGerar(imp, P); else { M.reinicia(); imp.value = ''; } GRC.lib = true; GRC.calc = true; try { M.ressinc(true); } finally { GRC.lib = false; GRC.calc = false; } return P ? motorJuntaDoMedico(imp.value, P) : imp.value.replace(/\s+$/, ''); };
   const novo = roda();
   imp.value = cur; M.cvImporta(imp, bk.cv); M.motorImporta(bk.mo);
   const aplica = () => {
@@ -5958,13 +6004,13 @@ const ehTitulo=t=>TITULOS.has(t), ehNegrito=t=>NEGRITO.has(t);
 window.crHtmlColar = function(t){ return htmlFormatado(t); };   // 0.12.19 (item 97): a folha do Laudo mostra o mesmo HTML do Copy&Paste
 function htmlFormatado(raw){
   const L=raw.split('\n').map(l=>{ const t=l.trim(), e=escapeHtml(l); const tit=ehTitulo(t); const b=(tit||ehNegrito(t))?'<b>'+e+'</b>':e; return tit?'<span style="display:block;text-align:center;">'+b+'</span>':b; });
-  return '<span style="font-size:11pt;">'+L.join('<br>')+'</span>';
+  return '<span style="font-size:12pt;">'+L.join('<br>')+'</span>';
 }
 const rtfEsc = t => t.replace(/[\\{}]/g,c=>'\\'+c).replace(/[^\x00-\x7F]/g,c=>'\\u'+c.charCodeAt(0)+'?');
 function rtfFormatado(raw){
   const corpo=raw.split('\n').map(l=>{ const t=l.trim(); const tit=ehTitulo(t); const neg=tit||ehNegrito(t); const c=rtfEsc(l||' ');
     return (tit?'\\qc':'\\ql')+' '+(neg?'\\b '+c+'\\b0':c)+'\\par'; }).join('\n');
-  return '{\\rtf1\\ansi\\ansicpg1252\\deff0{\\fonttbl{\\f0 Calibri;}}\\f0\\fs22\n'+corpo+'\n}';
+  return '{\\rtf1\\ansi\\ansicpg1252\\deff0{\\fonttbl{\\f0 Calibri;}}\\f0\\fs24\n'+corpo+'\n}';
 }
 
 /* ---------- texto final: divergência + confirmação ---------- */
@@ -6487,10 +6533,7 @@ function crFerramentas(cfg){
   var antes = cfg.painel && byId(cfg.painel.antesDe);
   if (antes && !document.getElementById('cr-ferr-painel')){
     var pn = document.createElement('div'); pn.className = 'cr-pn'; pn.id = 'cr-ferr-painel';
-    pn.innerHTML = '<div class="cr-pn-cab"><span class="cr-pn-tit">' + (cfg.painel.titulo || '🛠 Resumo Ferramentas') + '</span><label class="cr-pn-tog"><input type="checkbox" checked> Mostrar miniaturas</label></div><div class="cr-pn-cols"></div>';
-    var tog = pn.querySelector('.cr-pn-tog input');
-    try { if (localStorage.getItem('cardioreporter-miniaturas') === '0'){ tog.checked = false; pn.classList.add('sem-mini'); } } catch (e) {}
-    tog.addEventListener('change', function(){ pn.classList.toggle('sem-mini', !tog.checked); try { localStorage.setItem('cardioreporter-miniaturas', tog.checked ? '1' : '0'); } catch (e) {} });
+    pn.innerHTML = '<div class="cr-pn-cab"><span class="cr-pn-tit">' + (cfg.painel.titulo || '🛠 Resumo Ferramentas') + '</span></div><div class="cr-pn-cols"></div>';   // 0.12.22 (item 109): sem "Mostrar miniaturas" — as miniaturas aparecem sempre que o Resumo está aberto
     var cols = pn.querySelector('.cr-pn-cols'), semSvg = B.filter(function(b){ return !b.svg; });
     B.filter(function(b){ return b.svg; }).forEach(function(b){
       var src = byId(b.svg); if (!src) return;
@@ -6803,7 +6846,7 @@ function crUi0129(cfg){
     add.title = 'Acrescenta uma frase pronta à Conclusão (no ponto do cursor)';
     lim.textContent = 'Limpar'; lim.title = 'Apaga a Conclusão (pede confirmação se foi editada à mão)';
     if (des){ des.textContent = '↩ Desfazer'; des.title = 'Desfaz a última alteração da Conclusão (Adicionar frase, Limpar ou ⟳ Gerar Conclusão)'; }
-    if (inc && !cfg.manterIncluir) inc.style.display = 'none';
+    // 0.12.20 (item 103): "Incluir todos" não some mais; COMMON:layout-cards o leva ao card Gerar Conclusão
     if (tb && tb !== row){ [...tb.querySelectorAll('button')].forEach(function(b){ if ((b !== inc || cfg.manterIncluir) && b.style.display !== 'none') row.appendChild(b); }); tb.style.display = 'none'; }   // 0.12.11 (RMC): outros botões da barra antiga (ex.: "Incluir todos na Conclusão") vão para a mesma linha
     if (fld && !fld.contains(imp)) fld.style.display = 'none';   // 0.12.14: nas tomografias o menu e o texto ficam no mesmo campo
   })();
@@ -6896,7 +6939,7 @@ function crUi0129(cfg){
 /* ==COMMON:layout-cards== (0.12.15, item 86 — Murilo 15/12) — layout em cards: seção do laudo = card bege; ação = card verde (.gr-card, COMMON:cards-eco);
    achados em sub-blocos; ferramenta = linha compacta FECHADA por padrão, botão ▸/▾ à esquerda, resultado numa linha; Atalhos (só botões, no card
    "Preenchimento dos achados") vão direto à ferramenta e a abrem; Resumo das ferramentas dentro do card "Gerar Conclusão", acima do botão, caixa
-   "Mostrar resumo das ferramentas" SEMPRE desmarcada ao abrir. Só move e reestiliza (mesmos ids); cada exame chama com a sua configuração.
+   "Mostrar resumo das ferramentas" marcada ao abrir (0.12.22, item 109; antes sempre desmarcada). Só move e reestiliza (mesmos ids); cada exame chama com a sua configuração.
    Primeiro exame: CAC (0.12.15); os outros entram na rodada da família Gerar. */
 var LC = { ferr: {}, ordem: [], resumo: null, t: null };
 function crLcCss(){
@@ -7017,13 +7060,13 @@ function crLcAtalhos(card, grupos){
   });
   card.appendChild(w); crLcAtualiza(); return w;
 }
-// Resumo das ferramentas no card "Gerar Conclusão", acima do botão. fn() -> [{ titulo, linhas: [{ dot, txt, ferr }] }]. Sempre desmarcado ao abrir.
+// Resumo das ferramentas no card "Gerar Conclusão", acima do botão. fn() -> [{ titulo, linhas: [{ dot, txt, ferr }] }]. Aberto ao abrir (0.12.22).
 function crLcResumo(card, fn, antes){
   const w = document.createElement('div'); w.className = 'lc-rz-w';
   w.innerHTML = '<label class="lc-rz-cx"><input type="checkbox" id="lc-rz-on" autocomplete="off"> Mostrar resumo das ferramentas</label><div class="lc-rz" id="lc-rz" style="display:none"></div>';
   if (antes && antes.parentNode === card) card.insertBefore(w, antes); else card.appendChild(w);
   const cx = w.querySelector('input'), area = w.querySelector('.lc-rz');
-  cx.checked = false;
+  cx.checked = true; area.style.display = '';   // 0.12.22 (item 109): Resumo aberto por padrão; a caixa desliga o Resumo inteiro
   cx.addEventListener('change', () => { area.style.display = cx.checked ? '' : 'none'; crLcAtualiza(); });
   LC.resumo = { fn: fn, area: area, cx: cx };
   return w;
@@ -7110,20 +7153,131 @@ function crLcFamilia(cfg){
     else if (!h && !box.closest('.lc-sec')){ const sc = crLcSecao({ id: 'lc-sec-concl', titulo: '', antes: box, nodes: [box] }); const h0 = sc.querySelector(':scope > h2'); if (h0) h0.remove(); }
     const scc = $('lc-sec-concl'); if (scc && !fs.contains(scc)){ scc.style.maxWidth = '880px'; scc.style.margin = '18px auto'; scc.style.boxSizing = 'border-box'; }
   }
-  // Resumo das ferramentas dentro do card "Gerar Conclusão", acima do botão — caixa sempre desmarcada ao abrir
+  // Resumo das ferramentas dentro do card "Gerar Conclusão", acima do botão — caixa marcada ao abrir (0.12.22, item 109)
   const pn = $('cr-ferr-painel'), bcon = $('gr-box-con');
   if (pn && bcon && !bcon.contains(pn)){
     const w = document.createElement('div'); w.className = 'lc-rz-w';
     w.innerHTML = '<label class="lc-rz-cx"><input type="checkbox" id="lc-rz-on" autocomplete="off"> Mostrar resumo das ferramentas</label>';
-    const area = document.createElement('div'); area.id = 'lc-rz'; area.style.display = 'none'; area.appendChild(pn); w.appendChild(area);
+    const area = document.createElement('div'); area.id = 'lc-rz'; area.appendChild(pn); w.appendChild(area);   // 0.12.22 (item 109): aberto por padrão
     const ref = bC && bcon.contains(bC) ? bC : null; if (ref) bcon.insertBefore(w, ref); else bcon.appendChild(w);
-    const cx = w.querySelector('input'); cx.checked = false; cx.addEventListener('change', () => { area.style.display = cx.checked ? '' : 'none'; });
+    const cx = w.querySelector('input'); cx.checked = true; cx.addEventListener('change', () => { area.style.display = cx.checked ? '' : 'none'; });
     pn.style.margin = '6px 0 0';
   }
   // a trava da identificação (SEGID) marca 'inert' nos filhos da área travada: os nós movidos levariam a marca junto — limpa e deixa o SEGID reaplicar
   document.querySelectorAll('#formSheet [inert]').forEach(e => { e.inert = false; });
   try { if (window.SEGID && SEGID.atualizar) SEGID.atualizar(); } catch (e) {}
 }
+/* 0.12.20 (item 103): "Incluir todos na Conclusão" é ação de elaborar o laudo → vai para o card Gerar Conclusão, numa fileira
+   menor logo abaixo do ⟳ GERAR CONCLUSÃO (os 7). Inclui o texto de todos os achados (também os editados) e devolve as linhas tiradas à mão. */
+function crIncluirTodosNoCard(){
+  let n = 0;
+  const tenta = function(){
+    const inc = ['btnRecarregarAchados', 'btnAdicionarTodosAchados', 'btn-add-todos-achados'].map(function(i){ return document.getElementById(i); }).filter(Boolean)[0];
+    const big = document.getElementById('gr-btn-con') || document.getElementById('btnGerarConclusao');
+    if (!inc || !big){ if (++n < 40) setTimeout(tenta, 250); return; }
+    if (inc.dataset.noCard) return;
+    let lin = document.getElementById('cr-incl-todos');
+    if (!lin){ lin = document.createElement('div'); lin.id = 'cr-incl-todos'; lin.className = 'cr-incl-todos'; big.insertAdjacentElement('afterend', lin); }
+    inc.dataset.noCard = '1'; inc.className = 'btn secondary'; inc.style.display = ''; inc.style.padding = '4px 12px'; inc.style.fontSize = '12.5px';
+    inc.textContent = 'Incluir todos na Conclusão';
+    inc.title = 'Põe na Conclusão todos os achados, também os editados à mão, e devolve as linhas que você tirou';
+    lin.appendChild(inc);
+    const sp = document.createElement('span'); sp.textContent = 'também os achados editados à mão'; lin.appendChild(sp);
+    if (!document.getElementById('cr-incl-css')){ const st = document.createElement('style'); st.id = 'cr-incl-css';
+      st.textContent = '.cr-incl-todos{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 2px}.cr-incl-todos span{font-size:12px;color:#5b6367}';
+      document.head.appendChild(st); }
+  };
+  tenta();
+}
+if (typeof document !== 'undefined'){ if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(crIncluirTodosNoCard, 300); }); else setTimeout(crIncluirTodosNoCard, 300); }
+/* 0.12.22→0.12.23 (item 113): botões ⟳ GERAR mudam de cor conforme o estado — ainda não gerado = verde-escuro cheio (chama a ação);
+   gerado e em dia = claro com "✓ gerado"; mudou depois de gerar (faixa amarela visível) = âmbar. Lê o estado que cada exame já mostra
+   (linha "Gerado às…/Gerada às…", faixa gr-bar-*; STR pelas horas do STR_GR); o texto do botão não muda. */
+function crGerarCores(){
+  if (!document.getElementById('cr-gcor-css')){
+    const st = document.createElement('style'); st.id = 'cr-gcor-css';
+    st.textContent = '.gr-big.cr-g-feito{background:#fff!important;color:#2f5d5a!important;border:2px solid #2f5d5a!important;box-shadow:none!important}' +
+      '.gr-big.cr-g-feito::after{content:"  ✓ gerado";font-size:.78em;font-weight:600;opacity:.85}' +
+      '.gr-big.cr-g-velho{background:#c98a00!important;color:#fff!important;border-color:#c98a00!important}' +
+      '.gr-big.cr-g-velho::after{content:"  ⚠ desatualizado";font-size:.78em;font-weight:600}';
+    document.head.appendChild(st);
+  }
+  const $ = id => document.getElementById(id);
+  const vis = e => !!e && e.style.display !== 'none' && getComputedStyle(e).display !== 'none';
+  const um = (btn, info, bar, re, str) => {
+    if (!btn) return;
+    const feito = (info && re.test(info.textContent || '')) || !!str, velho = feito && vis(bar);
+    btn.classList.toggle('cr-g-velho', velho); btn.classList.toggle('cr-g-feito', feito && !velho);
+  };
+  const S = window.STR_GR, strA = S && S.hora && Object.keys(S.hora).some(k => S.hora[k]), strC = S && S.horaC;
+  um($('gr-btn-ach') || $('btnGerarAchados'), $('gr-info-ach'), $('gr-bar-ach'), /^Gerado às/, strA);
+  um($('gr-btn-con') || $('btnGerarConclusao'), $('gr-info-con'), $('gr-bar-con'), /^Gerada às/, strC);
+}
+/* 0.12.24 (item 120): ⟳ GERAR CONCLUSÃO com achados nunca gerados ou desatualizados gera antes os achados, no mesmo clique. Os achados editados à mão
+   continuam pedindo confirmação (a janela do exame); a Conclusão vem depois que a janela fecha (Substituir ou Cancelar). Os 7. */
+function crAchadosPendentes(){
+  const $ = id => document.getElementById(id), info = $('gr-info-ach'), bar = $('gr-bar-ach');
+  const vis = e => !!e && e.style.display !== 'none' && getComputedStyle(e).display !== 'none';
+  const S = window.STR_GR, str = S && S.hora && Object.keys(S.hora).some(k => S.hora[k]);
+  const feito = (info && /^Gerado às/.test(info.textContent || '')) || !!str;
+  return !feito || vis(bar);
+}
+function crEncadeiaConclusao(){
+  if (window.__crEncad) return; window.__crEncad = true;
+  let passa = false;
+  document.addEventListener('click', ev => {
+    const bC = ev.target && ev.target.closest && ev.target.closest('#gr-btn-con, #btnGerarConclusao'); if (!bC || passa) return;
+    const bA = document.getElementById('gr-btn-ach') || document.getElementById('btnGerarAchados');
+    if (!bA || bA.offsetParent === null || !crAchadosPendentes()) return;
+    ev.stopImmediatePropagation(); ev.preventDefault();
+    bA.click();
+    const ov = () => { const o = document.getElementById('gr-ov'); return !!o && o.style.display !== 'none' && getComputedStyle(o).display !== 'none'; };
+    let n = 0;
+    const segue = () => { if (ov() && n++ < 1500){ setTimeout(segue, 200); return; }
+      passa = true; try { bC.click(); } finally { passa = false; }
+      if (typeof toast === 'function') setTimeout(() => toast('Achados e Conclusão gerados.'), 50); };
+    setTimeout(segue, 120);
+  }, true);
+}
+/* 0.12.23 (item 115, variante 1 "móvel"): barra fina de seções (Informações · Medidas · Achados · Conclusão · Saída), escondida enquanto se lê
+   ou rola para baixo; aparece ao rolar para cima e logo depois de um atalho (🛠), com "↩ Voltar" ao ponto de saída; some após 4 s parado. Os 7. */
+function crBarraSecoes(){
+  if (document.getElementById('cr-barra-sec')) return;
+  const $ = id => document.getElementById(id);
+  const h2 = t => [...document.querySelectorAll('h2')].find(h => new RegExp('^\\s*' + t, 'i').test(h.textContent || ''));
+  const SEC = [['Informações', () => $('lc-sec-info')], ['Medidas', () => $('lc-sec-med') || h2('Medidas')], ['Achados', () => $('gr-box-ach') || $('lc-sec-ach')],
+    ['Conclusão', () => $('gr-box-con') || $('lc-sec-concl')], ['Saída', () => $('gr-box-out') || $('btnCopiar')]];
+  if (!SEC.some(x => x[1]())) return;
+  const st = document.createElement('style'); st.textContent =
+    '#cr-barra-sec{position:fixed;left:0;right:0;top:0;z-index:990;display:flex;justify-content:center;align-items:center;gap:2px;flex-wrap:wrap;background:rgba(255,255,255,.97);' +
+    'border-bottom:1px solid #d8d3c8;padding:3px 8px;font:12.5px "Segoe UI",Arial,sans-serif;transform:translateY(-110%);transition:transform .2s;box-shadow:0 1px 4px rgba(0,0,0,.08)}' +
+    '#cr-barra-sec.on{transform:none}#cr-barra-sec a{color:#2f5d5a;text-decoration:none;padding:2px 10px;border-radius:10px;cursor:pointer;white-space:nowrap}' +
+    '#cr-barra-sec a.at{background:#2f5d5a;color:#fff}#cr-barra-sec a.volta{display:none;background:#fff3c4;border:1px solid #e0b400;color:#5b4a00;font-weight:600;margin-right:6px}' +
+    '@media print{#cr-barra-sec{display:none!important}}';
+  document.head.appendChild(st);
+  const bar = document.createElement('nav'); bar.id = 'cr-barra-sec'; bar.setAttribute('aria-label', 'Seções do laudo');
+  bar.innerHTML = '<a class="volta" title="Volta ao ponto de onde o atalho saiu">↩ Voltar</a>' + SEC.map((x, i) => '<a data-i="' + i + '">' + x[0] + '</a>').join('');
+  document.body.appendChild(bar);
+  const volta = bar.querySelector('.volta'); let ult = window.scrollY, tm = null, ponto = null, t0 = 0;
+  const mostra = () => { bar.classList.add('on'); clearTimeout(tm); tm = setTimeout(() => bar.classList.remove('on'), 4000); };
+  const topo = e => e.getBoundingClientRect().top + window.scrollY;
+  const marca = () => {
+    let at = -1; SEC.forEach((x, i) => { const e = x[1](); if (e && e.offsetParent !== null && topo(e) - 60 <= window.scrollY) at = i; });
+    bar.querySelectorAll('a[data-i]').forEach(a => { const e = SEC[+a.dataset.i][1](); a.style.display = e && e.offsetParent !== null ? '' : 'none'; a.classList.toggle('at', +a.dataset.i === at); });
+    if (ponto !== null && Date.now() - t0 > 900 && Math.abs(window.scrollY - ponto) < 60){ ponto = null; volta.style.display = 'none'; }
+  };
+  window.addEventListener('scroll', () => { const y = window.scrollY; if (y < ult - 6 && y > 150) mostra(); else if (y > ult + 6 && ponto === null) bar.classList.remove('on'); ult = y; marca(); }, { passive: true });
+  bar.addEventListener('click', ev => { const a = ev.target.closest('a'); if (!a) return; ev.preventDefault();
+    if (a === volta){ if (ponto !== null) window.scrollTo({ top: ponto, behavior: 'smooth' }); return; }
+    const e = SEC[+a.dataset.i][1](); if (e) window.scrollTo({ top: Math.max(0, topo(e) - 36), behavior: 'smooth' }); mostra(); });
+  // atalho (🛠 no card dos achados ou no Resumo): guarda o ponto de saída e mostra a barra com "↩ Voltar"
+  document.addEventListener('click', ev => { if (!ev.target.closest || !ev.target.closest('.lc-atb, .cr-tb, .cr-pn-col svg')) return;
+    ponto = window.scrollY; t0 = Date.now(); volta.style.display = 'inline-block'; setTimeout(mostra, 450); }, true);
+  bar.addEventListener('mouseenter', () => clearTimeout(tm)); bar.addEventListener('mouseleave', () => { tm = setTimeout(() => bar.classList.remove('on'), 4000); });
+  marca();
+}
+if (typeof document !== 'undefined'){ const ini = () => { setTimeout(crBarraSecoes, 600); crGerarCores(); setInterval(crGerarCores, 800); crEncadeiaConclusao(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ini); else ini(); }
 /* ==/COMMON:layout-cards== */
 
 /* 0.12.13 (item 76): card "Saída do laudo" da família Eco também no CAC, CTC e TAVI.

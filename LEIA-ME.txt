@@ -1,5 +1,5 @@
 CardioReporter — gerador de laudos de exames de imagem cardiovascular
-Versão: os 7 exames 0.12.19 (16/12/2026)
+Versão: os 7 exames 0.12.24 (18/12/2026)
 Contato: cardioreporter@gmail.com
 
 CONTEÚDO DESTA PASTA
