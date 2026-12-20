@@ -356,15 +356,26 @@ body.sem-ref .ref-pill, body.sem-ref .ref-inline{ display:none !important; }
 (function(){
   var LOGO='data:image/png;base64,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';
   var CORES={CAC:'#b5562b',CTC:'#1f7a8c',RMC:'#5b46a8',ECO:'#2f7d3a',STR:'#a8325e',TAVI:'#4a5568',ETE:'#2c6e8f'};   // as mesmas das pílulas do painel Laudos (COMMON:sessao)
-  var m=/^\s*([A-Z]{2,5})\s+—/.exec(document.title||''), SG=m?m[1]:'', COR=CORES[SG]||'#4a5568';
-  window.CR_SIGLA=SG;
+  // 0.12.29 (item 130): título "SIGLA light — CardioReporter" = versão light: ícone da aba em contorno (fundo branco, borda e sigla na cor do exame)
+  var m=/^\s*([A-Z]{2,5})(\s+light)?\s+—/.exec(document.title||''), SG=m?m[1]:'', COR=CORES[SG]||'#4a5568', LIGHT=!!(m&&m[2]);
+  window.CR_SIGLA=SG; window.CR_LIGHT=LIGHT;
+  if(LIGHT){ try{ document.documentElement.style.setProperty('--sg',COR); }catch(e){} }
   var im=document.querySelectorAll('img.mh-logo'); for(var i=0;i<im.length;i++){ im[i].src=LOGO; im[i].alt='CardioReporter'; }
   var porTxt=function(){ var sub=document.querySelectorAll('.mh-sub'); for(var j=0;j<sub.length;j++) sub[j].innerHTML='&copy;2026 Murilo Foppa · cardioreporter@gmail.com<br><span style="font-size:.88em;color:#6b7378">Versão em teste, não destinada a uso clínico · cópia, redistribuição ou modificação só com permissão do autor</span>';   /* 0.12.1: direitos provisórios (até a licença definitiva); 0.12.3: duas linhas, sem "uso pessoal autorizado" (ambíguo com a faixa de uso clínico) */ };
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',porTxt); else porTxt();
+  // 0.12.25 (item 124): pílula "versão X" no canto direito do cabeçalho, como na página de rosto (só tela; no celular, centralizada embaixo)
+  var verPil=function(){ var V='0.12.32'; if(V.indexOf('@@')>=0){ var mv=/_v(\d+(?:\.\d+){0,2})/.exec(decodeURIComponent((location.pathname||'').split('/').pop()||'')); V=mv?mv[1]:''; } if(!V) return;
+    var ms=document.querySelectorAll('.masthead'); if(!ms.length || document.getElementById('cr-ver-pil')) return;
+    var cs=document.createElement('style'); cs.id='cr-ver-css';
+    cs.textContent='.cr-ver{position:absolute;top:8px;right:16px;font-size:12px;line-height:1.4;font-weight:400;color:#2f5d5a;border:1px solid #2f5d5a;border-radius:999px;padding:3px 10px;white-space:nowrap}'+
+      '@media (max-width:720px){.cr-ver-w{text-align:center}.cr-ver{position:static;display:inline-block;margin-top:6px}}@media print{.cr-ver-w{display:none}}';
+    document.head.appendChild(cs);
+    var w=document.createElement('div'); w.className='cr-ver-w'; w.innerHTML='<span class="cr-ver" id="cr-ver-pil" title="Versão do CardioReporter">versão '+V+'</span>'; ms[0].appendChild(w); };
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ porTxt(); verPil(); }); else { porTxt(); verPil(); }
   if(!SG) return;
   // Ícone da aba: quadrado na cor do exame com a sigla em branco.
   var fs=SG.length>3?13:16;
-  var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="'+COR+'"/><text x="16" y="'+(SG.length>3?20.5:21.5)+'" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="'+fs+'" text-anchor="middle" fill="#fff" letter-spacing="-0.5">'+SG+'</text></svg>';
+  var svg=LIGHT?'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="1.5" y="1.5" width="29" height="29" rx="6" fill="#fff" stroke="'+COR+'" stroke-width="3"/><text x="16" y="'+(SG.length>3?20.5:21.5)+'" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="'+(SG.length>3?12:15)+'" text-anchor="middle" fill="'+COR+'" letter-spacing="-0.5">'+SG+'</text></svg>'
+    :'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="'+COR+'"/><text x="16" y="'+(SG.length>3?20.5:21.5)+'" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="'+fs+'" text-anchor="middle" fill="#fff" letter-spacing="-0.5">'+SG+'</text></svg>';
   var old=document.querySelectorAll('link[rel="icon"]'); for(var k=0;k<old.length;k++) old[k].parentNode.removeChild(old[k]);
   var l=document.createElement('link'); l.rel='icon'; l.type='image/svg+xml'; l.href='data:image/svg+xml,'+encodeURIComponent(svg); document.head.appendChild(l);
   // Pílula da sigla (só tela, por CSS ::before — não mexe no texto dos títulos): título do laudo e janelas de conferência.
@@ -532,8 +543,8 @@ body.sem-ref .ref-pill, body.sem-ref .ref-inline{ display:none !important; }
       <label for="tecnica_texto">Técnica</label>
       <select id="tecnica-add" class="so-cor" aria-label="Técnica: adicionar frase pronta">
         <option value="">+ Selecionar para adicionar...</option>
-        <option>Técnica do escore de cálcio realizada para quantificação do cálcio nas artérias coronárias.</option>
-        <option>Imagens reconstruídas em software avançado.</option>
+        <option>Escore de cálcio sem contraste.</option>
+        <option>Reconstruções em software avançado.</option>
         <option>Frequência cardíaca elevada durante a aquisição, com possível prejuízo à qualidade de imagem.</option>
         <option>Presença de lesões densamente calcificadas, limitando a acurácia da avaliação luminal.</option>
       </select>
@@ -1597,13 +1608,31 @@ async function fluxoNovoLaudo(op){
 }
 /* ==/COMMON:saida== */
 
-/* ==COMMON:frase== (idêntico nos 6; D16) */
+/* ==COMMON:frase== (idêntico nos 7; D16; 0.12.27: estilo das frases na saída) */
 // Uma frase "está presente" em um texto se alguma LINHA, normalizada (normLinha: espaços/pontuação final/caixa), for igual à frase normalizada.
 function frasePresente(texto, frase){
   var alvo = normLinha(frase); if (!alvo) return false;
   return String(texto == null ? '' : texto).split('\n').some(function(l){ return normLinha(l) === alvo; });
 }
+// 0.12.27 (itens 122 e 123, Murilo 18/12): na saída (texto final, RTF, Copy&Paste e PDF) a frase não começa com "com" — o sujeito é o título da
+// estrutura, a frase começa com maiúscula ("…anel mitral. Regurgitação leve.") — e não há vírgula antes de "com" ("Volumes normais com disfunção…").
+// Também tira palavra repetida em sequência (item 129). Os campos da tela não mudam: os menus, Templates e regras continuam lendo as frases como estão.
+function crEstiloFrase(t){
+  return String(t == null ? '' : t)
+    .replace(/(^|[.!?][ \t]+)com[ \t]+(\S)/gm, function(m, a, c){ return a + c.toUpperCase(); })
+    .replace(/,[ \t]+com\b/g, ' com')
+    .replace(/(^|[^\p{L}\d])(\p{L}{2,})[ \t]+\2(?![\p{L}\d])/gimu, '$1$2');   // 0.12.27 (item 129): palavra repetida em sequência ("deste deste", "ao ao"); números não
+}
+function crEstiloTexto(t){ return crEstiloFrase(t); }
+// PDF (prévia e impressão): o mesmo estilo nos textos já montados, sem mexer no HTML de cada exame.
+(function(){
+  function trata(root){ var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n; while ((n = w.nextNode())){ var t = crEstiloFrase(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t; } }
+  function liga(){ ['printView', 'pdfPreview', 'pdfSheet'].forEach(function(id){ var e = document.getElementById(id); if (!e || e.__crEstilo) return; e.__crEstilo = 1;
+    new MutationObserver(function(){ trata(e); }).observe(e, { childList: true, subtree: true }); trata(e); }); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', liga); else liga();
+})();
 /* ==/COMMON:frase== */
+
 
 /* ==COMMON:helpers== (idêntico nos 6; H31, S24) */
 // Funções auxiliares comuns, agora verificadas.
@@ -4089,7 +4118,7 @@ try{ window.SESSAO = SESSAO; }catch(e){}   // 0.3.1: também como global (em exa
 // "laudo_cac_v0.1.0.html" → "v0.1.0"; "laudo_cac_v0.1.0 (1).html" → "v0.1.0"; nomes antigos: "laudo_cac_v19.html" → "v19"; "laudo_rmc_v22_1.html" → "v22.1".
 // 0.10.3: preenchida pelo montar.js; vale mesmo que o arquivo seja renomeado (ex.: rmc.html no GitHub Pages)
 function versaoDoArquivo(){
-  var CR_VERSAO = '0.12.24';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
+  var CR_VERSAO = '0.12.32';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
   if (CR_VERSAO.indexOf('@@') < 0) return 'v' + CR_VERSAO;
   try {
     var nome = (document.location.pathname || '').split('/').pop() || '';
@@ -6086,8 +6115,11 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ fc:'tec-fc', kv:'tec-kv', esp:'
 
   // Técnica: monta o texto combinado (Tomógrafo + Contraste + Medicações + texto livre) para
   // impressão/PDF/texto final ---------- o campo "Técnica" passa a mostrar o texto COMPLETO.
-  var TECNICA_BASE_PADRAO = "Técnica do escore de cálcio realizada para quantificação do cálcio nas artérias coronárias. Imagens reconstruídas em software avançado.";
-  var TECNICA_FRASE_CAC = "Técnica do escore de cálcio realizada para quantificação do cálcio nas artérias coronárias.";
+  // 0.12.27 (item 121): Técnica mais curta — "Tomógrafo X. Escore de cálcio sem contraste e angiotomografia das artérias coronárias com N mL de contraste
+  // iodado não-iônico. Metoprolol IV 10 mg. Ritmo regular, FC 75 bpm. Reconstruções em software avançado."
+  var TECNICA_BASE_PADRAO = "Escore de cálcio sem contraste. Reconstruções em software avançado.";
+  var TECNICA_FRASE_CAC = "Escore de cálcio sem contraste.";
+  var TECNICA_FRASE_CAC_ANTIGA = "Técnica do escore de cálcio realizada para quantificação do cálcio nas artérias coronárias.";   // rascunhos até a 0.12.26
   var tecnicaBase = TECNICA_BASE_PADRAO;  // frases "livres" (pop-down) — parte do texto automático
   var tecnicaIsCustom = false;
   var tecnicaBox = document.getElementById("tecnica_texto");
@@ -6100,32 +6132,35 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ fc:'tec-fc', kv:'tec-kv', esp:'
   function buildTecnicaAuto() {
     var partes = [];
     var tomo = val("tomografo_texto").trim();
-    if (tomo) partes.push("Exame realizado em aparelho " + tomo + ".");
+    if (tomo) partes.push("Tomógrafo " + tomo + ".");
     var contrasteVal = num("contraste-ml");
     if (modoAorta()) {   // Somente Aorta — técnica do modelo CTAO (sem medicações de FC nem frases coronarianas)
-      partes.push("Angiotomografia de aorta realizada após a infusão de " + (contrasteVal !== null && contrasteVal > 0 ? fmtInt(contrasteVal) + " mL de " : "") + "contraste iodado não-iônico, com cortes axiais do arco aórtico até a base do coração.");
+      partes.push("Angiotomografia de aorta com " + (contrasteVal !== null && contrasteVal > 0 ? fmtInt(contrasteVal) + " mL de " : "") + "contraste iodado não-iônico, com cortes axiais do arco aórtico até a base do coração.");
       partes.push(TECNICA_AORTA_RECONSTRUCAO);
       var parA = typeof crTecParametros === "function" ? crTecParametros(num("tec-kv"), num("tec-esp")) : ""; if (parA) partes.push(parA);   // 0.12.17
-      return partes.join(" ");
+      return partes.join(" ").replace(/\.{2,}/g, ".");
     }
+    var resto = tecnicaBase.replace(TECNICA_FRASE_CAC_ANTIGA, TECNICA_FRASE_CAC).replace("Imagens reconstruídas em software avançado.", "Reconstruções em software avançado.").trim();
+    var comCac = resto.indexOf(TECNICA_FRASE_CAC) >= 0;
     if (contrasteVal !== null && contrasteVal > 0) {
-      partes.push("Angiotomografia das artérias coronárias realizada após a infusão de " + fmtInt(contrasteVal) + " mL de contraste iodado não-iônico.");
-    }
+      var angio = "angiotomografia das artérias coronárias com " + fmtInt(contrasteVal) + " mL de contraste iodado não-iônico.";
+      if (comCac) { resto = resto.replace(TECNICA_FRASE_CAC, "").replace(/\s{2,}/g, " ").trim(); partes.push("Escore de cálcio sem contraste e " + angio); }
+      else partes.push(angio.charAt(0).toUpperCase() + angio.slice(1));
+    } else if (comCac) { resto = resto.replace(TECNICA_FRASE_CAC, "").replace(/\s{2,}/g, " ").trim(); partes.push(TECNICA_FRASE_CAC); }
     var medFrases = [];
     if (val("nitrato-sl") === "S") medFrases.push("nitrato SL");
     var metoprololVal = num("metoprolol-mg");
-    if (metoprololVal !== null && metoprololVal > 0) medFrases.push("metoprolol IV - " + fmtInt(metoprololVal) + " mg");
-    if (medFrases.length) partes.push("Exame realizado com administração de " + medFrases.join(" e ") + ".");
-    // 0.1.0: ritmo e frequência cardíaca durante a aquisição (mesma frase do TAVI); só nos modos com coronárias; sem frase enquanto os dois campos estão vazios
+    if (metoprololVal !== null && metoprololVal > 0) medFrases.push("metoprolol IV " + fmtInt(metoprololVal) + " mg");
+    if (medFrases.length) { var med = medFrases.join(" e "); partes.push(med.charAt(0).toUpperCase() + med.slice(1) + "."); }
+    // ritmo e frequência cardíaca durante a aquisição; só nos modos com coronárias; sem frase enquanto os dois campos estão vazios
     var ritFc = [], ritmoVal = val("tec-ritmo"), fcVal = num("tec-fc");
     if (ritmoVal) ritFc.push("ritmo " + ritmoVal);
-    if (fcVal !== null && fcVal > 0) ritFc.push("frequência cardíaca de " + fmtInt(fcVal) + " bpm");
-    if (ritFc.length) partes.push("Exame realizado com " + ritFc.join(" e ") + ".");
+    if (fcVal !== null && fcVal > 0) ritFc.push("FC " + fmtInt(fcVal) + " bpm");
+    if (ritFc.length) { var rf = ritFc.join(", "); partes.push(rf.charAt(0).toUpperCase() + rf.slice(1) + "."); }
     var par = typeof crTecParametros === "function" ? crTecParametros(num("tec-kv"), num("tec-esp")) : ""; if (par) partes.push(par);   // 0.12.17: kV e espessura (do DICOM ou digitados)
-    var resto = tecnicaBase.trim();
     if (resto) partes.push(resto);
     if (modoExame === "coraorta") partes.push(TECNICA_AORTA_ADICIONAL);   // texto provisório (modo Coronárias + Aorta)
-    return partes.join(" ");
+    return partes.join(" ").replace(/\.{2,}/g, ".");
   }
   // Texto da Técnica que vai pro laudo (texto final/PDF/RTF): é exatamente o que está no campo.
   function buildTecnicaCompleta() { return tecnicaBox.value.trim(); }
@@ -7036,7 +7071,7 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ fc:'tec-fc', kv:'tec-kv', esp:'
   // com edição manual do médico no campo).
   document.getElementById("sem-cac").addEventListener("change", function () {
     var frase = TECNICA_FRASE_CAC;
-    function tira(t) { return t.replace(frase + " ", "").replace(frase, "").trim(); }
+    function tira(t) { return t.replace(TECNICA_FRASE_CAC_ANTIGA, frase).replace(frase + " ", "").replace(frase, "").trim(); }
     function poe(t) { return t.indexOf(frase) === -1 ? (frase + (t ? " " + t : "")).trim() : t; }
     tecnicaBase = this.checked ? tira(tecnicaBase) : poe(tecnicaBase);
     if (tecnicaIsCustom) tecnicaBox.value = this.checked ? tira(tecnicaBox.value) : poe(tecnicaBox.value);
@@ -7398,7 +7433,7 @@ function dataParaNomeArquivo(){
     var conclusaoBloco = buildConclusaoBlockLines();
     if (conclusaoBloco) blocks.push(conclusaoBloco);
 
-    return (function(t){ return t.replace(/(\nTÉCNICA\n(?:[^\n]+\n)*[^\n]+)\n\n(?=\S)/, '$1\n\n\n').replace(/\n\n(CONCLUSÃO\n)/, '\n\n\n$1'); })(blocks.map(function (b) { return b.join("\n"); }).join("\n\n").trim());   // 0.12.14: linha a mais antes dos achados e da CONCLUSÃO
+    return crEstiloTexto((function(t){ return t.replace(/(\nTÉCNICA\n(?:[^\n]+\n)*[^\n]+)\n\n(?=\S)/, '$1\n\n\n').replace(/\n\n(CONCLUSÃO\n)/, '\n\n\n$1'); })(blocks.map(function (b) { return b.join("\n"); }).join("\n\n").trim()));   // 0.12.14: linha a mais antes dos achados e da CONCLUSÃO
   }
   // Linhas tratadas como "título de bloco" (centralizadas) por CONTEÚDO, não por posição — mesmo padrão
   // do RMC/CAC (TITULO_LINHAS_RMC/TITULO_LINHAS_CAC), mantendo a junção por <br> num único <span>.
@@ -9213,42 +9248,60 @@ function crEncadeiaConclusao(){
     setTimeout(segue, 120);
   }, true);
 }
-/* 0.12.23 (item 115, variante 1 "móvel"): barra fina de seções (Informações · Medidas · Achados · Conclusão · Saída), escondida enquanto se lê
-   ou rola para baixo; aparece ao rolar para cima e logo depois de um atalho (🛠), com "↩ Voltar" ao ponto de saída; some após 4 s parado. Os 7. */
+/* 0.12.28 (item 136, Murilo 19/12: variante B, "retire o voltar"): barra FIXA e fina no topo com as etapas em setas encadeadas
+   (Informações › Medidas › Achados › Conclusão › Saída), substitui a barra móvel do item 115. Estado de cada etapa (as cores dos ⟳ GERAR, item 113):
+   verde cheio ✓ = feito · âmbar ⚠ = mudou depois de gerar · verde-claro = próximo passo · cinza = a fazer; sublinhado = seção na tela; clique leva à seção.
+   Informações = identificação obrigatória preenchida; Medidas = alguma medida preenchida; Achados/Conclusão = estado do ⟳ GERAR; Saída = Copy&Paste,
+   PDF ou RTF depois da última mudança. Etapa sem seção no exame não aparece. Os 7 completos. */
 function crBarraSecoes(){
   if (document.getElementById('cr-barra-sec')) return;
   const $ = id => document.getElementById(id);
   const h2 = t => [...document.querySelectorAll('h2')].find(h => new RegExp('^\\s*' + t, 'i').test(h.textContent || ''));
-  const SEC = [['Informações', () => $('lc-sec-info')], ['Medidas', () => $('lc-sec-med') || h2('Medidas')], ['Achados', () => $('gr-box-ach') || $('lc-sec-ach')],
-    ['Conclusão', () => $('gr-box-con') || $('lc-sec-concl')], ['Saída', () => $('gr-box-out') || $('btnCopiar')]];
-  if (!SEC.some(x => x[1]())) return;
+  const vis = e => e && e.offsetParent !== null;
+  const secMed = () => $('lc-sec-med') || h2('Medidas');
+  const temValor = id => { const e = $(id); return !!(e && String(e.value || '').trim()); };
+  const estGerar = ids => { const b = ids.map($).find(vis); if (!b) return ''; return b.classList.contains('cr-g-velho') ? 'velho' : b.classList.contains('cr-g-feito') ? 'feito' : ''; };
+  let saidaOk = false;
+  const SEC = [
+    { n: 'Informações', c: 'Info', el: () => $('lc-sec-info'), est: () => (temValor('h-id') && temValor('h-nome') && (!$('h-sexo') || temValor('h-sexo')) && (!$('h-idade') || temValor('h-idade'))) ? 'feito' : '' },
+    { n: 'Medidas', c: 'Med', el: secMed, est: () => { const e = secMed(); const box = e ? (e.closest('section, .lc-sec, .card') || e.parentElement) : null;
+        return box && [...box.querySelectorAll('input')].some(x => (x.type === 'text' || x.type === 'number' || !x.type) && !x.readOnly && !x.classList.contains('calc-field') && String(x.value || '').trim()) ? 'feito' : ''; } },
+    { n: 'Achados', c: 'Ach', el: () => $('gr-box-ach') || $('lc-sec-ach'), est: () => estGerar(['gr-btn-ach', 'btnGerarAchados']) },
+    { n: 'Conclusão', c: 'Concl', el: () => $('gr-box-con') || $('lc-sec-concl'), est: () => estGerar(['gr-btn-con', 'btnGerarConclusao']) },
+    { n: 'Saída', c: 'Saída', el: () => $('gr-box-out') || $('btnCopiar'), est: () => saidaOk ? 'feito' : '' }];
+  if (!SEC.some(x => x.el())) return;
   const st = document.createElement('style'); st.textContent =
-    '#cr-barra-sec{position:fixed;left:0;right:0;top:0;z-index:990;display:flex;justify-content:center;align-items:center;gap:2px;flex-wrap:wrap;background:rgba(255,255,255,.97);' +
-    'border-bottom:1px solid #d8d3c8;padding:3px 8px;font:12.5px "Segoe UI",Arial,sans-serif;transform:translateY(-110%);transition:transform .2s;box-shadow:0 1px 4px rgba(0,0,0,.08)}' +
-    '#cr-barra-sec.on{transform:none}#cr-barra-sec a{color:#2f5d5a;text-decoration:none;padding:2px 10px;border-radius:10px;cursor:pointer;white-space:nowrap}' +
-    '#cr-barra-sec a.at{background:#2f5d5a;color:#fff}#cr-barra-sec a.volta{display:none;background:#fff3c4;border:1px solid #e0b400;color:#5b4a00;font-weight:600;margin-right:6px}' +
-    '@media print{#cr-barra-sec{display:none!important}}';
+    'body{padding-top:36px}html{scroll-padding-top:44px}' +
+    '#cr-barra-sec{position:fixed;left:0;right:0;top:0;z-index:990;height:34px;box-sizing:border-box;display:flex;align-items:center;gap:0;padding:5px 10px;' +
+    'background:rgba(255,255,255,.97);border-bottom:1px solid #d8d3c8;box-shadow:0 1px 4px rgba(0,0,0,.06);font:600 12.5px "Segoe UI",Arial,sans-serif}' +
+    '#cr-barra-sec a{flex:1 1 0;min-width:0;height:24px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;text-decoration:none;white-space:nowrap;overflow:hidden;' +
+    'margin-left:-6px;padding:0 14px;background:#e8ecee;color:#5b6367;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,0 100%,9px 50%)}' +
+    '#cr-barra-sec a:first-child{margin-left:0;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,0 100%)}' +
+    '#cr-barra-sec a.feito{background:#2f5d5a;color:#fff}#cr-barra-sec a.velho{background:#c98a00;color:#fff}#cr-barra-sec a.prox{background:#cfe6dd;color:#1f4a45}' +
+    '#cr-barra-sec a.at span.t{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}#cr-barra-sec .c{display:none}' +
+    '@media (max-width:640px){#cr-barra-sec .t{display:none}#cr-barra-sec .c{display:inline}#cr-barra-sec a{padding:0 10px}}' +
+    '@media print{#cr-barra-sec{display:none!important}body{padding-top:0!important}}';
   document.head.appendChild(st);
-  const bar = document.createElement('nav'); bar.id = 'cr-barra-sec'; bar.setAttribute('aria-label', 'Seções do laudo');
-  bar.innerHTML = '<a class="volta" title="Volta ao ponto de onde o atalho saiu">↩ Voltar</a>' + SEC.map((x, i) => '<a data-i="' + i + '">' + x[0] + '</a>').join('');
+  const bar = document.createElement('nav'); bar.id = 'cr-barra-sec'; bar.className = 'on fixa'; bar.setAttribute('aria-label', 'Etapas do laudo');
+  bar.innerHTML = SEC.map((x, i) => '<a data-i="' + i + '" title="' + x.n + '"><b class="s"></b><span class="t">' + x.n + '</span><span class="c">' + x.c + '</span></a>').join('');
   document.body.appendChild(bar);
-  const volta = bar.querySelector('.volta'); let ult = window.scrollY, tm = null, ponto = null, t0 = 0;
-  const mostra = () => { bar.classList.add('on'); clearTimeout(tm); tm = setTimeout(() => bar.classList.remove('on'), 4000); };
   const topo = e => e.getBoundingClientRect().top + window.scrollY;
   const marca = () => {
-    let at = -1; SEC.forEach((x, i) => { const e = x[1](); if (e && e.offsetParent !== null && topo(e) - 60 <= window.scrollY) at = i; });
-    bar.querySelectorAll('a[data-i]').forEach(a => { const e = SEC[+a.dataset.i][1](); a.style.display = e && e.offsetParent !== null ? '' : 'none'; a.classList.toggle('at', +a.dataset.i === at); });
-    if (ponto !== null && Date.now() - t0 > 900 && Math.abs(window.scrollY - ponto) < 60){ ponto = null; volta.style.display = 'none'; }
+    let at = -1; SEC.forEach((x, i) => { const e = x.el(); if (vis(e) && topo(e) - 60 <= window.scrollY) at = i; });
+    let prox = false;
+    bar.querySelectorAll('a[data-i]').forEach(a => { const x = SEC[+a.dataset.i], e = x.el(); a.style.display = vis(e) ? '' : 'none'; if (!vis(e)) return;
+      const es = x.est(); a.classList.toggle('feito', es === 'feito'); a.classList.toggle('velho', es === 'velho');
+      const ehProx = !prox && es !== 'feito'; if (ehProx) prox = true; a.classList.toggle('prox', ehProx && es !== 'velho');
+      a.querySelector('.s').textContent = es === 'feito' ? '✓' : es === 'velho' ? '⚠' : '';
+      a.classList.toggle('at', +a.dataset.i === at); });
   };
-  window.addEventListener('scroll', () => { const y = window.scrollY; if (y < ult - 6 && y > 150) mostra(); else if (y > ult + 6 && ponto === null) bar.classList.remove('on'); ult = y; marca(); }, { passive: true });
+  window.addEventListener('scroll', marca, { passive: true });
   bar.addEventListener('click', ev => { const a = ev.target.closest('a'); if (!a) return; ev.preventDefault();
-    if (a === volta){ if (ponto !== null) window.scrollTo({ top: ponto, behavior: 'smooth' }); return; }
-    const e = SEC[+a.dataset.i][1](); if (e) window.scrollTo({ top: Math.max(0, topo(e) - 36), behavior: 'smooth' }); mostra(); });
-  // atalho (🛠 no card dos achados ou no Resumo): guarda o ponto de saída e mostra a barra com "↩ Voltar"
-  document.addEventListener('click', ev => { if (!ev.target.closest || !ev.target.closest('.lc-atb, .cr-tb, .cr-pn-col svg')) return;
-    ponto = window.scrollY; t0 = Date.now(); volta.style.display = 'inline-block'; setTimeout(mostra, 450); }, true);
-  bar.addEventListener('mouseenter', () => clearTimeout(tm)); bar.addEventListener('mouseleave', () => { tm = setTimeout(() => bar.classList.remove('on'), 4000); });
-  marca();
+    const e = SEC[+a.dataset.i].el(); if (e) window.scrollTo({ top: Math.max(0, topo(e) - 44), behavior: 'smooth' }); });
+  // Saída: Copy&Paste, PDF ou RTF depois da última mudança
+  document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('#btnCopiar, #btnPdf, #btnSalvarRtf, #btnRtf, [data-saida]'); if (b) setTimeout(() => { saidaOk = true; marca(); }, 300); }, true);
+  ['input', 'change'].forEach(t => document.addEventListener(t, ev => { if (ev.target && ev.target.closest && ev.target.closest('#cr-barra-sec')) return; saidaOk = false; }, true));
+  setInterval(marca, 800); marca();
 }
 if (typeof document !== 'undefined'){ const ini = () => { setTimeout(crBarraSecoes, 600); crGerarCores(); setInterval(crGerarCores, 800); crEncadeiaConclusao(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ini); else ini(); }

@@ -1,0 +1,1167 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ECO light — CardioReporter</title>
+<!-- 0.12.30 (item 130): ECO light — arquivo separado da mesma fonte do ECO (montar.js): dicionário dos achados, Templates, Conclusão e montagem do texto
+     copiados do exames/eco.html (@@DE), blocos comuns iguais. RTF com o estado do completo (mesmos ids): abre no light e no completo.
+     Só Templates como ferramenta; medidas só números (sem cor/pílula/frase automática); calculados: SC, volume do AE indexado, FE e volumes (Teichholz),
+     massa e indexados, EPR, E/A e E/e′ médio. -->
+<style>/* ==COMMON:css-light== (0.12.29, item 130: identidade das versões light — cards cinza-azulados, campos calculados em azul, bloco de título integrado) */
+:root{--bege:#eef2f6;--borda:#cfd9e3;--tit:#36506b;--verde:#2f6b4f;--verde2:#e6f0ea;--txt:#2b2b2b;--cinza:#6b6b6b;--calc:#d9eaf5;--calcb:#9cc3d1;--sg:#4a5568}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 Calibri,"Segoe UI",Arial,sans-serif;color:var(--txt);background:#fff}
+.wrap{max-width:880px;margin:0 auto;padding:12px 16px}
+.topo{background:#e6edf4;border:1px solid #c7d5e3;border-left:5px solid var(--sg);border-radius:10px;padding:8px 12px 7px;margin-bottom:12px}
+.topo header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.topo .mh-logo{height:34px;width:auto}
+.nomex{display:inline-flex;align-items:stretch;border:2px solid var(--sg);border-radius:8px;overflow:hidden}
+.nomex .sig{background:var(--sg);color:#fff;padding:2px 8px;font-weight:700}
+.nomex .lt{background:#fff;color:var(--sg);font-weight:700;padding:2px 9px;font-style:italic}
+.topo .ver{margin-left:auto;font-size:12px;color:#2f5d5a;border:1px solid #2f5d5a;border-radius:999px;padding:1px 9px;white-space:nowrap}
+.topo .links button{font:inherit;font-size:13px;color:var(--cinza);background:none;border:0;cursor:pointer;padding:2px 4px}
+.topo .links button:hover{color:var(--tit);text-decoration:underline}
+.topo .faixa{display:flex;gap:6px 10px;align-items:baseline;flex-wrap:wrap;border-top:1px solid #c7d5e3;padding-top:4px;font-size:12.5px;color:var(--tit)}
+.topo .faixa .ir{margin-left:auto;text-align:right}
+.topo .faixa a{color:var(--sg);font-weight:700;text-decoration:none;white-space:nowrap}
+.topo .faixa small{display:block;color:var(--cinza);font-size:11px}
+.card{background:var(--bege);border:1px solid var(--borda);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.card h2{margin:0 0 8px;font-size:15px;text-transform:uppercase;letter-spacing:.3px;color:var(--tit)}
+.acao{background:var(--verde2);border:1px solid #b9d3c3;border-radius:10px;padding:10px 12px;margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.acao.branca{background:#fff;margin-bottom:8px}
+.btn{border:0;border-radius:7px;padding:7px 12px;font:inherit;font-weight:700;cursor:pointer;background:var(--verde);color:#fff}
+.btn.sec{background:#fff;color:var(--verde);border:1px solid var(--verde)}
+.btn:disabled{opacity:.5;cursor:default}
+label{display:block;font-size:12px;color:var(--cinza)}
+input,select,textarea{font:inherit;border:1px solid #c3ccd6;border-radius:6px;padding:5px 7px;background:#fff;width:100%;color:var(--txt)}
+textarea{resize:vertical;min-height:38px}
+select.menu{width:auto;max-width:100%;font-size:13px;align-self:flex-start}
+.acao.branca select.menu{flex:1 1 260px;min-width:0}
+input.auto{background:var(--calc);border-color:var(--calcb)}
+.calc{font-size:10px;color:#1f6f8b;border:1px solid var(--calcb);border-radius:8px;padding:0 4px;margin-left:4px;vertical-align:1px}
+.idl{display:grid;grid-template-columns:120px 120px 120px 130px 80px;gap:8px 10px}
+.idl .ind{grid-column:1/-1}
+@media(max-width:760px){.idl{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}}
+.alerta{margin-top:8px;font-size:12.5px;color:#7a4b00;background:#fff6dc;border:1px solid #e8cf8a;border-radius:7px;padding:5px 9px}
+.ach{display:grid;grid-template-columns:170px 1fr;gap:6px 10px;align-items:start;margin-bottom:10px}
+.ach .t{font-weight:700;font-size:13px;padding-top:6px}
+.ach .c{min-width:0;display:flex;flex-direction:column;gap:5px}
+.med{display:grid;grid-template-columns:max-content;gap:4px}
+.m{display:flex;align-items:center;gap:6px}
+.m span.n{width:178px;font-size:13px}
+.m input{width:84px;text-align:right}
+.m .u{font-size:12px;color:var(--cinza);min-width:34px}
+.saiu{font-size:12px;color:var(--cinza)}
+.saiu a,.saiu button.lk{color:#1f6f8b;background:none;border:0;padding:0;font:inherit;cursor:pointer;text-decoration:underline}
+.folha{background:#fff;border:1px solid #c3ccd6;border-radius:8px;padding:12px 14px;min-height:200px;white-space:pre-wrap;font-family:Calibri,Arial,sans-serif;font-size:15px}
+.folha:focus{outline:2px solid #b9d3c3}
+.folha .cen{display:block;text-align:center}
+.editado{display:none;font-size:12px;color:#8a5a00;margin:4px 0 0}
+.editado.on{display:block}
+footer{font-size:12px;color:var(--cinza);text-align:center;margin:16px 0}
+.cr-toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#23292c;color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;z-index:99999;max-width:92vw;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.cr-ov{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:99998;display:flex;align-items:center;justify-content:center}
+.cr-ov>div{background:#fff;max-width:560px;margin:16px;padding:18px 22px;border-radius:8px;font-size:13px;line-height:1.5;color:#23292c;max-height:88vh;overflow:auto}
+@media(max-width:600px){.ach{grid-template-columns:1fr}.topo .ver{margin-left:0}.topo .faixa .ir{margin-left:0;text-align:left}}
+@media print{.topo,.acao,.card:not(.final),footer{display:none}}
+/* ==/COMMON:css-light== */
+
+.gr{grid-column:1/-1;font-weight:700;font-size:13px;margin-top:6px;color:var(--tit);border-bottom:1px solid var(--borda)}
+.med{grid-template-columns:max-content max-content;gap:4px 40px}
+.m input{width:72px}
+.m select{width:auto;font-size:12px;padding:3px 4px}
+.idl{grid-template-columns:110px 100px 90px 120px 70px 80px 80px 70px}
+.ach .lin{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ach .lin select{flex:1 1 220px;min-width:0;width:auto;font-size:13px}
+.btn.mini{padding:4px 8px;font-size:12px;font-weight:700}
+.btn.mini.ok{background:var(--verde2)}
+.ach textarea{min-height:34px}
+#obs-box .ach{grid-template-columns:1fr;margin:0}#obs-box .t{display:none}
+@media(max-width:600px){.med{grid-template-columns:1fr}}
+</style>
+</head><body>
+<div class="wrap">
+<div id="cr-topo"></div>
+<div id="cr-sessao"></div>
+
+<div class="card" id="cr-ident">
+  <h2>Identificação e informações clínicas</h2>
+  <div class="idl">
+    <div><label for="h-data">Data do exame</label><input id="h-data" placeholder="DD/MM/AAAA" maxlength="10"></div>
+    <div><label for="h-id">ID *</label><input id="h-id"></div>
+    <div><label for="h-nome">Iniciais *</label><input id="h-nome" maxlength="8" placeholder="ex.: JAS"></div>
+    <div><label for="h-sexo">Sexo *</label><select id="h-sexo"><option value="">—</option><option value="M">Masculino</option><option value="F">Feminino</option></select></div>
+    <div><label for="h-idade">Idade *</label><input id="h-idade" inputmode="numeric"></div>
+    <div><label for="h-peso">Peso (kg)</label><input id="h-peso" inputmode="decimal"></div>
+    <div><label for="h-altura">Altura (cm)</label><input id="h-altura" inputmode="decimal"></div>
+    <div><label for="h-sc">SC (m²) <span class="calc">calc</span></label><input id="h-sc" class="auto" readonly tabindex="-1"></div>
+    <div class="ind"><label for="h-info-clinicas">Indicação do exame</label><input id="h-info-clinicas" placeholder="Ex.: avaliação de dispneia"></div>
+  </div>
+  <div id="cr-alerta-id"></div>
+</div>
+
+<div class="acao">
+  <b>Template</b>
+  <select id="tpl" class="menu"><option value="padrao">1. Normal</option><option value="presbicardia">2. Presbicardia</option><option value="ic">3. Insuficiência cardíaca</option><option value="limitado">4. Exame limitado</option></select>
+  <button type="button" class="btn" id="tpl-aplicar">Aplicar</button>
+  <span class="saiu">Preenche os achados e a Conclusão com o texto pronto do Template (você troca pelos menus).</span>
+</div>
+
+<div class="card">
+  <h2>Medidas <span class="saiu" style="text-transform:none;font-weight:400;letter-spacing:0">só números; campos azuis são calculados (digitar por cima vale; apagar volta ao cálculo)</span></h2>
+  <div class="med" id="med"></div>
+  <div id="med-ocultos" hidden></div>
+</div>
+
+<div class="card">
+  <h2>Achados</h2>
+  <div id="achados"></div>
+</div>
+
+<div class="card">
+  <h2>Conclusão</h2>
+  <div class="acao branca">
+    <select id="concl-add" class="menu"></select>
+    <button type="button" class="btn sec" id="concl-limpar">Limpar</button>
+  </div>
+  <textarea id="impressao" rows="4" placeholder="Texto pronto do Template; a lista e o “→ Conclusão” de cada achado acrescentam frases; você edita aqui."></textarea>
+</div>
+
+<div class="card final">
+  <h2>Laudo final</h2>
+  <div class="folha" id="folha"></div>
+  <div class="acao" style="margin:10px 0 0">
+    <button type="button" class="btn" id="lt-copiar">Copy&amp;Paste</button>
+    <button type="button" class="btn sec" id="lt-rtf">Salvar RTF</button>
+    <span class="saiu">Edite direto na folha. Copy&amp;Paste com a formatação do ECO (títulos em negrito, Calibri 12); o RTF abre no light e no completo.</span>
+  </div>
+  <div id="cr-alerta-saida"></div>
+</div>
+
+<footer>CardioReporter por Murilo Foppa ©2026 (cardioreporter@gmail.com) · ECO light · versão em teste, não destinada a uso clínico · veja ⚠ Aviso</footer>
+</div>
+
+<script>
+/* ==COMMON:versao== (idêntico nos 6; H42; 0.0.1: aceita X.Y.Z; 0.10.3: versão gravada no arquivo) */
+// Versão do rodapé: a gravada no arquivo (CR_VERSAO); sem ela (fonte não montada), lida do nome do próprio arquivo, tolerante a sufixos do navegador:
+// "laudo_cac_v0.1.0.html" → "v0.1.0"; "laudo_cac_v0.1.0 (1).html" → "v0.1.0"; nomes antigos: "laudo_cac_v19.html" → "v19"; "laudo_rmc_v22_1.html" → "v22.1".
+// 0.10.3: preenchida pelo montar.js; vale mesmo que o arquivo seja renomeado (ex.: rmc.html no GitHub Pages)
+function versaoDoArquivo(){
+  var CR_VERSAO = '0.12.32';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
+  if (CR_VERSAO.indexOf('@@') < 0) return 'v' + CR_VERSAO;
+  try {
+    var nome = (document.location.pathname || '').split('/').pop() || '';
+    try { nome = decodeURIComponent(nome); } catch (e) {}
+    var m = nome.match(/_v(\d+(?:[._]\d+){0,2})(?![\d])/i);
+    return m ? 'v' + m[1].replace(/_/g, '.') : 'v?';
+  } catch (e) { return 'v?'; }
+}
+/* ==/COMMON:versao== */
+/* ==COMMON:frase== (idêntico nos 7; D16; 0.12.27: estilo das frases na saída) */
+// Uma frase "está presente" em um texto se alguma LINHA, normalizada (normLinha: espaços/pontuação final/caixa), for igual à frase normalizada.
+function frasePresente(texto, frase){
+  var alvo = normLinha(frase); if (!alvo) return false;
+  return String(texto == null ? '' : texto).split('\n').some(function(l){ return normLinha(l) === alvo; });
+}
+// 0.12.27 (itens 122 e 123, Murilo 18/12): na saída (texto final, RTF, Copy&Paste e PDF) a frase não começa com "com" — o sujeito é o título da
+// estrutura, a frase começa com maiúscula ("…anel mitral. Regurgitação leve.") — e não há vírgula antes de "com" ("Volumes normais com disfunção…").
+// Também tira palavra repetida em sequência (item 129). Os campos da tela não mudam: os menus, Templates e regras continuam lendo as frases como estão.
+function crEstiloFrase(t){
+  return String(t == null ? '' : t)
+    .replace(/(^|[.!?][ \t]+)com[ \t]+(\S)/gm, function(m, a, c){ return a + c.toUpperCase(); })
+    .replace(/,[ \t]+com\b/g, ' com')
+    .replace(/(^|[^\p{L}\d])(\p{L}{2,})[ \t]+\2(?![\p{L}\d])/gimu, '$1$2');   // 0.12.27 (item 129): palavra repetida em sequência ("deste deste", "ao ao"); números não
+}
+function crEstiloTexto(t){ return crEstiloFrase(t); }
+// PDF (prévia e impressão): o mesmo estilo nos textos já montados, sem mexer no HTML de cada exame.
+(function(){
+  function trata(root){ var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n; while ((n = w.nextNode())){ var t = crEstiloFrase(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t; } }
+  function liga(){ ['printView', 'pdfPreview', 'pdfSheet'].forEach(function(id){ var e = document.getElementById(id); if (!e || e.__crEstilo) return; e.__crEstilo = 1;
+    new MutationObserver(function(){ trata(e); }).observe(e, { childList: true, subtree: true }); trata(e); }); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', liga); else liga();
+})();
+/* ==/COMMON:frase== */
+
+var AVISO_USO_HTML = '<b style="font-size:15px">Aviso de uso — CardioReporter</b>' +
+    '<p style="margin:8px 0"><b>Versão em teste, não destinada a uso clínico.</b> O CardioReporter é uma ferramenta de apoio à redação de laudos de exames de imagem cardiovascular. Não é um dispositivo médico certificado e não substitui a avaliação do médico.</p><ul style="margin:6px 0 8px 18px;padding:0">' +
+    '<li>As frases, classificações e conclusões são sugestões geradas a partir dos dados digitados. O médico que assina o laudo é responsável por revisar, editar e validar todo o conteúdo.</li>' +
+    '<li>Os valores de referência e pontos de corte seguem diretrizes publicadas, citadas nas Referências técnicas, e devem ser conferidos pelo usuário.</li>' +
+    '<li>Os dados do paciente ficam neste computador, no navegador, e não são enviados pela internet. Em computadores compartilhados, use o modo sem rastro.</li>' +
+    '<li>Fornecido no estado em que se encontra ("as is"), sem garantia de qualquer tipo, expressa ou implícita, inclusive de funcionamento, exatidão ou adequação a um uso específico.</li>' +
+    '<li>O autor não tem obrigação de prestar suporte, manutenção, correções ou atualizações, e pode alterar ou descontinuar o CardioReporter a qualquer momento, sem aviso.</li>' +
+    '<li>O autor não se responsabiliza por danos decorrentes do uso; o uso é de responsabilidade do usuário.</li>' +
+    '<li>Desenvolvido por Murilo Foppa, com implementação assistida por inteligência artificial (Claude, Anthropic), sob especificação e validação do autor.</li>' +
+    '<li>©2026 Murilo Foppa. Cópia, redistribuição ou modificação só com permissão do autor. Contato: cardioreporter@gmail.com</li></ul>';
+function val(id){ var e = document.getElementById(id); return e ? String(e.value == null ? '' : e.value).trim() : ''; }
+function num(id){ var s = val(id).replace(',', '.'); if (s === '') return null; var n = parseFloat(s); return isFinite(n) ? n : null; }
+function normLinha(s){ return String(s==null?'':s).toLowerCase().replace(/\s+/g,' ').replace(/[.\s]+$/,'').trim(); }
+function outNum(v){ var s=String(v==null?'':v).trim(); return /^-?\d+\.\d+$/.test(s) ? s.replace('.',',') : s; }
+function fmtBR(n, d){
+if (n==null || n==='') return '';
+var x = Number(n); if (isNaN(x)) return '';
+return (d==null ? String(x) : x.toFixed(d)).replace('.',',');
+}
+function anosTexto(s){ s = String(s == null ? '' : s); return s + (/^\s*1(?:[.,]0+)?\s*$/.test(s) ? ' ano' : ' anos'); }
+/* ==COMMON:light== (0.12.29, item 130: motor das versões light — cabeçalho, sessão de um laudo só, alertas de identificação, folha do laudo final, Copy&Paste, RTF e ponte para o completo) */
+// O exame light declara CRLight.iniciar(cfg):
+//   { ex:'cac', nome:'CAC', faixa:'texto da faixa "Versão light — …"', campos:[ids que vão para o estado], texto():texto automático do laudo,
+//     negrito:[linhas em negrito], centro:[linhas centralizadas], flags():flags extras do estado (as do completo), aplicar(flags), limpar(), calcular() }
+// O estado do RTF é o do completo: {\*\crstate <base64 de {cr:1, exame, versao, dados:{v:1, quando, campos, flags}}>} — o RTF abre nos dois.
+// "Abrir no <EX> completo ↗": grava o laudo na lista do completo (laudo-<ex>-draft:r:<id>) e abre o completo da mesma pasta já no Retomar.
+var CRLight = (function(){
+  var CFG = null, EX = '', SG = '', CUSTOM = false, TXT = '', K = '', PADRAO = {}, T_SAVE = 0, EXTRA = {};   // EXTRA: campos do completo que o light não tem (voltam iguais no RTF)
+  function $(id){ return document.getElementById(id); }
+  function esc(t){ return String(t == null ? '' : t).replace(/[&<>"]/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function g(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function s(k, v){ try{ localStorage.setItem(k, v); return true; }catch(e){ return false; } }
+  function d(k){ try{ localStorage.removeItem(k); }catch(e){} }
+  function toast(m, ms){ var t = document.createElement('div'); t.className = 'cr-toast'; t.textContent = m; document.body.appendChild(t); setTimeout(function(){ t.remove(); }, ms || 3500); }
+  function janela(html){
+    var o = document.createElement('div'); o.className = 'cr-ov';
+    o.innerHTML = '<div role="dialog">' + html + '<p style="margin:12px 0 0"><button type="button" class="btn sec" data-fechar>Fechar</button></p></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click', function(ev){ if (ev.target === o || ev.target.hasAttribute('data-fechar')) o.remove(); });
+  }
+  function versao(){ return (typeof versaoDoArquivo === 'function' ? versaoDoArquivo() : '').replace(/^v/, ''); }
+  function hoje(){ var h = new Date(); return ('0' + h.getDate()).slice(-2) + '/' + ('0' + (h.getMonth() + 1)).slice(-2) + '/' + h.getFullYear(); }
+  function val(id){ var e = $(id); return e ? String(e.value == null ? '' : e.value).trim() : ''; }
+  function poe(e, v){ if (e.type === 'checkbox') e.checked = v === true; else e.value = v == null ? '' : v; }   // caixas de marcar (ex.: calculadora de medicações do STR) guardam true/false
+
+  // ---- cabeçalho: logo, "SIG light", versão, Aviso e Referências; faixa "Versão light" com a ponte para o completo ----
+  function topo(){
+    var t = $('cr-topo'); if (!t) return;
+    t.className = 'topo';
+    t.innerHTML = '<header><img alt="CardioReporter" class="mh-logo">' +   // o COMMON:logo (depois deste script) põe a imagem
+      '<span class="nomex"><span class="sig">' + esc(SG) + '</span><span class="lt">light</span></span>' +
+      (versao() ? '<span class="ver" title="Versão do CardioReporter">versão ' + esc(versao()) + '</span>' : '') +
+      '<span class="links"><button type="button" id="lt-aviso" title="Aviso de uso: limitações, responsabilidade, privacidade e direitos">⚠ Aviso</button>' +
+      '<button type="button" id="lt-ref" title="Referência técnica deste exame: pontos de corte e diretrizes">📚 Referências</button></span></header>' +
+      '<div class="faixa"><span><b>Versão light</b> — ' + CFG.faixa + '</span><span class="ir"><a href="#" id="lt-ponte">Abrir no ' + esc(SG) + ' completo ↗</a>' +
+      '<small>funciona quando o ' + esc(SG) + ' completo está na mesma pasta</small></span></div>';
+    $('lt-aviso').addEventListener('click', aviso);
+    $('lt-ref').addEventListener('click', function(){ window.open('referencia_tecnica_' + EX + '.html', '_blank', 'noopener'); });
+    $('lt-ponte').addEventListener('click', function(ev){ ev.preventDefault(); ponte(); });
+  }
+  function aviso(){
+    var h = (typeof AVISO_USO_HTML === 'string' ? AVISO_USO_HTML : '<b>Aviso de uso — CardioReporter</b>')
+      .replace(/ Em computadores compartilhados, use o modo sem rastro\./, ' A versão light guarda neste navegador só o laudo aberto (para “Retomar último”) e o apaga no “Novo laudo”.');
+    janela(h + '<p style="margin:8px 0;font-size:11.5px;color:#5b6367">' + esc(SG) + ' light · versão ' + esc(versao()) + '</p>');
+  }
+
+  // ---- sessão: um laudo só (o último), sem lista ----
+  function barra(){
+    var b = $('cr-sessao'); if (!b) return;
+    b.className = 'acao';
+    b.innerHTML = '<button type="button" class="btn" id="lt-novo">Novo laudo</button>' +
+      '<button type="button" class="btn sec" id="lt-abrir">Abrir RTF…</button><input type="file" id="lt-arq" accept=".rtf,application/rtf,text/rtf" hidden>' +
+      '<button type="button" class="btn sec" id="lt-retomar">Retomar último</button>' +
+      '<span class="saiu" id="lt-ultimo">Rascunho automático só do último laudo.</span>';
+    $('lt-novo').addEventListener('click', function(){ if (preenchido() && !confirm('Novo laudo: limpa tudo (identificação, medidas, achados e Conclusão) e apaga o rascunho deste navegador.')) return; novo(); });
+    $('lt-abrir').addEventListener('click', function(){ $('lt-arq').click(); });
+    $('lt-arq').addEventListener('change', function(){ var f = this.files && this.files[0]; this.value = ''; if (f) abrirArquivo(f); });
+    $('lt-retomar').addEventListener('click', retomarUltimo);
+    rotuloUltimo();
+  }
+  function rotuloUltimo(){
+    var e = $('lt-ultimo'), o = ultimo(); if (!e) return;
+    e.textContent = o ? 'Último laudo guardado: ' + [o.dados.campos['h-nome'], o.dados.campos['h-id']].filter(Boolean).join(' · ') + (o.dados.quando ? ' (' + o.dados.quando + ')' : '') : 'Rascunho automático só do último laudo.';
+  }
+  function ultimo(){ try{ var o = JSON.parse(g(K) || 'null'); return o && o.dados && o.dados.campos ? o : null; }catch(e){ return null; } }
+  // cfg.naoConta: campos montados sozinhos (não dizem que há laudo)
+  function preenchido(){ return CFG.campos.some(function(id){ var e = $(id); if (!e || id === 'h-data' || (CFG.naoConta || []).indexOf(id) >= 0) return false; if (e.type === 'checkbox') return e.checked !== !!PADRAO[id]; return val(id) !== String(PADRAO[id] == null ? '' : PADRAO[id]).trim(); }) || CUSTOM; }
+  function guardar(){ clearTimeout(T_SAVE); T_SAVE = setTimeout(function(){ if (preenchido()){ s(K, JSON.stringify({ t: Date.now(), dados: coletar() })); rotuloUltimo(); } }, 500); }
+  function retomarUltimo(){
+    var o = ultimo(); if (!o){ toast('Não há laudo guardado neste navegador.'); return; }
+    if (preenchido() && !confirm('Retomar o último laudo guardado? O que está na tela agora é substituído.')) return;
+    aplicar(o.dados); toast('Último laudo retomado. Confira a identificação.');
+  }
+  function novo(){
+    CFG.campos.forEach(function(id){ var e = $(id); if (e) poe(e, PADRAO[id]); });
+    if ($('h-data')) $('h-data').value = hoje();
+    CUSTOM = false; TXT = ''; EXTRA = {};
+    if (CFG.limpar) CFG.limpar();
+    d(K); rotuloUltimo(); atualizar(true);
+  }
+
+  // ---- estado (formato do completo) ----
+  function coletar(){
+    var campos = Object.assign({}, EXTRA);
+    CFG.campos.forEach(function(id){ var e = $(id); if (e) campos[id] = e.type === 'checkbox' ? e.checked : e.value; });
+    var fl = Object.assign({}, CFG.flags ? CFG.flags() : {}, { finalCustom: CUSTOM, finalText: CUSTOM ? TXT : null, finalBase: null, conclBase: null, light: true });
+    return Object.assign({ v: 1, quando: new Date().toLocaleString('pt-BR'), campos: campos, flags: fl }, CFG.dados ? CFG.dados() : {});   // cfg.dados(): partes do estado fora de campos/flags (ex.: CTC: modo e diagrama)
+  }
+  function aplicar(dados){
+    var c = (dados && dados.campos) || {}, f = (dados && dados.flags) || {};
+    EXTRA = {}; Object.keys(c).forEach(function(id){ if (CFG.campos.indexOf(id) < 0 && id !== 'finalText') EXTRA[id] = c[id]; });
+    CFG.campos.forEach(function(id){
+      var e = $(id); if (!e) return;
+      var v = Object.prototype.hasOwnProperty.call(c, id) ? c[id] : (PADRAO[id] == null ? '' : PADRAO[id]);
+      if (e.type === 'checkbox') e.checked = v === true || v === 'true'; else if (e.tagName === 'SELECT'){ e.value = v; if (e.value !== v) e.value = PADRAO[id] || ''; } else e.value = v == null ? '' : v;
+    });
+    CUSTOM = !!f.finalCustom && typeof f.finalText === 'string';
+    TXT = CUSTOM ? String(f.finalText).replace(/^\s*Arquivo:[^\n]*\n\s*/, '') : '';
+    if (CFG.aplicar) CFG.aplicar(f, dados || {});
+    atualizar(true);
+  }
+
+  // ---- laudo final ----
+  function auto(){ var t = CFG.texto(); return typeof crEstiloTexto === 'function' ? crEstiloTexto(t) : t; }
+  function texto(){ return CUSTOM ? TXT : auto(); }
+  var NEG = null, CEN = null;
+  function neg(x){ return NEG.has(x) || CEN.has(x) || !!(CFG.ehNegrito && CFG.ehNegrito(x)); }   // cfg.ehNegrito(linha): regra própria do exame (ECO: títulos dos achados com ":")
+  // linha centralizada = bloco: as quebras dela vêm do próprio bloco (sem "\n" encostado), para o innerText da folha voltar igual ao texto
+  function htmlFolha(t){
+    var L = String(t).split('\n'), out = '';
+    L.forEach(function(l, i){ var x = l.trim(), c = CEN.has(x), h = esc(l); if (neg(x)) h = '<b>' + h + '</b>';
+      if (i > 0 && !c && !CEN.has(L[i - 1].trim())) out += '\n'; out += c ? '<span class="cen">' + h + '</span>' : h; });
+    return out;
+  }
+  function htmlColar(t){
+    return '<span style="font-family:Calibri,Arial,sans-serif;font-size:12pt;">' + String(t).split('\n').map(function(l){ var x = l.trim(), h = esc(l); if (neg(x)) h = '<b>' + h + '</b>'; return CEN.has(x) ? '<span style="display:block;text-align:center;">' + h + '</span>' : h; }).join('<br>') + '</span>';
+  }
+  function lerFolha(){ var f = $('folha'); return String(f.innerText || '').replace(/\u00a0/g, ' ').replace(/\r/g, '').replace(/\n+$/, ''); }
+  function atualizar(semGuardar){
+    if (CFG.calcular) CFG.calcular();
+    var f = $('folha'); if (f && !CUSTOM && document.activeElement !== f) f.innerHTML = htmlFolha(auto());
+    if (f && CUSTOM && f.__txt !== TXT){ f.innerHTML = htmlFolha(TXT); f.__txt = TXT; }
+    var ed = $('lt-editado'); if (ed) ed.classList.toggle('on', CUSTOM);
+    if (!semGuardar) guardar(); else if (preenchido()) guardar();
+  }
+  function folha(){
+    var f = $('folha'); if (!f) return;
+    f.setAttribute('contenteditable', 'true'); f.setAttribute('spellcheck', 'true');
+    f.addEventListener('input', function(){ CUSTOM = true; TXT = lerFolha(); f.__txt = TXT; var ed = $('lt-editado'); if (ed) ed.classList.add('on'); guardar(); });
+    f.addEventListener('paste', function(ev){ var t = ev.clipboardData && ev.clipboardData.getData('text/plain'); if (t == null) return; ev.preventDefault(); document.execCommand('insertText', false, t); });
+    var ed = document.createElement('div'); ed.className = 'editado'; ed.id = 'lt-editado';
+    ed.innerHTML = 'Laudo final editado à mão: os campos acima não mudam mais este texto. <button type="button" class="lk" id="lt-volta" style="color:#1f6f8b;background:none;border:0;padding:0;font:inherit;cursor:pointer;text-decoration:underline">Voltar ao texto automático</button>';
+    f.parentNode.insertBefore(ed, f.nextSibling);
+    $('lt-volta').addEventListener('click', function(){ if (!confirm('Voltar ao texto automático? As edições feitas na folha se perdem.')) return; CUSTOM = false; TXT = ''; f.__txt = ''; f.innerHTML = htmlFolha(auto()); atualizar(); });
+  }
+
+  // ---- saída: conferência, Copy&Paste, RTF ----
+  function slug(t){ return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '').toUpperCase(); }
+  function dataArq(){ var m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(val('h-data')); if (m) return m[3] + ('0' + m[2]).slice(-2) + ('0' + m[1]).slice(-2); var h = new Date(); return h.getFullYear() + ('0' + (h.getMonth() + 1)).slice(-2) + ('0' + h.getDate()).slice(-2); }
+  function nomeArquivo(){ return [SG, dataArq(), slug(val('h-id')) || 'SEMID', slug(val('h-nome')) || 'SEMNOME', slug(val('h-sexo')) || 'S', slug(val('h-idade')) || 'SI'].join('_') + '.rtf'; }
+  function confere(){
+    var falta = [['h-id', 'ID'], ['h-nome', 'iniciais'], ['h-sexo', 'sexo'], ['h-idade', 'idade']].filter(function(p){ return $(p[0]) && !val(p[0]); }).map(function(p){ return p[1]; });
+    if (falta.length && !confirm('Identificação incompleta (falta ' + falta.join(', ') + '). Continuar assim mesmo?')) return false;
+    if (/\[[^\]\n]*\/[^\]\n]*\]|_\./.test(texto()) && !confirm('O laudo ainda tem lacunas para preencher ([opção/opção] ou "_"). Continuar assim mesmo?')) return false;
+    return true;
+  }
+  async function copiar(){
+    if (!confere()) return;
+    var t = texto(), h = htmlColar(t), ok = false;
+    try{ await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([h], { type: 'text/html' }), 'text/plain': new Blob([t], { type: 'text/plain' }) })]); ok = true; }catch(e){}
+    if (!ok){
+      var div = document.createElement('div'); div.innerHTML = h; div.style.cssText = 'position:fixed;left:-9999px;top:0'; document.body.appendChild(div);
+      var r = document.createRange(); r.selectNodeContents(div); var sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      try{ ok = document.execCommand('copy'); }catch(e){} sel.removeAllRanges(); div.remove();
+    }
+    toast(ok ? 'Copiado (títulos em negrito, Calibri 12). Confira o paciente antes de colar: ' + [val('h-id'), val('h-nome'), val('h-sexo'), val('h-idade') ? val('h-idade') + ' anos' : ''].filter(Boolean).join(' · ') : 'Não foi possível copiar: selecione o texto da folha e use Ctrl+C.', 7000);
+  }
+  function rtfTexto(t){ return t.replace(/[\\{}]/g, function(c){ return '\\' + c; }).replace(/[^\x00-\x7F]/g, function(c){ return '\\u' + c.charCodeAt(0) + '?'; }); }
+  function b64de(txt){ return btoa(unescape(encodeURIComponent(txt))); }
+  function b64para(b){ return decodeURIComponent(escape(atob(b))); }
+  function rtf(){
+    var corpo = texto().split('\n').map(function(l){ var x = l.trim(), ng = neg(x), c = rtfTexto(l || ' ');
+      return (CEN.has(x) ? '\\qc' : '\\ql') + ' ' + (ng ? '\\b ' + c + '\\b0' : c) + '\\par'; }).join('\n');
+    var est = b64de(JSON.stringify({ cr: 1, exame: EX, versao: 'v' + versao(), dados: coletar() }));
+    return '{\\rtf1\\ansi\\ansicpg1252\\deff0{\\fonttbl{\\f0 Calibri;}}\\f0\\fs24\n{\\*\\crstate ' + est + '}\n' + corpo + '\n}';
+  }
+  function salvarRtf(){
+    if (!confere()) return;
+    var nome = nomeArquivo(), b = new Blob([rtf()], { type: 'application/rtf' }), a = document.createElement('a');
+    a.href = URL.createObjectURL(b); a.download = nome; document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    toast('RTF salvo: ' + nome + ' (abre no light e no completo).', 6000);
+  }
+  function lerEstado(txt){
+    var m = /\{\\\*\\crstate\s+([A-Za-z0-9+\/=]+)\}/.exec(txt); if (!m) return null;
+    try{ var o = JSON.parse(b64para(m[1])); return o && o.dados && o.dados.campos ? o : null; }catch(e){ return null; }
+  }
+  function abrirArquivo(f){
+    var rd = new FileReader();
+    rd.onload = function(){
+      var est = lerEstado(String(rd.result || ''));
+      if (!est){ toast('Este arquivo não tem o estado do CardioReporter: abra um RTF salvo pelo ' + SG + ' (light ou completo).', 6000); return; }
+      if (est.exame && est.exame !== EX){ toast('Este RTF é um laudo de ' + String(est.exame).toUpperCase() + ', não de ' + SG + '.', 6000); return; }
+      if (preenchido() && !confirm('Abrir ' + f.name + '? O que está na tela agora é substituído.')) return;
+      aplicar(est.dados); toast('Laudo aberto de ' + f.name + '. Confira a identificação.', 5000);
+    };
+    rd.readAsText(f);
+  }
+
+  // ---- ponte light → completo (mesma pasta): item na lista do completo + abertura já no Retomar ----
+  function urlCompleto(){
+    var p = String(location.href).split('#')[0].split('?')[0], i = p.lastIndexOf('/'), dir = p.slice(0, i + 1), arq = decodeURIComponent(p.slice(i + 1));
+    var n = arq.replace(/_light(?=_v|\.html|\s|\()/i, '');
+    if (n !== arq) return dir + encodeURIComponent(n).replace(/%2F/g, '/');
+    return g('cardioreporter-url-' + EX) || (dir + EX + '.html');
+  }
+  function ponte(){
+    var dados = coletar(), c = dados.campos;
+    var id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    var it = { v: 3, id: id, criado: Date.now(), ts: Date.now(), quando: dados.quando, nome: c['h-nome'] || '', rid: c['h-id'] || '', sexo: c['h-sexo'] || '', idade: c['h-idade'] || '',
+      status: 'rascunho', snap: '', hash: '', salvoHash: '', texto: '', arquivo: '', copiado: false, lacunas: false, pendManual: false, wip: '', lixo: false, origem: 'light', dados: dados };
+    if (!s('laudo-' + EX + '-draft:r:' + id, JSON.stringify(it))){ toast('Não foi possível passar o laudo (armazenamento do navegador bloqueado). Use Salvar RTF e abra o RTF no completo.', 7000); return; }
+    var w = window.open(urlCompleto() + '#retomar=' + encodeURIComponent(id), '_blank');
+    toast(w ? 'Abrindo no ' + SG + ' completo (confirme “Retomar” lá).' : 'O navegador bloqueou a nova aba: permita pop-ups ou use Salvar RTF.', 6000);
+  }
+
+  // ---- utilidades para os exames ----
+  function addLinha(alvo, frase, sep){ var t = $(alvo); if (!t || !frase) return; var v = t.value.replace(/\s+$/, ''); t.value = v ? v + (sep == null ? '\n' : sep) + frase : frase; t.dispatchEvent(new Event('input', { bubbles: true })); }
+  function menu(sel, opcoes, rotulo){ var e = typeof sel === 'string' ? $(sel) : sel; e.innerHTML = '<option value="">' + esc(rotulo || 'Selecionar ▾') + '</option>' + opcoes.map(function(o){ return '<option>' + esc(o) + '</option>'; }).join(''); }
+
+  function iniciar(cfg){
+    CFG = cfg; EX = cfg.ex; SG = cfg.nome || EX.toUpperCase(); K = 'crlight-' + EX + '-ultimo';
+    NEG = new Set(cfg.negrito || []); CEN = new Set(cfg.centro || []);
+    cfg.campos.forEach(function(id){ var e = $(id); if (!e) return; PADRAO[id] = e.type === 'checkbox' ? e.defaultChecked : e.tagName === 'SELECT' ? ([].filter.call(e.options, function(o){ return o.defaultSelected; })[0] || e.options[0] || { value: '' }).value : e.defaultValue != null ? e.defaultValue : ''; });
+    Object.keys(cfg.padrao || {}).forEach(function(id){ PADRAO[id] = cfg.padrao[id]; var e = $(id); if (e && !e.value) e.value = cfg.padrao[id]; });   // texto inicial (ex.: Técnica padrão) não conta como preenchido
+    if ($('h-data') && !$('h-data').value) $('h-data').value = hoje();
+    topo(); barra(); folha();
+    var aId = $('cr-alerta-id'); if (aId){ aId.className = 'alerta'; aId.textContent = '⚠ Confira se ID, iniciais, sexo e idade são do paciente do exame aberto no aparelho ou no PACS. A versão light não confere a identificação automaticamente.'; }
+    var aS = $('cr-alerta-saida'); if (aS){ aS.className = 'alerta'; aS.textContent = '⚠ Antes de colar, confira se as imagens que você leu, este laudo e o exame aberto no PACS são do mesmo paciente (ID, nome, sexo e idade).'; }
+    if ($('lt-copiar')) $('lt-copiar').addEventListener('click', copiar);
+    if ($('lt-rtf')) $('lt-rtf').addEventListener('click', salvarRtf);
+    document.addEventListener('keydown', function(ev){ if ((ev.ctrlKey || ev.metaKey) && !ev.shiftKey && (ev.key === 's' || ev.key === 'S')){ ev.preventDefault(); salvarRtf(); } });
+    var w = document.querySelector('.wrap') || document.body;
+    w.addEventListener('input', function(ev){ if (ev.target && ev.target.id === 'folha') return; atualizar(); });
+    w.addEventListener('change', function(ev){ if (ev.target && (ev.target.id === 'folha' || ev.target.id === 'lt-arq')) return; atualizar(); });
+    atualizar(true);
+  }
+  return { iniciar: iniciar, atualizar: atualizar, texto: texto, auto: auto, coletar: coletar, aplicar: aplicar, rtf: rtf, nomeArquivo: nomeArquivo, lerEstado: lerEstado,
+    urlCompleto: urlCompleto, ponte: ponte, novo: novo, addLinha: addLinha, menu: menu, val: val, custom: function(){ return CUSTOM; }, toast: toast };
+})();
+try{ window.CRLight = CRLight; }catch(e){}
+/* ==/COMMON:light== */
+
+(function(){
+  // ---- dicionário, Templates e montagem do texto do ECO completo (copiados pelo montar.js: uma correção lá vale aqui) ----
+  var OBSERVACOES = { id:"obs", title:"Observações", options:[
+  "Exame de boa qualidade técnica.",
+  "Exame de regular qualidade técnica.",
+  "Exame realizado em caráter de urgência.",
+  "Janela acústica limitada, afetando a avaliação cardíaca.",
+  "Paciente em condições clínicas desfavoráveis durante o exame.",
+  "Paciente em ventilação mecânica com uso de drogas vasoativas.",
+  "Fibrilação atrial durante o exame, podendo diminuir a acurácia das medidas morfofuncionais."
+]};
+
+var ACHADOS = [
+  { id:"ve", title:"Ventrículo Esquerdo", semPadrao:true, options:[
+    "Diâmetros e espessuras parietais normais.",
+    "Dilatado com espessuras normais/aumentadas.",
+    "Função sistólica global e segmentar preservadas.",
+    "com dissincronia septal por distúrbio de condução.",
+    "com hipocinesia difusa e disfunção sistólica leve/moderada/grave",
+    "com disfunção sistólica subclínica/incipiente e fração de ejeção preservada/limítrofe.",
+    "com acinesia dos segmentos ....",
+    "Hipocinesia difusa com disfunção sistólica leve/moderada/grave.",
+    "Disfunção sistólica global leve/moderada/grave por alteração da contratilidade segmentar.",
+    "Função diastólica normal.",
+    "Disfunção diastólica grau 1.",
+    "Disfunção diastólica grau 2 e aumento da pressão de enchimento.",
+    "Quantificação da função diastólica limitada/inacurada por arritmia/doença valvar/calcificação do anel mitral.",
+    "Função diastólica não avaliável por fusão de ondas.",
+    "Presença de parâmetros secundários relacionados à disfunção diastólica (inversão da relação E/A com manobra de Valsalva; strain atrial reduzido; fluxo venoso pulmonar com aumento do componente de enchimento diastólico; onda L mitral; abertura tardia da válvula mitral; TRIV alterado).",
+    "Padrão hemodinâmico de baixo débito (volume ejetivo=_ mL; índice cardíaco=_ l/min/m²).",
+    "Presença de obstrução dinâmica em via de saída com gradiente de _ mmHg em repouso, que passa a _ mmHg após manobra de Valsalva."
+  ], defaultIdx:[0,2,9] },
+  { id:"vd", title:"Ventrículo Direito", semPadrao:true, defaultIdx:[0], options:[
+    "Dimensões normais e função sistólica preservada.",
+    "Dilatado com parâmetros de função sistólica preservados.",
+    "Dilatado com disfunção sistólica leve/moderada/grave.",
+    "Dilatado e hipertrófico com retificação/movimento anômalo do septo interventricular. Aspecto morfofuncional sugestivo de cor pulmonale [agudo/crônico].",
+    "com colabamento diastólico parcial e movimento paradoxal do septo interventricular, aspecto morfofuncional sugestivo de tamponamento cardíaco."
+  ]},
+  { id:"ae", title:"Átrio Esquerdo", semPadrao:true, defaultIdx:[0], options:[
+    "Dimensões normais.",
+    "Levemente aumentado",
+    "Aumentado.",
+    "com presença de contraste espontâneo.",
+    "com veias pulmonares esquerdas e direitas identificadas."
+  ]},
+  { id:"ad", title:"Átrio Direito", semPadrao:true, defaultIdx:[0], options:[
+    "Dimensões normais.",
+    "com dimensões aumentadas (volume: _ mL/m²; normal H<32 mL/m² - M<27 mL/m²)."
+  ]},
+  { id:"siv", title:"Septo Interventricular", semPadrao:true, options:[
+    "Morfologia e dinâmica normais.",
+    "com aumento da espessura do septo basal (_ mm) e alteração da angulação aorto-septal (septo sigmóide do idoso).",
+    "com hipertrofia septal assimétrica.",
+    "com contração septal anômala por alteração da ativação elétrica do septo.",
+    "com dissincronia septal por distúrbio de condução (\u201Cseptal flash + apical rocking\u201D).",
+    "Retificado.",
+    "com movimento paradoxal e variação respiratória.",
+    "com movimento septal anômalo (pós-operatório de cirurgia cardíaca)."
+  ]},
+  { id:"sia", title:"Septo Interatrial", semPadrao:true, options:[
+    "Morfologia e mobilidade usuais.",
+    "Íntegro ao exame bidimensional e Doppler colorido.",
+    "com aneurisma.",
+    "com mobilidade aumentada, sem preencher critérios diagnósticos para aneurisma.",
+    "Íntegro, sem shunts com teste de soro aerado em veia periférica.",
+    "com janela oval tuneliforme (septal pouch), com largura de _ mm e extensão de _ mm.",
+    "com comunicação entre o átrio esquerdo/direito ao color Doppler.",
+    "com presença de dispositivo protético oclusor (prótese _) adequadamente posicionado na região da fossa ovalis, sem interferência com estruturas adjacentes e sem evidência de shunt residual ao Doppler colorido.",
+    "com aumento de espessura, poupando a região da fossa ovalis, compatível com infiltração lipomatosa.",
+    "Pesquisa com soro aerado em via periférica: passagem tardia de soro aerado para o átrio esquerdo através das veias pulmonares, sugestivo de shunt pulmonar.",
+    "Pesquisa com soro aerado em via periférica: passagem precoce através da janela oval em [pequena/grande] quantidade (>30 microbolhas), sensibilizado com [aumento da pressão intra-abdominal/Manobra de Valsalva/\"sniff\"] e shunt Grau [I/II/III/IV]."
+  ]},
+  { id:"vao", title:"Válvula Aórtica", options:[
+    "Aspectos morfológicos e funcionais normais.",
+    "com degeneração fibrocálcica e espessamento das cúspides, sem redução da abertura.",
+    "com degeneração fibrocálcica, espessamento das cúspides e redução da mobilidade, sem estenose hemodinamicamente significativa (velocidade sistólica máxima <2,3 m/s).",
+    "com abertura excêntrica, funcionalmente bicúspide, com fusão das cúspides não-coronariana e coronariana direita/coronariana esquerda.",
+    "Calcificada com mobilidade reduzida e estenose [leve/moderada/grave/\"low-flow low-gradient\"] (velocidade máxima: _ m/s; gradientes máximo/médio: _/_ mmHg; relação VTI VSVE/VAo: _). Área estimada em _ cm², considerando diâmetro de VSVE=_ mm e volume ejetivo de _ mL/m².",
+    "com avaliação integrada dos aspectos morfológicos e critérios quantitativos sugerindo repercussão hemodinamicamente grave / sem definição da repercussão hemodinâmica da gravidade.",
+    "com regurgitação aórtica mínima/leve.",
+    "com regurgitação aórtica moderada/grave e fluxo diastólico reverso na aorta torácica/abdominal (vena contracta: _ mm; orifício regurgitante (ORE): _ mm²; volume regurgitante: _ mL; velocidade final do fluxo reverso em aorta torácica descendente: _ cm/s; proporção da largura do jato em relação à VSVE: _%).",
+    "com lesão valvar mista, componente estenótico moderado e regurgitação moderada (velocidade sistólica máxima > 4 m/s, sugerindo hiperfluxo e repercussão hemodinâmica grave).",
+    "com prótese biológica/mecânica normofuncionante.",
+    "com prótese biológica/mecânica espessada, redução de mobilidade e perfil hemodinâmico sugestivo de hiperfluxo/mismatch/disfunção protética (velocidade máxima: _ m/s; gradientes máximo/médio: _/_ mmHg; relação VTI VSVE/VAo [DVI]: _). Área estimada em _ cm² ou _ cm²/m². Relação TA/TE: _/_ ms = _.",
+    "com endoprótese valvar aórtica (TAVI) balão-expansível/autoexpansível normoposicionada.",
+    "com regurgitação paravalvar/central mínima/leve/moderada com origem em topografia de seio não-coronariano direito/esquerdo, ocupando _% da circunferência do anel protético e fluxo sistólico sem gradiente significativo (gradiente máximo = _ mmHg).",
+    "com espessamento nodular ecogênico no bordo da cúspide _, de aproximadamente _ mm, sugestivo de fibroelastoma ou sequela de endocardite prévia/Nódulos de Arancio/Excrescências de Lambl."
+  ]},
+  { id:"vmi", title:"Válvula Mitral", options:[
+    "Aspectos morfológicos normais.",
+    "com regurgitação mínima.",
+    "com regurgitação leve.",
+    "com degeneração fibrocálcica leve do anel mitral posterior.",
+    "com degeneração fibrocálcica, espessamento dos folhetos mitrais e marcado acometimento do anel mitral.",
+    "com degeneração mixomatosa, espessamento e redundância dos folhetos.",
+    "com dilatação do anel.",
+    "com folhetos espessados / morfologia normal e movimento sistólico dos folhetos [folheto anterior/posterior] em direção ao átrio.",
+    "com morfologia normal e discreto movimento sistólico dos folhetos em direção ao átrio, que não preenche critérios para prolapso mitral.",
+    "com alongamento do aparato subvalvar mitral e movimento sistólico anterior, sem obstrução dinâmica da via de saída em repouso.",
+    "com movimento sistólico anterior do folheto anterior e obstrução dinâmica holo/telessistólica da via de saída, gradiente máximo de _ mmHg.",
+    "com regurgitação primária/funcional/funcional isquêmica/atrial [leve/moderado/grave] e jato [central/excêntrico] (vena contracta: _ mm; orifício regurgitante (ORE): _ mm²; volume regurgitante: _ mL; fluxo sistólico reverso nas veias pulmonares).",
+    "com aspecto reumático, hipocinesia do folheto posterior e abertura em cúpula do folheto anterior. Escore total de Block-Wilkins: 4-16 (espessamento dos bordos/comissuras: 1-4; calcificação: 1-4; acometimento do aparato subvalvar: 1-4; redução da mobilidade dos folhetos: 1-4).",
+    "com estenose [leve/moderada/grave] (gradientes máximo/médio: _/_ mmHg; área estimada em _ cm² por PHT e _ cm² por continuidade).",
+    "com extensa calcificação do anel mitral e dos folhetos, mobilidade reduzida e restrição do fluxo diastólico (área por continuidade <1,5 cm²; gradiente médio >8 mmHg; relação VTI VSVE/VM <0,35), sugerindo estenose mitral degenerativa com repercussão hemodinâmica / possível componente de estenose mitral degenerativa.",
+    "sem evidência de restrição hemodinâmica ao fluxo diastólico (gradiente médio <4 mmHg; VTI VSVE/VM ≥0,45).",
+    "com lesão valvar mista, componente estenótico moderado e regurgitação moderada.",
+    "com prótese [biológica/mecânica] [normofuncionante/espessada], redução de mobilidade e perfil hemodinâmico sugestivo de [mismatch/disfunção protética] (gradientes máximo/médio: _/_ mmHg; relação VTI VM/VSVE >2,2, sugerindo disfunção importante se >2,5).",
+    "com regurgitação transprótese/paravalvar leve/moderada, envolvendo aproximadamente _% da circunferência da prótese, junto ao seio [não-coronariano/esquerdo/direito]."
+  ], defaultIdx:[0,1], defaultUneVirgula:true},
+  { id:"vtr", title:"Válvula Tricúspide", defaultIdx:[0,1], defaultUneVirgula:true, options:[
+    "Aspectos morfológicos usuais.",
+    "com regurgitação mínima.",
+    "com regurgitação leve.",
+    "com regurgitação moderada (vena contracta: _ mm; raio de convergência proximal: _ mm, linha de base em 28 cm/s).",
+    "com regurgitação grave (vena contracta > _ mm; raio de convergência proximal > _ mm, linha de base em 28 cm/s).",
+    "com dilatação do anel e defeito de coaptação das cúspides. Regurgitação grave, fluxo triangular e gradiente sistólico máximo de _ mmHg, estimando PSAP de pelo menos _ mmHg (estimativa de acurácia limitada, provavelmente subestimada, em função de regurgitação tricúspide grave/disfunção contrátil do VD).",
+    "Pressão arterial sistólica pulmonar de _ mmHg, considerando pressão venosa central de _ mmHg.",
+    "com baixa probabilidade de hipertensão pulmonar (gradiente sistólico máximo < 30 mmHg / 2,8 m/s).",
+    "com probabilidade intermediária de hipertensão pulmonar (gradiente máximo entre 30-35 mmHg).",
+    "com provável hipertensão pulmonar leve (PSAP ~35\u201349 mmHg) / moderada (PSAP ~50\u201369 mmHg) / grave (PSAP ~70 mmHg)."
+  ]},
+  { id:"vpu", title:"Válvula Pulmonar", options:[
+    "Aspectos morfológicos normais.",
+    "com regurgitação mínima/leve.",
+    "Aspectos morfológicos normais, com defeito de coaptação das cúspides e regurgitação funcional leve/moderada.",
+    "com fluxo ejetivo pulmonar de tempo de aceleração (>100 ms) e VTI( _ cm) normais (baixa probabilidade de hipertensão pulmonar significativa).",
+    "com fluxo ejetivo pulmonar sugerindo hipertensão pulmonar e/ou resistência pulmonar aumentada (RVP > _ Woods) / baixa probabilidade de hipertensão pulmonar.",
+    "espessada, com mobilidade reduzida e estenose leve/moderada/grave (velocidade de pico: _ m/s; gradientes máximo/médio: _/_ mmHg)."
+  ]},
+  { id:"aorta", title:"Aorta", options:[
+    "Diâmetro normal nos segmentos visualizados da aorta torácica.",
+    "com diâmetros normais e sinais de aterosclerose.",
+    "com placas ateromatosas simples/complexas no segmento ascendente/transverso/descendente.",
+    "com placas ateromatosas difusamente distribuídas na aorta torácica.",
+    "com discreta dilatação da aorta sinusal (_ mm), calibre normal nos demais segmentos visualizados.",
+    "com dilatação da aorta torácica nos segmentos sinusal (_ mm), tubular ascendente (_ mm), transversa (_ mm), descendente (_ mm) e junção tóraco-abdominal (_ mm), calibre normal nos demais segmentos.",
+    "com dilatação da aorta torácica nos segmentos sinusal (_ mm ou _ mm/m²; normal <17 mm/m²) e tubular ascendente (_ mm ou _ mm/m²; normal <17 mm/m²), calibre normal nos demais segmentos.",
+    "com dilatação da aorta abdominal proximal.",
+    "com presença de tubo protético em aorta ascendente, de aspecto usual, medindo _ mm de diâmetro."
+  ]},
+  { id:"apu", title:"Artéria Pulmonar", options:[
+    "Diâmetro normal.",
+    "com dilatação do tronco e dos ramos proximais (_ mm; H>32 mm - M>30 mm)."
+  ]},
+  { id:"vcavas", title:"Veias Cavas", options:[
+    "Veia cava inferior de calibre normal com colabamento inspiratório preservado.",
+    "Veia cava inferior de calibre normal com redução do colabamento inspiratório (<50%).",
+    "Veia cava inferior dilatada com colabamento inspiratório preservado.",
+    "Veia cava inferior dilatada com redução do colabamento inspiratório (<50%).",
+    "Veias hepáticas dilatadas com predominância do fluxo diastólico e veia porta com pulsatilidade aumentada."
+  ]},
+  { id:"peric", title:"Pericárdio", options:[
+    "Aspecto morfológico usual, com deslizamento preservado dos folhetos e sem derrame significativo.",
+    "Aspecto morfológico usual, com derrame pericárdico mínimo/leve/moderado, sem repercussão hemodinâmica.",
+    "com derrame pericárdico circunferencial moderado/volumoso, sem sinais de tamponamento (ausência de variação respirofásica do fluxo sistêmico; ausência de colabamento de câmaras direitas).",
+    "com sinais incipientes de aumento da pressão intrapericárdica, redução inspiratória <25% do fluxo sistêmico e colabamento diastólico do átrio direito.",
+    "com derrame pericárdico moderado/volumoso, redução inspiratória >25% do fluxo sistêmico, colabamento diastólico do ventrículo direito, dilatação da veia cava inferior e annulus inversus.",
+    "com gordura epicárdica proeminente."
+  ]},
+  { id:"adic", title:"Achados Adicionais", semPadrao:true, options:[
+    "Presença de imagem ecogênica aderida ao septo interatrial, sugestiva de mixoma.",
+    "Variação anatômica evidenciando rede de Chiari/válvula de Eustáquio/crista terminalis proeminente.",
+    "Presença de extremidade distal de cateter proveniente da veia cava superior.",
+    "Presença de trombo intracavitário localizado no/na _, com dimensões de _ x _ mm.",
+    "Presença de cabo de marca-passo/desfibrilador em cavidades direitas.",
+    "Trabeculação proeminente no ventrículo esquerdo.",
+    "Compressão extrínseca do átrio esquerdo pela aorta descendente / massa extracardíaca.",
+    "Ausência de imagens sugestivas de vegetações."
+  ]}
+];
+// 0.12.3-teste2 (CR_DICT_ON): peças novas do dicionário (planilha "Dicionário ECO para edição", aba Peças). Opções novas vão no FIM de cada lista
+// (os índices antigos continuam valendo para CONCL_TAB e rascunhos); campo novo "Teste com Soro Aerado" logo depois do Septo Interatrial.
+var ACH_V2 = {
+  ad: [],
+  sia: ["com janela oval tuneliforme com dupla membrana (septal pouch), [com/sem] comunicação para o átrio [esquerdo/direito] (largura de _ mm; extensão de _ mm)."],
+  vao: ["com estenose muito grave (velocidade máxima: _ m/s; gradiente médio: _ mmHg)."],
+  vmi: ["com degeneração mixomatosa e fibrocálcica (mista), com espessamento e redundância dos folhetos.", "com deslocamento apical do músculo papilar.", "com cordoalha acessória.",
+        "com movimento sistólico anterior das cordas tendíneas (chordal SAM).", "com estenose mitral não grave (área estimada em _ cm²)."],
+  vtr: ["com dilatação do anel e regurgitação funcional muito grave (vena contracta: _ mm; fluxo sistólico triangular; fluxo sistólico reverso nas veias hepáticas)."],
+  aorta: ["com dissecção (extensão: _).", "com hematoma intramural (segmento: _).", "com úlcera penetrante (segmento: _).", "com coarctação (gradiente máximo: _ mmHg).",
+          "Diâmetro limítrofe dos seios de Valsalva, considerando sexo, idade e superfície corporal."],   // 0.12.6 (item 57): fora da Conclusão
+  adic: ["Estudo complementado com agente de realce ultrassonográfico (UEA) para melhor definição de estruturas cardíacas.",
+         "Presença de dispositivo oclusor do apêndice atrial esquerdo, adequadamente posicionado.", "Presença de outro dispositivo: _."]
+};
+var ACH_SORO = { id:"soro", title:"Teste com Soro Aerado", semPadrao:true, options:[
+  "Realizado em repouso e com manobra de Valsalva/aumento da pressão intra-abdominal/\"sniff\".",
+  "Sem passagem precoce de microbolhas para as câmaras esquerdas.",
+  "Passagem precoce de microbolhas através da janela oval em [pequena/grande] quantidade (> 30 microbolhas = grande), shunt grau [I/II/III/IV].",
+  "Sem passagem tardia de microbolhas.",
+  "Passagem tardia de microbolhas pelas veias pulmonares, sugestiva de shunt pulmonar."
+]};
+{
+  ACHADOS.forEach(it => { (ACH_V2[it.id] || []).forEach(o => it.options.push(o)); });
+  var ad = ACHADOS.filter(i => i.id === 'ad')[0]; ad.options[1] = "com dimensões aumentadas (volume: _ mL/m²; normal < 30 mL/m²).";
+  var vao = ACHADOS.filter(i => i.id === 'vao')[0]; vao.options[2] = vao.options[2].replace('(velocidade sistólica máxima <2,3 m/s)', '(velocidade sistólica máxima ≤ 2,5 m/s)');
+  ACHADOS.splice(ACHADOS.findIndex(i => i.id === 'sia') + 1, 0, ACH_SORO);
+  // 0.12.3-teste4 (item 28): menus enxutos — saem da lista as frases que medidas, calculadoras e Template já escrevem e as variações repetidas;
+  // entra uma frase "manual" por tipo de alteração com todas as medidas entre parênteses (para quem calculou no aparelho). As ocultas continuam reconhecidas.
+  var M = { ve: { oc: [1, 4, 5, 7, 8], novas: [
+      ["Dilatação [leve/moderada/importante], com espessuras parietais [normais/aumentadas] (diâmetro diastólico: _ mm; septo: _ mm; parede posterior: _ mm).", "VE-20", "Ventrículo esquerdo com dilatação [leve/moderada/importante]."],
+      ["Hipocinesia difusa com disfunção sistólica [leve/moderada/grave] (fração de ejeção: _%).", "VE-21", "Ventrículo esquerdo com disfunção sistólica [leve/moderada/grave] por hipocinesia difusa."],
+      ["Disfunção sistólica [leve/moderada/grave] por alteração da contratilidade segmentar (fração de ejeção: _%).", "VE-22", "Ventrículo esquerdo com disfunção sistólica [leve/moderada/grave] por alteração da contratilidade segmentar."],
+      ["Função diastólica não avaliável (fibrilação atrial).", "VE-23", null]] },   // 0.12.20 (item 101)
+    vd: { oc: [1, 2], novas: [["Dilatação [leve/moderada/importante], com disfunção sistólica [leve/moderada/grave] (diâmetro basal: _ mm; TAPSE: _ mm; S′: _ cm/s; FAC: _%).", "VD-6", "Ventrículo direito com dilatação [leve/moderada/importante] e disfunção sistólica [leve/moderada/grave]."],
+      // 0.12.16 (item 90): impressão qualitativa (vale sobre a medida); limítrofe fica só no achado
+      ["Disfunção sistólica [leve/moderada/grave] à análise qualitativa, com redução de _.", "VD-7", "Ventrículo direito com disfunção sistólica [leve/moderada/grave]."],
+      ["Função sistólica limítrofe à análise qualitativa.", "VD-8", null]] },
+    ae: { oc: [1, 2], novas: [["Aumento [leve/moderado/importante] (volume indexado: _ mL/m²).", "AE-6", "Átrio esquerdo aumentado."]] },
+    vao: { oc: [4, 6, 7, 14], novas: [
+      ["calcificada, com mobilidade reduzida.", "VAO-16", "Válvula aórtica calcificada, com mobilidade reduzida."],
+      ["com regurgitação mínima.", "VAO-17", null],
+      ["com estenose [leve/moderada/grave/muito grave] (velocidade máxima: _ m/s; gradientes máximo/médio: _/_ mmHg; área: _ cm²; área indexada: _ cm²/m²; relação VTI VSVE/VAo: _).", "VAO-18", "Estenose aórtica [leve/moderada/grave/muito grave]."],
+      ["com regurgitação [leve/moderada/grave] (vena contracta: _ cm; ORE: _ cm²; volume regurgitante: _ mL; PHT: _ ms; fluxo diastólico reverso na aorta descendente).", "VAO-19", "Regurgitação aórtica [leve/moderada/grave]."]] },
+    vmi: { oc: [2, 11, 12, 13, 23], novas: [   // 0.12.3-teste5: 12 = Wilkins-Block com faixas (sai; entra com lacunas, item 32b)
+      ["com regurgitação [primária/funcional] [leve/moderada/grave] (vena contracta: _ cm; raio PISA: _ cm; ORE: _ cm²; volume regurgitante: _ mL; fração regurgitante: _%; fluxo sistólico reverso nas veias pulmonares).", "VMI-25", "Regurgitação mitral [primária/funcional] [leve/moderada/grave]."],
+      ["com dilatação do anel e regurgitação funcional [leve/moderada/grave] (vena contracta: _ cm; raio PISA: _ cm; ORE: _ cm²; volume regurgitante: _ mL).", "VMI-27", "Válvula mitral com dilatação do anel e regurgitação funcional [leve/moderada/grave]."],
+      ["com aspecto reumático, hipocinesia do folheto posterior e abertura em cúpula do folheto anterior. Escore de Wilkins-Block: _ (espessamento: _; calcificação: _; aparato subvalvar: _; mobilidade: _).", "VMI-28", "Válvula mitral com aspecto reumático."],
+      ["com regurgitação [primária/secundária] [leve/moderada/grave] (vena contracta: _ cm; raio PISA: _ cm; ORE: _ cm²; volume regurgitante: _ mL; fração regurgitante: _%; fluxo sistólico reverso nas veias pulmonares).", "VMI-25", "Regurgitação mitral [primária/funcional] [leve/moderada/grave].", 'oculta'],
+      // frases do Template IC (e as antigas, "secundária (funcional)"): reconhecidas, fora do menu; sem grau → "Regurgitação mitral funcional."
+      ["com regurgitação funcional, jato central.", "VMI-29", "Regurgitação mitral funcional.", 'oculta'],
+      ["com regurgitação funcional, jato excêntrico.", "VMI-29", "Regurgitação mitral funcional.", 'oculta'],
+      ["com regurgitação secundária (funcional), jato central.", "VMI-29", "Regurgitação mitral funcional.", 'oculta'],
+      ["com estenose [não grave/grave] (gradientes máximo/médio: _/_ mmHg; área por planimetria: _ cm²; área por PHT: _ cm²; área por continuidade: _ cm²).", "VMI-26", "Estenose mitral [não grave/grave]."]] },
+    vtr: { oc: [2, 3, 4, 5, 6, 10], novas: [
+      ["com dilatação do anel e defeito de coaptação das cúspides.", "VTR-12", "Válvula tricúspide com dilatação do anel e defeito de coaptação das cúspides."],
+      ["com regurgitação [leve/moderada/grave/muito grave] (vena contracta: _ cm; raio PISA: _ cm; ORE: _ cm²; volume regurgitante: _ mL; fluxo sistólico reverso nas veias hepáticas).", "VTR-13", "Regurgitação tricúspide [leve/moderada/grave/muito grave]."],
+      ["Pressão sistólica da artéria pulmonar estimada em _ mmHg (gradiente VD-AD: _ mmHg; pressão venosa central: _ mmHg).", "VTR-14", null],
+      ["com regurgitação funcional.", "VTR-15", "Regurgitação tricúspide funcional.", 'oculta'],
+      ["com regurgitação secundária (funcional).", "VTR-15", "Regurgitação tricúspide funcional.", 'oculta']] },
+    vpu: { oc: [1, 2, 5], novas: [
+      ["com regurgitação mínima.", "VPU-7", null],
+      ["com regurgitação [leve/moderada/grave] (relação jato/anel: _; PHT: _ ms; fração regurgitante: _%).", "VPU-8", "Regurgitação pulmonar [leve/moderada/grave]."],
+      ["espessada, com mobilidade reduzida.", "VPU-9", "Válvula pulmonar espessada, com mobilidade reduzida."],
+      ["com defeito de coaptação das cúspides.", "VPU-10", "Válvula pulmonar com defeito de coaptação das cúspides."],
+      ["com estenose [leve/moderada/grave] (velocidade máxima: _ m/s; gradientes máximo/médio: _/_ mmHg; área por planimetria: _ cm²).", "VPU-11", "Estenose pulmonar [leve/moderada/grave]."]] } };
+  ACHADOS.forEach(it => { const m = M[it.id]; if (!m) return; it.ocultas = m.oc.slice(); it.menuV2 = m.novas; m.novas.forEach(n => { it.options.push(n[0]); if (n[3] === 'oculta') it.ocultas.push(it.options.length - 1); }); });   // 'oculta' = texto antigo, só para reconhecer rascunhos
+  // 0.12.21 (item 104): menus em dois grupos — Frequentes e Raras (as raras agrupadas por parte) —, conforme a revisão da planilha
+  // "Menus das válvulas (ECO)". Entrada: [grupo F/R, parte, índice de options | [texto novo, código, frase da Conclusão]] (N no grupo = frase normal).
+  // Frase fora da lista sai do menu e continua reconhecida (Templates, rascunhos e laudos antigos). Frase editada mantém o código da antiga.
+  var AM_D3 = 'Disfunção diastólica grau 3 e aumento acentuado da pressão de enchimento.';
+  var MENU = {
+    obs: [['F', 'Qualidade', 0], ['F', 'Qualidade', 1], ['F', 'Qualidade', 3], ['F', 'Contexto', 6],
+      ['R', 'Contexto', 2], ['R', 'Contexto', 4], ['R', 'Contexto', 5]],
+    ve: [['FN', 'Morfologia', 0], ['FN', 'Função sistólica', 2], ['FN', 'Diástole', 9], ['F', 'Diástole', 10], ['F', 'Diástole', 11],
+      ['F', 'Diástole', [AM_D3, 'VE-10G3', 'Ventrículo esquerdo com disfunção diastólica grau 3 e aumento acentuado da pressão de enchimento.']], ['F', 'Diástole', 20],
+      ['R', 'Morfologia', 17], ['R', 'Função sistólica', 18], ['R', 'Função sistólica', 19],
+      ['R', 'Função sistólica', ['[Acinesia/Hipocinesia] dos segmentos _.', 'VE-7', 'Ventrículo esquerdo com [acinesia/hipocinesia] dos segmentos ___.']],
+      ['R', 'Diástole', 13], ['R', 'Diástole', ['Avaliação da função diastólica limitada por [arritmia/doença valvar/calcificação do anel mitral].', 'VE-11', null]], ['R', 'Diástole', 14],
+      ['R', 'Complemento', 16], ['R', 'Complemento', 15]],
+    vd: [['FN', 'Morfologia + função', 0], ['F', 'Função sistólica', 6], ['F', 'Função sistólica', 7],
+      ['R', 'Morfologia + função', ['Dilatação [leve/moderada/importante], com função sistólica preservada.', 'VD-9', 'Ventrículo direito com dilatação [leve/moderada/importante] e função sistólica preservada.']],
+      ['R', 'Morfologia + função', 5],
+      ['R', 'Morfologia + mecanismo', ['Dilatado e hipertrófico, com [retificação/movimento anômalo] do septo interventricular, sugerindo sobrecarga [pressórica/volumétrica] e possível cor pulmonale [agudo/crônico].', 'VD-4', 'Ventrículo direito dilatado e hipertrófico, sugerindo sobrecarga [pressórica/volumétrica] e possível cor pulmonale [agudo/crônico].']]],
+    ae: [['FN', 'Tamanho', 0], ['F', 'Tamanho', ['Aumento leve.', 'AE-2', 'Átrio esquerdo aumentado.']], ['F', 'Tamanho', ['Aumento moderado.', 'AE-3', 'Átrio esquerdo aumentado.']],
+      ['F', 'Tamanho', ['Aumento importante.', 'AE-3', 'Átrio esquerdo aumentado.']], ['R', 'Complemento', 3], ['R', 'Complemento', 4]],
+    ad: [['FN', 'Tamanho', 0], ['F', 'Tamanho', ['Aumentado.', 'AD-2', 'Átrio direito aumentado.']],
+      ['F', 'Tamanho', ['com dimensões aumentadas (volume indexado: _ mL/m²).', 'AD-2', 'Átrio direito aumentado.']]],
+    siv: [['FN', 'Morfologia', 0], ['F', 'Morfologia', 1], ['R', 'Morfologia', 2],
+      ['R', 'Movimento', ['Retificação [sistólica/diastólica], sugerindo sobrecarga [pressórica/volumétrica] do ventrículo direito.', 'SIV-6', 'Ventrículo direito com retificação [sistólica/diastólica] do septo interventricular, sugerindo sobrecarga [pressórica/volumétrica].']],
+      ['R', 'Movimento', 6], ['R', 'Movimento', 7],
+      ['R', 'Movimento', ['com dissincronia septal por distúrbio de condução (“septal flash + apical rocking”) ou estimulação artificial.', 'SIV-5', 'Ventrículo esquerdo com dissincronia septal por distúrbio de condução ou estimulação artificial.']]],
+    sia: [['FN', 'Morfologia', 0], ['F', 'Morfologia', 1], ['F', 'Morfologia', 2], ['F', 'Morfologia', 3], ['R', 'Morfologia', 11], ['R', 'Morfologia', 8],
+      ['R', 'Defeito', ['com comunicação interatrial[ tipo _], com fluxo [esquerda-direita/direita-esquerda] ao Doppler colorido.', 'SIA-7', 'Comunicação interatrial[ tipo _], com fluxo [esquerda-direita/direita-esquerda].']],
+      ['R', 'Dispositivo', ['com dispositivo oclusor (_) bem posicionado na fossa oval, sem shunt residual ao Doppler colorido e sem interferência com estruturas adjacentes.', 'SIA-8', 'Dispositivo oclusor septal bem posicionado, sem shunt residual.']]],
+    soro: [['F', 'Passagem precoce', ['Sem passagem de microbolhas para as câmaras esquerdas.', 'SOR-2', 'Sem shunt ao teste com soro aerado.']], ['F', 'Passagem precoce', 2], ['F', 'Passagem tardia', 4],
+      ['R', 'Manobra', ['Realizado em repouso e com [manobra de Valsalva/aumento da pressão intra-abdominal/"sniff"].', 'SOR-1', null]]],
+    vao: [['FN', 'Morfologia', 0], ['F', 'Morfologia', 1],
+      ['F', 'Morfologia', ['com degeneração fibrocálcica e redução da mobilidade das cúspides, sem estenose significativa (velocidade máxima ≤ 2,5 m/s).', 'VAO-3', 'Válvula aórtica com degeneração fibrocálcica e redução da mobilidade das cúspides, sem estenose significativa.']],
+      ['F', 'Morfologia', 15], ['F', 'Regurgitação', 16],
+      ['F', 'Regurgitação', ['com regurgitação leve.', 'VAO-20', 'Regurgitação aórtica leve.']], ['F', 'Regurgitação', ['com regurgitação moderada.', 'VAO-21', 'Regurgitação aórtica moderada.']],
+      ['F', 'Regurgitação', ['com regurgitação grave.', 'VAO-22', 'Regurgitação aórtica grave.']],
+      ['R', 'Morfologia', ['com abertura excêntrica, funcionalmente bicúspide, com fusão das cúspides coronariana direita e [coronariana esquerda/não-coronariana][, com rafe].', 'VAO-4', 'Válvula aórtica funcionalmente bicúspide, com fusão das cúspides coronariana direita e [coronariana esquerda/não-coronariana].']],
+      ['R', 'Estenose', 17],
+      ['R', 'Estenose', ['estenose com parâmetros discordantes de gravidade; a avaliação integrada sugere repercussão [grave/não grave].', 'VAO-6', 'Estenose aórtica com parâmetros discordantes de gravidade; a avaliação integrada sugere repercussão [grave/não grave].']],
+      ['R', 'Regurgitação', 18], ['R', 'Estenose + regurgitação', 8],
+      ['R', 'Prótese', ['com prótese [biológica/mecânica] normofuncionante.', 'VAO-10', 'Prótese valvar aórtica [biológica/mecânica] normofuncionante.']],
+      ['R', 'Prótese', ['com prótese [biológica/mecânica] com sinais de [disfunção/mismatch/hiperfluxo] (velocidade máxima: _ m/s; gradientes máximo/médio: _/_ mmHg; DVI: _; área: _ cm²; TA/TE: _).', 'VAO-11', 'Prótese valvar aórtica [biológica/mecânica] com sinais de [disfunção/mismatch/hiperfluxo].']],
+      ['R', 'Prótese', ['com endoprótese valvar aórtica (TAVI) [balão-expansível/autoexpansível] normoposicionada.', 'VAO-12', 'Endoprótese valvar aórtica (TAVI) [balão-expansível/autoexpansível] normoposicionada.']],
+      ['R', 'Prótese', ['com regurgitação [paravalvar/central] [mínima/leve/moderada] junto ao seio [não-coronariano/coronariano direito/coronariano esquerdo], ocupando _% da circunferência do anel.', 'VAO-13', 'Regurgitação [paravalvar/central] [mínima/leve/moderada] da prótese aórtica.']],
+      ['R', 'Complemento', ['com espessamento nodular no bordo da cúspide _ (_ mm), sugestivo de [fibroelastoma/excrescência de Lambl/nódulo de Arâncio/sequela de endocardite].', 'VAO-23', 'Válvula aórtica com espessamento nodular da cúspide ___.']]],
+    vmi: [['FN', 'Morfologia', 0], ['F', 'Regurgitação', 1], ['F', 'Regurgitação', 2],
+      ['F', 'Regurgitação', ['com regurgitação moderada.', 'VMI-30', 'Regurgitação mitral moderada.']], ['F', 'Regurgitação', ['com regurgitação grave.', 'VMI-31', 'Regurgitação mitral grave.']],
+      ['F', 'Morfologia', 3],
+      ['F', 'Morfologia', ['com degeneração fibrocálcica, espessamento dos folhetos e extenso envolvimento do anel mitral.', 'VMI-6', 'Degeneração fibrocálcica da válvula mitral, com espessamento dos folhetos e extenso envolvimento do anel.']],
+      ['R', 'Morfologia', 5], ['R', 'Morfologia', 19], ['R', 'Morfologia', 6],
+      ['R', 'Morfologia', ['com prolapso do folheto [anterior/posterior] (segmento _).', 'VMI-9', 'Válvula mitral com prolapso do folheto [anterior/posterior].']],
+      ['R', 'Morfologia', ['com discreto movimento sistólico dos folhetos em direção ao átrio, sem critérios para prolapso.', 'VMI-10', null]],
+      ['R', 'Morfologia', ['com aspecto reumático, hipocinesia do folheto posterior e abertura em cúpula do folheto anterior.', 'VMI-28', 'Válvula mitral com aspecto reumático.']],
+      ['R', 'Estenose', 15],
+      ['R', 'Estenose', ['com extensa calcificação do anel e dos folhetos, mobilidade reduzida e [estenose degenerativa com repercussão hemodinâmica/possível componente de estenose degenerativa] (área por continuidade <1,5 cm²; gradiente médio >8 mmHg; relação VTI VSVE/VM <0,35).', 'VMI-16', 'Válvula mitral com extensa calcificação do anel e dos folhetos, mobilidade reduzida e [estenose degenerativa com repercussão hemodinâmica/possível componente de estenose degenerativa].']],
+      ['R', 'Estenose', 31], ['R', 'Regurgitação', 24], ['R', 'Regurgitação', 25], ['R', 'Estenose + regurgitação', 16],
+      ['R', 'Prótese', ['com prótese [biológica/mecânica] normofuncionante (gradiente médio: _ mmHg).', 'VMI-33', 'Prótese valvar mitral [biológica/mecânica] normofuncionante.']],
+      ['R', 'Prótese', ['com prótese [biológica/mecânica] com sinais de [disfunção/mismatch] (gradientes máximo/médio: _/_ mmHg; relação VTI VM/VSVE: _).', 'VMI-34', 'Prótese valvar mitral [biológica/mecânica] com sinais de [disfunção/mismatch].']],
+      ['R', 'Prótese', ['com regurgitação [paravalvar/transprótese] [leve/moderada/grave], envolvendo cerca de _% da circunferência da prótese.', 'VMI-35', 'Regurgitação [paravalvar/transprótese] [leve/moderada/grave] da prótese mitral.']],
+      ['R', 'Complemento', 9],
+      ['R', 'Complemento', ['com movimento sistólico anterior do folheto anterior e obstrução dinâmica [holo/tele]ssistólica da via de saída (gradiente máximo: _ mmHg).', 'VMI-12', 'Ventrículo esquerdo com obstrução dinâmica da via de saída por movimento sistólico anterior da válvula mitral.']],
+      ['R', 'Complemento', 22], ['R', 'Complemento', 20], ['R', 'Complemento', 21], ['R', 'Complemento', ['Jato excêntrico.', 'VMI-36', null]],
+      ['R', 'Complemento', ['Escore de Wilkins-Block: _ (espessamento: _; calcificação: _; aparato subvalvar: _; mobilidade: _).', 'VMI-32', null]]],
+    vtr: [['FN', 'Morfologia', 0], ['F', 'Regurgitação', 1], ['F', 'Regurgitação', 2],
+      ['F', 'Regurgitação', ['com regurgitação moderada.', 'VTR-16', 'Regurgitação tricúspide moderada.']], ['F', 'Regurgitação', ['com regurgitação grave.', 'VTR-17', 'Regurgitação tricúspide grave.']],
+      ['F', 'Morfologia', 11], ['R', 'Regurgitação', 12], ['R', 'Repercussão', 13],
+      ['R', 'Repercussão', ['com baixa probabilidade de hipertensão pulmonar (gradiente sistólico máximo ≤ 30 mmHg / 2,8 m/s).', 'VTR-8', 'Baixa probabilidade de hipertensão pulmonar.']],
+      ['R', 'Repercussão', ['com provável hipertensão pulmonar [leve/moderada/grave].', 'VTR-10', 'Provável hipertensão pulmonar [leve/moderada/grave].']]],
+    vpu: [['FN', 'Morfologia', 0], ['F', 'Regurgitação', 6],
+      ['F', 'Regurgitação', ['com regurgitação leve.', 'VPU-12', 'Regurgitação pulmonar leve.']], ['F', 'Regurgitação', ['com regurgitação moderada.', 'VPU-13', 'Regurgitação pulmonar moderada.']],
+      ['F', 'Repercussão', ['com fluxo ejetivo normal (tempo de aceleração > 100 ms), baixa probabilidade de hipertensão pulmonar.', 'VPU-4', 'Baixa probabilidade de hipertensão pulmonar (fluxo ejetivo pulmonar normal).']],
+      ['F', 'Repercussão', ['com fluxo ejetivo sugerindo hipertensão pulmonar (tempo de aceleração: _ ms[; RVP: _ Woods]).', 'VPU-5', 'Fluxo ejetivo pulmonar sugerindo hipertensão pulmonar.']],
+      ['R', 'Regurgitação', 7], ['R', 'Morfologia', 8], ['R', 'Morfologia', 9], ['R', 'Estenose', 10]],
+    aorta: [['FN', 'Diâmetro', 0], ['F', 'Diâmetro + parede', 1],
+      ['F', 'Diâmetro', ['com dilatação [discreta/leve/moderada/importante] dos seios de Valsalva (_ mm), calibre normal nos demais segmentos.', 'AO-5', 'Dilatação [discreta/leve/moderada/importante] dos seios de Valsalva.']],
+      ['F', 'Diâmetro', 13], ['R', 'Diâmetro', 5], ['R', 'Diâmetro', 7], ['R', 'Diâmetro', 12],
+      ['R', 'Parede', ['com placas ateromatosas [simples/complexas] no segmento [ascendente/transverso/descendente].', 'AO-3', 'Aorta com placas ateromatosas [simples/complexas] no segmento [ascendente/transverso/descendente].']],
+      ['R', 'Parede', 3], ['R', 'Parede', 9], ['R', 'Parede', 10], ['R', 'Parede', 11], ['R', 'Prótese', 8]],
+    apu: [['FN', 'Diâmetro', 0], ['R', 'Diâmetro', ['com dilatação do tronco[ e dos ramos proximais] (_ mm).', 'APU-3', 'Dilatação do tronco[ e dos ramos proximais] da artéria pulmonar.']]],
+    vcavas: [['FN', 'Calibre + colabamento', 0], ['F', 'Calibre + colabamento', 3], ['R', 'Calibre + colabamento', 1], ['R', 'Calibre + colabamento', 2], ['R', 'Complemento', 4]],
+    peric: [['FN', 'Derrame', 0],
+      ['F', 'Derrame', ['Aspecto morfológico usual, com derrame pericárdico [mínimo/leve/moderado/volumoso][, localizado em _].', 'PER-7', 'Derrame pericárdico [mínimo/leve/moderado/volumoso].']],
+      ['F', 'Repercussão', ['sem sinais de tamponamento (sem variação respirofásica significativa do fluxo; sem colabamento de câmaras direitas).', 'PER-8', null]],
+      ['R', 'Repercussão', ['com sinais incipientes de aumento da pressão intrapericárdica (redução inspiratória < 25% do fluxo sistêmico; colabamento diastólico do átrio direito).', 'PER-9', 'Sinais incipientes de aumento da pressão intrapericárdica.']],
+      ['R', 'Repercussão', ['com sinais de tamponamento (redução inspiratória > 25% do fluxo sistêmico; colabamento diastólico do ventrículo direito; veia cava inferior dilatada).', 'PER-10', 'Sinais de tamponamento cardíaco.']],
+      ['R', 'Constrição', ['com espessamento pericárdico[ (_ mm)] e sinais de constrição: movimento respirofásico do septo interventricular (septal bounce), variação respiratória do fluxo mitral > 25%, e′ septal preservado (_ cm/s) e maior que o lateral (annulus reversus), reversão diastólica expiratória nas veias hepáticas e veia cava inferior dilatada, sugerindo pericardite constritiva.', 'PER-11', 'Achados sugestivos de pericardite constritiva.']],
+      ['R', 'Complemento', ['com redução do deslizamento das lâminas do pericárdio junto à parede [anterior/inferior/lateral/livre do ventrículo direito/_].', 'PER-12', null]],
+      ['R', 'Complemento', 5]],
+    adic: [['F', 'Dispositivo', ['Presença de cabo de [marca-passo/desfibrilador] em cavidades direitas.', 'ADI-12', null]],
+      ['R', 'Técnica', 8], ['R', 'Dispositivo', 2], ['R', 'Dispositivo', 10], ['R', 'Massa', 3], ['R', 'Massa', 0], ['R', 'Massa', 7], ['R', 'Variação', 5],
+      ['R', 'Variação', ['Variação anatômica: [rede de Chiari/válvula de Eustáquio/crista terminalis] proeminente.', 'ADI-13', null]],
+      ['R', 'Variação', ['Compressão extrínseca do átrio esquerdo por [aorta descendente/massa extracardíaca/hérnia hiatal volumosa].', 'ADI-14', 'Compressão extrínseca do átrio esquerdo por [aorta descendente/massa extracardíaca/hérnia hiatal volumosa].']]]
+  };
+  // partes em que uma frase nova substitui a da mesma parte ("uma casa só"); e partes que tiram a frase normal (N) de outra parte
+  var MENU_EXCL = { ve: ['Diástole'], vd: ['Morfologia + função'], ae: ['Tamanho'], ad: ['Tamanho'], soro: ['Passagem precoce', 'Passagem tardia', 'Manobra'],
+    vao: ['Morfologia', 'Regurgitação', 'Estenose'], vmi: ['Regurgitação', 'Estenose'], vtr: ['Regurgitação'], vpu: ['Regurgitação', 'Repercussão'],
+    apu: ['Diâmetro'], vcavas: ['Calibre + colabamento'], peric: ['Derrame', 'Repercussão'], obs: ['Qualidade'] };
+  var MENU_TIRA_NORMAL = { ve: ['Morfologia + função'], vao: ['Estenose', 'Prótese', 'Estenose + regurgitação'], vmi: ['Morfologia', 'Estenose', 'Prótese', 'Estenose + regurgitação'],
+    vtr: ['Morfologia'], vpu: ['Morfologia', 'Estenose'], aorta: ['Diâmetro', 'Diâmetro + parede', 'Prótese', 'Parede'], peric: ['Constrição'], sia: ['Defeito', 'Dispositivo'] };
+  var obsOk = OBSERVACOES.options[0] === 'Exame de boa qualidade técnica.' && OBSERVACOES.options.length === 7;   // o ETE tem Observações próprias
+  ACHADOS.concat(obsOk ? [OBSERVACOES] : []).forEach(it => {
+    var spec = MENU[it.id]; if (!spec) return;
+    it.menu = []; it.menuParte = {}; it.menuNormal = []; it.menuNovas = [];
+    spec.forEach(e => {
+      var i = e[2];
+      if (Array.isArray(i)){ const n = normLinha(i[0]), j = it.options.findIndex(o => normLinha(o) === n);
+        if (j >= 0) i = j; else { it.options.push(i[0]); it.menuNovas.push([i[1], i[2]]); i = it.options.length - 1; } }
+      it.menu.push({ i: i, g: e[0].charAt(0) }); it.menuParte[i] = e[1]; if (e[0] === 'FN') it.menuNormal.push(i);
+    });
+    it.menuFim = it.options.length;   // opções que entrarem depois (ETE) vão para as Frequentes
+    it.ocultas = it.options.map((o, i) => i).filter(i => !it.menu.some(m => m.i === i));
+  });
+}
+
+var IMPRESSAO_OPCOES = [
+  "Exame dentro dos limites da normalidade.",
+  "Câmaras cardíacas com dimensões normais e parâmetros funcionais preservados.",
+  "Ventrículo esquerdo com dimensões normais. Função sistólica global e segmentar preservadas e disfunção diastólica Grau 1/2 com aumento da pressão de enchimento.",
+  "Ventrículo direito com dimensões normais e função sistólica preservada.",
+  "Ventrículos com dimensões normais e parâmetros funcionais preservados.",
+  "Aumento atrial esquerdo.",
+  "Degeneração fibrocálcica com acometimento da raiz da aorta, válvula aórtica e anel mitral.",
+  "Regurgitação aórtica/mitral/tricúspide/pulmonar mínima/leve/moderada/grave.",
+  "Regurgitações aórtica, mitral e tricúspide mínimas.",
+  "Regurgitações aórtica, mitral e tricúspide leves.",
+  "Probabilidade baixa/intermediária de hipertensão pulmonar.",
+  "Provável hipertensão pulmonar moderada/grave.",
+  "Hipertensão pulmonar moderada/grave.",
+  "Ventrículo esquerdo com dimensão diastólica normal. Leve/Moderada/Grave redução da função sistólica global por comprometimento da contratilidade segmentar. Disfunção diastólica grau 2 com pressões de enchimento aumentadas.",
+  "Ventrículo esquerdo com dimensões normais. Comprometimento da contratilidade segmentar com fração de ejeção preservada. Disfunção diastólica grau 1 com pressões de enchimento normais.",
+  "Ventrículo esquerdo com dimensões normais. Redução incipiente da função sistólica detectada por strain reduzido, mantendo fração de ejeção preservada. Função diastólica normal."
+];
+IMPRESSAO_OPCOES.splice(1, 0, "Câmaras cardíacas com dimensões e função preservadas.", "Ventrículo esquerdo com dimensões e função sistólica preservadas.", "Ventrículo direito com dimensões e função sistólica preservadas.");
+
+/* ======================================================================
+   TEMPLATES PRÉ-PREENCHIDOS
+====================================================================== */
+var TEMPLATES = {
+  "padrao": {
+    name: "Nenhum (laudo normal)",
+    edits: {}
+  },
+  "presbicardia": {
+    name: "Presbicardia",
+    edits: {
+      ve: "Diâmetros e espessuras parietais normais.\nFunção sistólica global e segmentar preservadas.\nDisfunção diastólica grau 1.",
+      ae: "Aumentado.",
+      vao: "com degeneração fibrocálcica e espessamento das cúspides, sem redução da abertura.",
+      vmi: "com degeneração fibrocálcica leve do anel mitral posterior.",
+      vtr: "Aspectos morfológicos usuais, com regurgitação mínima.",
+      aorta: "com diâmetros normais e sinais de aterosclerose."
+    },
+    conclExtra: ["Probabilidade baixa/intermediária de hipertensão pulmonar."]
+  },
+  "ic": {
+    name: "Insuficiência Cardíaca",
+    edits: {
+      ve: "Dilatado com espessuras normais/aumentadas.\ncom hipocinesia difusa e disfunção sistólica leve/moderada/grave\ncom disfunção sistólica subclínica/incipiente e fração de ejeção preservada/limítrofe.\nDisfunção diastólica grau 2 e aumento da pressão de enchimento.\nQuantificação da função diastólica limitada/inacurada por arritmia/doença valvar/calcificação do anel mitral.",
+      vd: "Dilatado com disfunção sistólica leve/moderada/grave.",
+      ae: "Aumentado.",
+      ad: "com dimensões aumentadas (volume: _ mL/m²; normal H<32 mL/m² - M<27 mL/m²).",
+      vmi: "com regurgitação primária/funcional/funcional isquêmica/atrial [leve/moderado/grave] e jato [central/excêntrico] (vena contracta: _ mm; orifício regurgitante (ORE): _ mm²; volume regurgitante: _ mL; fluxo sistólico reverso nas veias pulmonares).",
+      vtr: "com regurgitação moderada (vena contracta: _ mm; raio de convergência proximal: _ mm, linha de base em 28 cm/s).\nProvável hipertensão pulmonar leve/moderada.",
+      vcavas: "Veia cava inferior dilatada com colabamento inspiratório preservado."
+    },
+    conclExtra: ["Sinais de congestão sistêmica."]
+  },
+  "limitado": { name: "Exame limitado/texto livre", edits: {} }   // 0.11.7: COMMON:limitado (só identificação, medidas sem referência, Técnica/Observações e Conclusão livre)
+};
+// 0.12.3-teste2 (CR_DICT_ON, D6 — proposta para o Murilo revisar): Templates de cenário sem alternativas em aberto ("leve/moderada/grave");
+// o que as medidas decidem (grau, PSAP) sai do Template e vem da medida no "⟳ Gerar achados"; fica a frase pronta do que não se mede.
+TEMPLATES.presbicardia.conclExtra = [];
+TEMPLATES.ic.edits = {
+  ve: "Dilatado, com espessuras parietais normais.\nHipocinesia difusa com disfunção sistólica.\nDisfunção diastólica grau 2 e aumento da pressão de enchimento.",
+  vd: "Dilatado, com disfunção sistólica.",
+  ae: "Aumentado.",
+  ad: "com dimensões aumentadas.",
+  vmi: "com regurgitação funcional, jato central.",   // 0.12.3-teste5 (item 31): "secundária" → "funcional"
+  vtr: "com regurgitação funcional.",
+  vcavas: "Veia cava inferior dilatada com redução do colabamento inspiratório (<50%)."
+};
+TEMPLATES.ic.conclExtra = [];
+  var SEP_MEDIDAS = '     ';
+  function juntarMedidas(parts){ const f = parts.filter(Boolean); return f.length ? f.join(SEP_MEDIDAS) : null; }
+  function buildImpressaoText(){
+  const imp = val('impressao');
+  return imp ? 'CONCLUSÃO\n' + imp : '';
+}
+  function defaultTextFor(item){
+  // defaultIdx tem prioridade sobre semPadrao — permite dar um texto "normal" padrão pra um achado que,
+  // por padrão, ficaria em branco (Ventrículo Esquerdo/Direito, Átrio Esquerdo/ Direito), compondo a
+  // frase a partir de índices específicos das opções prontas.
+  if (item.defaultIdx){
+    const frases = item.defaultIdx.map(i => item.options[i]);
+    // defaultUneVirgula (Válvula Mitral e Tricúspide): as duas frases-padrão viram uma só, unidas por
+    // vírgula ("Aspectos morfológicos normais, com regurgitação mínima."), para a 2ª frase (que começa em
+    // minúscula) não nascer depois de um ponto final.
+    return item.defaultUneVirgula ? frases.map((f, k) => k < frases.length - 1 ? f.replace(/\.$/, '') : f).join(', ') : frases.join('\n');
+  }
+  if (item.semPadrao) return '';
+  return item.options[0] || '';
+}
+  function scParaCalculo(){
+  const mostrada = num('h-sc');
+  if (mostrada === null) return null;
+  const peso = num('h-peso'), alturaCm = num('h-altura');
+  if (peso && alturaCm){
+    const exata = Math.sqrt((alturaCm*peso)/3600);
+    if (fmtBR(exata, 1) === val('h-sc')) return exata;
+  }
+  return mostrada;
+}
+  function obsSoPadrao(v){ const t = String(v == null ? '' : v).trim(); return !t || t === String(defaultTextFor(OBSERVACOES) || '').trim(); }
+  function buildObservacoesText(){
+  const v = val('field-obs');
+  if (obsSoPadrao(v)) return '';   // 0.12.4 (item 46)
+  return v ? 'OBSERVAÇÕES\n' + v : '';
+}
+  function medV(id){ const v = outNum(val(id)); return v === '' ? null : v; }
+  function medStrain(id){ const v = medV(id); return v === null ? null : '-' + v.replace(/^[-−]/, ''); }
+  function medIdx(volId){ const v = num(volId), sc = scParaCalculo(); return v != null && sc ? String(Math.round(v / sc)) : null; }
+  function medLinhasV2(){
+  const B = [], add = (bloco, t) => { if (t) B.push({ b: bloco, t: t }); }, J = a => a.filter(Boolean).join('; ');
+  // Aorta e átrio esquerdo (sem título)
+  if (medV('m-ao-seios')) add('ae', 'Aorta: seios de Valsalva ' + medV('m-ao-seios') + ' mm');
+  const aeD = medV('m-ae-diametro'), aeV = medV('m-ae-volume'), aeI = medV('m-ae-vol-indexado');
+  const aeP = J([aeD && 'diâmetro ' + aeD + ' mm', aeV && 'volume ' + aeV + ' mL' + (aeI ? ' (' + aeI + ' mL/m²)' : '')]);
+  if (aeP) add('ae', 'Átrio esquerdo: ' + aeP);
+  if (medV('m-ae-lars')) add('ae', 'Strain do AE (LARS): ' + medV('m-ae-lars').replace(/^[-−]/, '') + '%');
+  // Ventrículo esquerdo
+  const dd = medV('m-ve-dd'), ds = medV('m-ve-ds');
+  if (dd || ds) add('ve', 'Diâmetros: ' + J([dd && 'diastólico ' + dd + ' mm', ds && 'sistólico ' + ds + ' mm']));
+  if (parietalGridAtiva()){ const p = buildParietalText(); if (p) add('ve', p); }
+  else { const se = medV('m-ve-septo'), pp = medV('m-ve-pp'); if (se || pp) add('ve', 'Espessuras: ' + J([se && 'septo ' + se + ' mm', pp && 'parede posterior ' + pp + ' mm'])); }
+  const vdf = medV('m-ve-vol-diastolico'), vdfi = medV('m-ve-vdf-indexado') || medIdx('m-ve-vol-diastolico');
+  if (vdf) add('ve', 'Volume diastólico final: ' + vdf + ' mL' + (vdfi ? ' (' + vdfi + ' mL/m²)' : ''));
+  if (medV('m-ve-vol-sistolico')) add('ve', 'Volume sistólico final: ' + medV('m-ve-vol-sistolico') + ' mL');
+  if (medV('m-ve-vol-ejetivo')) add('ve', 'Volume ejetivo: ' + medV('m-ve-vol-ejetivo') + ' mL');
+  const ms = medV('m-ve-massa'), msi = medV('m-ve-massa-indexada-sc'), msa = medV('m-ve-massa-indexada-altura');
+  if (ms) add('ve', 'Massa: ' + ms + ' g' + ((msi || msa) ? ' (' + J([msi && msi + ' g/m²', msa && msa + ' g/m^2,7']) + ')' : ''));
+  if (medV('m-ve-epr')) add('ve', 'Espessura parietal relativa: ' + medV('m-ve-epr'));
+  if (medStrain('m-ve-gls')) add('ve', 'Strain longitudinal global: ' + medStrain('m-ve-gls') + '%');
+  if (medV('m-ve-fe')) add('ve', 'Fração de ejeção' + (val('m-ve-metodo') ? ' (' + val('m-ve-metodo') + ')' : '') + ': ' + medV('m-ve-fe') + '%');
+  // Ventrículo direito
+  if (medV('m-vd-basal')) add('vd', 'Diâmetro basal: ' + medV('m-vd-basal') + ' mm');
+  const tp = medV('m-vd-tapse'), sv = medV('m-vd-s'), fac = medV('m-vd-fac');
+  if (tp || sv || fac) add('vd', J([tp && 'TAPSE ' + tp + ' mm', sv && "S' " + sv + ' cm/s', fac && 'FAC ' + fac + '%']));
+  if (medStrain('m-vd-rvfwls')) add('vd', 'Strain da parede livre do VD: ' + medStrain('m-vd-rvfwls') + '%');
+  if (medV('m-vd-fe3d')) add('vd', 'Fração de ejeção 3D: ' + medV('m-vd-fe3d') + '%');
+  // 0.12.28 (item 131): Diástole em bloco próprio, depois do VD
+  const e = medV('m-ve-e'), a = medV('m-ve-a');
+  const ea = medV('m-ve-ea');   // 0.12.6 (item 52): relação E/A na mesma linha das ondas
+  if (e || a || ea) add('di', J([e && 'Onda E ' + e + ' cm/s', a && 'onda A ' + a + ' cm/s', ea && 'relação E/A ' + ea]).replace(/^(onda A|relação)/, m => m.charAt(0).toUpperCase() + m.slice(1)));
+  const es = medV('m-ve-esep'), el = medV('m-ve-elat'), ee = medV('m-ve-eeprime');
+  if (es || el || ee) add('di', J([es && "e' septal " + es + ' cm/s', el && "e' lateral " + el + ' cm/s', ee && "E/e' " + ee]).replace(/^e'/, "e'"));
+  // Parâmetros hemodinâmicos (só os padronizados; IC e QP:QS vão para os Achados Adicionais)
+  const gr = medV('m-vd-gradiente'), pvc = medV('m-vd-pvc');
+  if (gr || pvc) add('hd', J([gr && 'Gradiente VD-AD ' + gr + ' mmHg', pvc && 'PVC ' + pvc + ' mmHg']));
+  if (medV('m-vd-psap')) add('hd', 'PSAP (pressão sist. pulm.): ' + medV('m-vd-psap') + ' mmHg');
+  return B;
+}
+  function buildMeasurementsTextV2(){
+  aoPilulaSeios();   // 0.12.6 (item 56)
+  const B = medLinhasV2(); if (!B.length) return '';
+  const tit = { ve: 'Ventrículo Esquerdo', vd: 'Ventrículo Direito', di: 'Diástole', hd: 'Parâmetros Hemodinâmicos' }, L = ['MEDIDAS ECOCARDIOGRÁFICAS'];
+  let atual = 'ae';
+  B.forEach(x => { if (x.b !== atual){ atual = x.b; if (x.b === 've' || x.b === 'vd' || x.b === 'di') L.push(''); L.push(tit[x.b]); } L.push(x.t); });
+  return L.join('\n');
+}
+  function buildMeasurementsText(){
+  // O texto só tem 2 modos (Excluir/Incluir Limites) — Régua não faz sentido em texto puro.
+  // Selecionável só no PDF (buildPrintMeasuresTable).
+  const modo = val('incluir-referencias-txt') || 'excluir';
+  if (modo === 'incluir') return buildMeasurementsText_Incluir();
+  return buildMeasurementsTextV2();   // 0.12.4 (item 40)
+  return buildMeasurementsText_Excluir();
+}
+  function buildAchadosText(){
+  const achadosFilled = ACHADOS.map(item => ({ item, v: val('field-' + item.id) })).filter(x => x.v);
+  if (achadosFilled.length === 0) return '';
+  const L = ['ACHADOS ECOCARDIOGRÁFICOS'];
+  achadosFilled.forEach(({item, v}) => {
+    L.push(item.title.toUpperCase() + ':');
+    // Várias linhas dentro do MESMO achado (ex.: mais de uma frase somada via pop-down, ou o texto
+    // aplicado pelo Bullseye) entram juntas num parágrafo só, separadas por espaço — não uma quebra de
+    // linha nova por item.
+    L.push(v.split('\n').map(l => l.trim()).filter(Boolean).join(' '));
+  });
+  return L.join('\n');
+}
+  function montarTextoFinal(){
+  const secoes = [buildHeaderText(), buildObservacoesText(), buildMeasurementsText(), buildAchadosText(), buildImpressaoText()]
+    .filter(s => s && s.trim());
+  return crEstiloTexto(secoes.map((x, i) => (i && /^(ACHADOS ECOCARDIOGRÁFICOS|CONCLUSÃO)\n/.test(x) ? '\n' : '') + x).join('\n\n').trim());   // 0.12.4 (item 49): uma linha em branco a mais antes de Achados e da Conclusão
+  return secoes.join('\n\n').trim();
+}
+  // peças do completo que o light não tem (grade parietal, pílula da aorta): neutras aqui
+  function aoPilulaSeios(){}
+  function parietalGridAtiva(){ return false; }
+  function buildParietalText(){ return ''; }
+  // cabeçalho do texto como o do completo, sem a linha "Arquivo:" (o light não tem hospital/setor/ritmo)
+  function buildHeaderText(){
+    var L = ['ECOCARDIOGRAMA TRANSTORÁCICO', '', 'INFORMAÇÕES CLÍNICAS'];
+    if (val('h-info-clinicas')) L.push('Indicação do exame: ' + val('h-info-clinicas'));
+    var t = juntarMedidas([outNum(val('h-idade')) ? 'Idade: ' + anosTexto(outNum(val('h-idade'))) : null, val('h-sexo') ? 'Sexo: ' + val('h-sexo') : null,
+      val('h-sc') ? 'SC: ' + outNum(val('h-sc')) + ' m²' : null]);
+    if (t) L.push(t);
+    return L.join('\n');
+  }
+  // Conclusão pronta de cada Template (a do completo ao ⟳ Gerar sem medidas; IC escrita para concordar com os achados do Template)
+  var CONCL_TPL = {
+    padrao: 'Exame dentro dos limites da normalidade.',
+    presbicardia: 'Ventrículo esquerdo com dimensões normais, função sistólica global preservada e disfunção diastólica grau 1.\nVentrículo direito com dimensões e função sistólica preservadas.\nÁtrio esquerdo aumentado.\nDegeneração fibrocálcica com acometimento da raiz da aorta, válvula aórtica e anel mitral.',
+    ic: 'Ventrículo esquerdo dilatado, com disfunção sistólica [leve/moderada/grave] por hipocinesia difusa.\nDisfunção diastólica grau 2 e aumento da pressão de enchimento.\nVentrículo direito dilatado, com disfunção sistólica [leve/moderada/grave].\nDilatação biatrial.\nRegurgitação mitral funcional.\nRegurgitação tricúspide funcional.\nSinais de congestão sistêmica.',
+    limitado: ''
+  };
+  var OBS_LIMITADO = function(padrao){ return 'Exame tecnicamente limitado.'; };   // Observações do Exame limitado (como o completo)
+
+  var $ = function(id){ return document.getElementById(id); };
+  function esc(t){ return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+  var ITENS = [OBSERVACOES].concat(ACHADOS);
+  function frase(t){ return String(t).charAt(0).toUpperCase() + String(t).slice(1).toLowerCase(); }
+
+  // ---- Medidas: [id, nome na tela, unidade, calculado] por grupo (ids do completo) ----
+  var MED = [
+    ['Aorta e átrio esquerdo', [['m-ao-seios', 'Aorta (seios de Valsalva)', 'mm'], ['m-ae-diametro', 'AE diâmetro', 'mm'], ['m-ae-volume', 'Volume do AE', 'mL'], ['m-ae-vol-indexado', 'Volume do AE indexado', 'mL/m²', 1]]],
+    ['Ventrículo esquerdo', [['m-ve-dd', 'Diâmetro diastólico', 'mm'], ['m-ve-ds', 'Diâmetro sistólico', 'mm'], ['m-ve-septo', 'Septo', 'mm'], ['m-ve-pp', 'Parede posterior', 'mm'],
+      ['m-ve-epr', 'Espessura parietal relativa', '', 1], ['m-ve-massa', 'Massa', 'g', 1], ['m-ve-massa-indexada-sc', 'Massa indexada', 'g/m²', 1], ['m-ve-fe', 'Fração de ejeção', '%', 1]]],
+    ['Ventrículo direito', [['m-vd-basal', 'Diâmetro basal', 'mm'], ['m-vd-tapse', 'TAPSE', 'mm']]],
+    ['Diástole', [['m-ve-e', 'Onda E', 'cm/s'], ['m-ve-a', 'Onda A', 'cm/s'], ['m-ve-esep', 'e′ septal', 'cm/s'], ['m-ve-elat', 'e′ lateral', 'cm/s'], ['m-ve-ea', 'Relação E/A', '', 1], ['m-ve-eeprime', 'E/e′ médio', '', 1]]],
+    ['Hemodinâmica', [['m-vd-gradiente', 'Gradiente VD-AD', 'mmHg'], ['m-vd-psap', 'PSAP', 'mmHg']]]
+  ];
+  // calculados que não aparecem na tela mas saem no texto, como no completo (volumes pelo Teichholz e massa pela altura)
+  var OCULTOS = ['m-ve-vol-diastolico', 'm-ve-vol-sistolico', 'm-ve-vol-ejetivo', 'm-ve-vdf-indexado', 'm-ve-massa-indexada-altura'];
+  var CALC = {};
+  (function(){
+    var h = '';
+    MED.forEach(function(g){ h += '<div class="gr">' + esc(g[0]) + '</div>';
+      g[1].forEach(function(m){ if (m[3]) CALC[m[0]] = 1;
+        h += '<div class="m"><span class="n">' + esc(m[1]) + (m[3] ? ' <span class="calc">calc</span>' : '') + '</span><input id="' + m[0] + '" inputmode="decimal"' + (m[3] ? ' class="auto"' : '') + '><span class="u">' + esc(m[2]) +
+          (m[0] === 'm-ve-fe' ? ' <select id="m-ve-metodo" title="Método da FE"><option>Teicholz</option><option>Simpson</option><option>3D</option></select>' : '') + '</span></div>'; }); });
+    $('med').innerHTML = h;
+    $('med-ocultos').innerHTML = OCULTOS.map(function(id){ CALC[id] = 1; return '<input id="' + id + '">'; }).join('');
+  })();
+  var manual = {};
+  Object.keys(CALC).forEach(function(id){ var e = $(id); e.addEventListener('input', function(){ manual[id] = this.value.trim() !== ''; this.classList.toggle('auto', !manual[id]); }); });
+  function setAuto(id, v, d){ if (manual[id]) return; $(id).value = (v == null || !isFinite(v)) ? '' : fmtBR(v, d); }
+  // mesmas fórmulas do completo (SC de Mosteller com 1 casa; indexados pela SC exata)
+  function calcular(){
+    var p = num('h-peso'), a = num('h-altura'), sc = p && a ? Math.sqrt(a * p / 3600) : null;
+    $('h-sc').value = sc ? fmtBR(sc, 1) : '';
+    var S = scParaCalculo(), dd = num('m-ve-dd'), ds = num('m-ve-ds'), se = num('m-ve-septo'), pp = num('m-ve-pp');
+    var vt = function(x){ var D = x / 10; return 7 * Math.pow(D, 3) / (2.4 + D); };
+    var vd = dd !== null ? vt(dd) : null, vs = ds !== null ? vt(ds) : null, ve = vd !== null && vs !== null ? vd - vs : null;
+    setAuto('m-ve-vol-diastolico', vd, 0); setAuto('m-ve-vol-sistolico', vs, 0); setAuto('m-ve-vol-ejetivo', ve, 0);
+    setAuto('m-ve-fe', vd && ve !== null ? ve / vd * 100 : null, 0);
+    var vdf = num('m-ve-vol-diastolico'); setAuto('m-ve-vdf-indexado', vdf !== null && S ? vdf / S : null, 0);
+    var ms = null; if (dd !== null && se !== null && pp !== null){ var s3 = (dd + se + pp) / 10; ms = 0.8 * (1.04 * (Math.pow(s3, 3) - Math.pow(dd / 10, 3))) + 0.6; }
+    setAuto('m-ve-massa', ms, 0);
+    var m2 = num('m-ve-massa');
+    setAuto('m-ve-massa-indexada-sc', m2 !== null && S ? m2 / S : null, 0);
+    setAuto('m-ve-massa-indexada-altura', m2 !== null && a ? m2 / Math.pow(a / 100, 2.7) : null, 0);
+    setAuto('m-ve-epr', pp !== null && dd ? 2 * pp / dd : null, 2);
+    var E = num('m-ve-e'), A = num('m-ve-a'), es = num('m-ve-esep'), el = num('m-ve-elat');
+    setAuto('m-ve-ea', E !== null && A ? E / A : null, 1);
+    var md = es !== null && el !== null ? (es + el) / 2 : es !== null ? es : el;
+    setAuto('m-ve-eeprime', E !== null && md ? E / md : null, 1);
+    var aev = num('m-ae-volume'); setAuto('m-ae-vol-indexado', aev !== null && S ? aev / S : null, 0);
+  }
+
+  // ---- Achados: uma linha por estrutura (Observações + os do completo), menu Frequentes/Raras, "→ Conclusão" ----
+  (function(){
+    var h = '', ob = $('obs-box');   // ETE: Técnica / Procedimento e Observações num card próprio
+    ITENS.forEach(function(it){
+      var F = [], R = [];
+      if (it.menu) it.menu.forEach(function(m){ (m.g === 'F' ? F : R).push(m.i); });
+      else it.options.forEach(function(o, i){ if (!it.ocultas || it.ocultas.indexOf(i) < 0) F.push(i); });
+      var grp = function(rot, L){ return L.length ? '<optgroup label="' + rot + '">' + L.map(function(i){ return '<option value="' + i + '">' + esc(it.options[i]) + '</option>'; }).join('') + '</optgroup>' : ''; };
+      var x = '<div class="ach"><div class="t">' + esc(frase(it.title)) + '</div><div class="c"><div class="lin"><select data-it="' + it.id + '"><option value="">Selecionar ▾</option>' + grp('Frequentes', F) + grp('Raras', R) + '</select>' +
+        (it.id === 'obs' ? '' : '<button type="button" class="btn sec mini" data-pc="' + it.id + '" title="Copia este achado para o fim da Conclusão, com o nome da estrutura">→ Conclusão</button>') +
+        '</div><textarea id="field-' + it.id + '" rows="1"></textarea></div></div>';
+      if (it.id === 'obs' && ob) ob.innerHTML = x; else h += x;
+    });
+    $('achados').innerHTML = h;
+  })();
+  function item(id){ for (var i = 0; i < ITENS.length; i++) if (ITENS[i].id === id) return ITENS[i]; return null; }
+  function idxDe(it, l){ var n = normLinha(l); for (var i = 0; i < it.options.length; i++) if (normLinha(it.options[i]) === n) return i; return -1; }
+  // frase escolhida no menu: entra numa linha nova; sai do campo a frase da mesma parte ("uma casa só") e a frase normal que ela contradiz (regras do completo)
+  function addFrase(it, i){
+    var ta = $('field-' + it.id), P = it.menuParte ? it.menuParte[i] : null, novo = it.options[i];
+    var exc = P && typeof MENU_EXCL !== 'undefined' && (MENU_EXCL[it.id] || []).indexOf(P) >= 0, tira = P && typeof MENU_TIRA_NORMAL !== 'undefined' && (MENU_TIRA_NORMAL[it.id] || []).indexOf(P) >= 0;
+    var normal = it.menuNormal || [], padraoUnido = it.defaultUneVirgula ? normLinha(defaultTextFor(it)) : null, ehNormal = normal.indexOf(i) >= 0;
+    var L = ta.value.split('\n').map(function(l){ return l.trim(); }).filter(Boolean).filter(function(l){
+      if (normLinha(l) === normLinha(novo)) return false;
+      if (padraoUnido && normLinha(l) === padraoUnido) return ehNormal || !(exc || tira);
+      var j = idxDe(it, l); if (j < 0 || !P) return true;
+      var pj = it.menuParte[j];
+      return !((exc && pj === P) || (normal.indexOf(j) >= 0 && (pj === P || tira)));
+    });
+    // padrão unido ("Aspectos morfológicos normais, com regurgitação mínima."): regurgitação nova troca só a 2ª parte, como no completo
+    if (padraoUnido && !ehNormal && /^com /.test(novo) && P && P !== it.menuParte[it.defaultIdx[0]] && ta.value.split('\n').some(function(l){ return normLinha(l) === padraoUnido; }))
+      novo = it.options[it.defaultIdx[0]].replace(/\.\s*$/, '') + ', ' + novo;
+    L.push(novo); ta.value = L.join('\n'); ta.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  document.addEventListener('change', function(ev){
+    var s = ev.target; if (!s.dataset || !s.dataset.it) return; var i = s.value; s.value = ''; if (i === '') return; addFrase(item(s.dataset.it), +i);
+  });
+  // → Conclusão: nome da estrutura + texto do achado (frases unidas), sem a parte normal de abertura
+  document.getElementById('achados').addEventListener('click', function(ev){
+    var b = ev.target.closest && ev.target.closest('[data-pc]'); if (!b) return;
+    var it = item(b.dataset.pc), t = $('field-' + it.id).value.trim(); if (!t) return;
+    t = t.replace(/^Aspectos morfológicos (e funcionais )?(normais|usuais),? (com|e) /i, '');
+    var fr = t.split(/\n+|(?<=\.)\s+/).map(function(f){ return f.trim().replace(/\.$/, ''); }).filter(Boolean).map(function(f){ return f.charAt(0).toLowerCase() + f.slice(1); });
+    var corpo = fr.length > 1 ? fr.slice(0, -1).join(', ') + ' e ' + fr[fr.length - 1] : fr[0];
+    corpo = corpo.replace(/^com /, '');
+    var linha = frase(it.title) + (/^(sem|ausência)/.test(corpo) ? ' ' : ' com ') + corpo + '.';
+    CRLight.addLinha('impressao', linha);
+    b.textContent = '✓ copiado'; b.classList.add('ok'); setTimeout(function(){ b.textContent = '→ Conclusão'; b.classList.remove('ok'); }, 1500);
+  });
+  $('concl-add').innerHTML = '<option value="">+ Adicionar frase da lista ▾</option>' + IMPRESSAO_OPCOES.map(function(f, i){ return '<option value="' + i + '">' + esc(f) + '</option>'; }).join('');
+  $('concl-add').addEventListener('change', function(){ var i = this.value; this.value = ''; if (i === '') return; CRLight.addLinha('impressao', IMPRESSAO_OPCOES[+i]); });
+  $('concl-limpar').addEventListener('click', function(){ $('impressao').value = ''; CRLight.atualizar(); });
+
+  // ---- Template (como no completo: achados normais + as frases do Template; Exame limitado = sem achados) ----
+  var DEF = {}; ITENS.forEach(function(it){ DEF['field-' + it.id] = defaultTextFor(it); });
+  var ultimoTpl = null;
+  function estadoTpl(){ return ITENS.map(function(it){ return val('field-' + it.id); }).join('\u0001') + '\u0002' + val('impressao'); }
+  $('tpl-aplicar').addEventListener('click', function(){
+    var k = $('tpl').value, T = TEMPLATES[k] || {}, ed = T.edits || {};
+    var mexeu = estadoTpl() !== (ultimoTpl || estadoTpl0);
+    if (mexeu && !confirm('Aplicar o Template troca o texto dos achados e da Conclusão.')) return;
+    ITENS.forEach(function(it){ $('field-' + it.id).value = k === 'limitado' ? '' : (ed[it.id] != null ? ed[it.id] : DEF['field-' + it.id]); });
+    $('field-obs').value = k === 'limitado' ? OBS_LIMITADO(DEF['field-obs']) : DEF['field-obs'];
+    $('impressao').value = CONCL_TPL[k] || '';
+    ultimoTpl = estadoTpl(); CRLight.atualizar();
+  });
+
+  var TIT = new Set(['ECOCARDIOGRAMA TRANSTORÁCICO', 'INFORMAÇÕES CLÍNICAS', 'OBSERVAÇÕES', 'MEDIDAS ECOCARDIOGRÁFICAS', 'ACHADOS ECOCARDIOGRÁFICOS', 'CONCLUSÃO',
+    'VENTRÍCULO ESQUERDO', 'VENTRÍCULO DIREITO', 'AVALIAÇÃO HEMODINÂMICA'].concat(ACHADOS.map(function(a){ return a.title.toUpperCase(); })));
+  var padrao = { impressao: CONCL_TPL.padrao, 'm-ve-metodo': 'Teicholz' }; Object.keys(DEF).forEach(function(k){ padrao[k] = DEF[k]; });
+  var CAMPOS = ['h-data', 'h-id', 'h-nome', 'h-sexo', 'h-idade', 'h-peso', 'h-altura', 'h-sc', 'h-info-clinicas', 'm-ve-metodo', 'impressao']
+    .concat(MED.reduce(function(a, g){ return a.concat(g[1].map(function(m){ return m[0]; })); }, []), OCULTOS, ITENS.map(function(it){ return 'field-' + it.id; }));
+  CRLight.iniciar({
+    ex: 'eco', nome: 'ECO',
+    faixa: 'sem calculadoras, bullseye e frases automáticas das medidas. O laudo final sai como o do ECO completo.',
+    campos: CAMPOS, padrao: padrao,
+    texto: function(){ return montarTextoFinal(); }, calcular: calcular,
+    centro: ['ECOCARDIOGRAMA TRANSTORÁCICO'],
+    ehNegrito: function(x){ return TIT.has(x.replace(/:$/, '').toUpperCase()); },
+    flags: function(){ return {}; },
+    // estado do completo: calculado com valor diferente do cálculo = digitado por cima
+    aplicar: function(){ Object.keys(CALC).forEach(function(id){ manual[id] = false; }); var v = {}; Object.keys(CALC).forEach(function(id){ v[id] = $(id).value; });
+      calcular(); Object.keys(CALC).forEach(function(id){ if (v[id] !== $(id).value){ manual[id] = v[id] !== ''; $(id).value = v[id]; } $(id).classList.toggle('auto', !manual[id]); }); ultimoTpl = null; },
+    limpar: function(){ Object.keys(CALC).forEach(function(id){ manual[id] = false; $(id).classList.add('auto'); }); ultimoTpl = null; }
+  });
+  var estadoTpl0 = estadoTpl();
+  document.querySelectorAll('#achados textarea, #obs-box textarea, #impressao').forEach(function(t){ var g = function(){ t.style.height = 'auto'; t.style.height = Math.max(34, t.scrollHeight + 2) + 'px'; }; t.addEventListener('input', g); g(); setInterval(function(){ if (document.activeElement !== t) g(); }, 1500); });
+})();
+</script>
+<script>/* ==COMMON:logo== (idêntico nos 7; 0.11.2: logo do cabeçalho; 0.11.3: logo opção 1 de 06/12 — C cinza, R e seta vermelhos cheios; ícone da aba e pílula com a sigla colorida do exame; texto "por … (cardioreporter@gmail.com)") */
+// Cabeçalho (masthead), ícone da aba e pílulas da sigla, num lugar só. Colocado logo depois do <img class="mh-logo"> de cada exame.
+// A sigla vem do <title> ("SIGLA — CardioReporter"). As pílulas são só de tela: nunca entram no texto final, PDF, RTF nem no copiar/colar.
+(function(){
+  var LOGO='data:image/png;base64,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';
+  var CORES={CAC:'#b5562b',CTC:'#1f7a8c',RMC:'#5b46a8',ECO:'#2f7d3a',STR:'#a8325e',TAVI:'#4a5568',ETE:'#2c6e8f'};   // as mesmas das pílulas do painel Laudos (COMMON:sessao)
+  // 0.12.29 (item 130): título "SIGLA light — CardioReporter" = versão light: ícone da aba em contorno (fundo branco, borda e sigla na cor do exame)
+  var m=/^\s*([A-Z]{2,5})(\s+light)?\s+—/.exec(document.title||''), SG=m?m[1]:'', COR=CORES[SG]||'#4a5568', LIGHT=!!(m&&m[2]);
+  window.CR_SIGLA=SG; window.CR_LIGHT=LIGHT;
+  if(LIGHT){ try{ document.documentElement.style.setProperty('--sg',COR); }catch(e){} }
+  var im=document.querySelectorAll('img.mh-logo'); for(var i=0;i<im.length;i++){ im[i].src=LOGO; im[i].alt='CardioReporter'; }
+  var porTxt=function(){ var sub=document.querySelectorAll('.mh-sub'); for(var j=0;j<sub.length;j++) sub[j].innerHTML='&copy;2026 Murilo Foppa · cardioreporter@gmail.com<br><span style="font-size:.88em;color:#6b7378">Versão em teste, não destinada a uso clínico · cópia, redistribuição ou modificação só com permissão do autor</span>';   /* 0.12.1: direitos provisórios (até a licença definitiva); 0.12.3: duas linhas, sem "uso pessoal autorizado" (ambíguo com a faixa de uso clínico) */ };
+  // 0.12.25 (item 124): pílula "versão X" no canto direito do cabeçalho, como na página de rosto (só tela; no celular, centralizada embaixo)
+  var verPil=function(){ var V='0.12.32'; if(V.indexOf('@@')>=0){ var mv=/_v(\d+(?:\.\d+){0,2})/.exec(decodeURIComponent((location.pathname||'').split('/').pop()||'')); V=mv?mv[1]:''; } if(!V) return;
+    var ms=document.querySelectorAll('.masthead'); if(!ms.length || document.getElementById('cr-ver-pil')) return;
+    var cs=document.createElement('style'); cs.id='cr-ver-css';
+    cs.textContent='.cr-ver{position:absolute;top:8px;right:16px;font-size:12px;line-height:1.4;font-weight:400;color:#2f5d5a;border:1px solid #2f5d5a;border-radius:999px;padding:3px 10px;white-space:nowrap}'+
+      '@media (max-width:720px){.cr-ver-w{text-align:center}.cr-ver{position:static;display:inline-block;margin-top:6px}}@media print{.cr-ver-w{display:none}}';
+    document.head.appendChild(cs);
+    var w=document.createElement('div'); w.className='cr-ver-w'; w.innerHTML='<span class="cr-ver" id="cr-ver-pil" title="Versão do CardioReporter">versão '+V+'</span>'; ms[0].appendChild(w); };
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ porTxt(); verPil(); }); else { porTxt(); verPil(); }
+  if(!SG) return;
+  // Ícone da aba: quadrado na cor do exame com a sigla em branco.
+  var fs=SG.length>3?13:16;
+  var svg=LIGHT?'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="1.5" y="1.5" width="29" height="29" rx="6" fill="#fff" stroke="'+COR+'" stroke-width="3"/><text x="16" y="'+(SG.length>3?20.5:21.5)+'" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="'+(SG.length>3?12:15)+'" text-anchor="middle" fill="'+COR+'" letter-spacing="-0.5">'+SG+'</text></svg>'
+    :'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="'+COR+'"/><text x="16" y="'+(SG.length>3?20.5:21.5)+'" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="'+fs+'" text-anchor="middle" fill="#fff" letter-spacing="-0.5">'+SG+'</text></svg>';
+  var old=document.querySelectorAll('link[rel="icon"]'); for(var k=0;k<old.length;k++) old[k].parentNode.removeChild(old[k]);
+  var l=document.createElement('link'); l.rel='icon'; l.type='image/svg+xml'; l.href='data:image/svg+xml,'+encodeURIComponent(svg); document.head.appendChild(l);
+  // Pílula da sigla (só tela, por CSS ::before — não mexe no texto dos títulos): título do laudo e janelas de conferência.
+  var st=document.createElement('style'); st.id='cr-sg-pilula';
+  st.textContent=':root{--cr-sg:"'+SG+'";--cr-sg-cor:'+COR+'}'+
+    '#formSheet h1.title::before,.segid-top h3::before,.cr-conf-box header h3::before,.modal-box h3::before{content:var(--cr-sg);display:inline-block;font:800 0.62em Consolas,Menlo,monospace;letter-spacing:.04em;color:#fff;background:var(--cr-sg-cor);border-radius:4px;padding:2px 7px;margin-right:9px;vertical-align:0.18em}'+
+    '.segid-top h3::before,.cr-conf-box header h3::before,.modal-box h3::before{font-size:11px;vertical-align:1px}'+
+    '@media print{#formSheet h1.title::before{content:none}}';
+  document.head.appendChild(st);
+})();
+/* ==/COMMON:logo== */
+</script>
+</body></html>
