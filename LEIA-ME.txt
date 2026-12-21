@@ -1,11 +1,11 @@
 CardioReporter — gerador de laudos de exames de imagem cardiovascular
-Versão: os 7 exames 0.12.32 (19/12/2026)
+Versão: 0.12.33
 Contato: cardioreporter@gmail.com
 
 CONTEÚDO DESTA PASTA
 - index.html: página de rosto (lista dos exames, manuais, referências técnicas e sobre o autor).
 - cac.html, ctc.html, eco.html, ete.html, rmc.html, str.html, tavi.html: os laudos (abra no Chrome ou no Edge).
-- <exame>_light.html: versões light (menos ferramentas; o RTF abre nas duas versões). Nesta versão: cac_light.html, ctc_light.html, eco_light.html, ete_light.html, rmc_light.html, str_light.html.
+- <exame>_light.html: versões light (menos ferramentas; o RTF abre nas duas versões). Nesta versão: CAC, CTC, ECO, ETE, RMC e STR.
 - manual_de_uso_<exame>.html e referencia_tecnica_<exame>.html: manual e referências técnicas de cada exame
   (mantenha na mesma pasta dos laudos para os botões "? Ajuda" e "📚 Referências" funcionarem).
 - cardioreporter_icone.png: ícone da prévia dos links.

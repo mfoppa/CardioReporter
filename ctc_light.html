@@ -58,6 +58,23 @@ footer{font-size:12px;color:var(--cinza);text-align:center;margin:16px 0}
 .cr-ov{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:99998;display:flex;align-items:center;justify-content:center}
 .cr-ov>div{background:#fff;max-width:560px;margin:16px;padding:18px 22px;border-radius:8px;font-size:13px;line-height:1.5;color:#23292c;max-height:88vh;overflow:auto}
 @media(max-width:600px){.ach{grid-template-columns:1fr}.topo .ver{margin-left:0}.topo .faixa .ir{margin-left:0;text-align:left}}
+/* 0.12.33 (item 143): mais compacto na vertical — fonte 13 px, caixas mais baixas, Medidas mais baixas; menus de frases sem caixa, como no completo */
+body{font-size:13px;line-height:1.35}
+.card{padding:8px 12px;margin-bottom:8px;border-radius:8px}.card h2{font-size:13.5px;margin:0 0 5px}
+input,select,textarea{padding:2px 6px;border-radius:4px;font-size:13px}
+input,select{height:25px}input[type=checkbox],input[type=radio]{height:auto}
+textarea{min-height:24px;line-height:1.35;padding:3px 6px}
+.idl{gap:4px 8px}.idl label{font-size:11.5px}
+.med{gap:2px 40px}.m{gap:5px}.m span.n{font-size:12.5px}.m input{width:62px;height:23px}.m .u{font-size:11px;min-width:30px}
+.ach{gap:3px 8px;margin-bottom:6px}.ach .t{font-size:12.5px;padding-top:3px}.ach .c{gap:2px}
+.ach select,select.menu,.lin select{border:none;border-bottom:1px solid #c3ccd6;border-radius:0;background:transparent;height:22px;font-size:12.5px;color:#5b6367;padding:0 2px}
+#tpl{border:1px solid #c3ccd6;border-radius:4px;background:#fff;height:25px;color:inherit;padding:2px 6px;font-size:13px}
+.vsw{display:inline-flex;align-items:center;gap:6px;margin-left:auto;font:600 12.5px "Segoe UI",Arial,sans-serif}.vsw .lb{color:#5b6367}
+.vsw .sg{display:inline-flex;border-radius:7px;overflow:hidden;border:1.5px solid #9aa8ad}
+.vsw .sg a,.vsw .sg span{padding:4px 12px;text-decoration:none;font:600 13px "Segoe UI",Arial,sans-serif;white-space:nowrap}
+.vsw .c{background:#e3eeea;color:#2f5d5a}.vsw .c.at{background:#2f5d5a;color:#fff}.vsw .l{background:#e2eaf2;color:#36506b;border-left:1.5px solid #9aa8ad}.vsw .l.at{background:#36506b;color:#fff}
+.vsw a{cursor:pointer}.vsw a.c:hover{background:#d2e4dd}.vsw a.l:hover{background:#d3dfeb}.vsw .at{cursor:default}
+.mesa-ln{display:flex;gap:26px;flex-wrap:wrap;align-items:center}.mesa-ln .m span.n{width:auto;margin-right:4px}
 @media print{.topo,.acao,.card:not(.final),footer{display:none}}
 /* ==/COMMON:css-light== */
 
@@ -84,10 +101,10 @@ table.segs tr.alt td:first-child{font-weight:700;color:#8a3b12}
   <h2>Identificação e informações clínicas</h2>
   <div class="idl">
     <div><label for="h-data">Data do exame</label><input id="h-data" placeholder="DD/MM/AAAA" maxlength="10"></div>
-    <div><label for="h-id">ID *</label><input id="h-id"></div>
-    <div><label for="h-nome">Nome (iniciais) *</label><input id="h-nome" maxlength="8" placeholder="ex.: JAS"></div>
-    <div><label for="h-sexo">Sexo *</label><select id="h-sexo"><option value="">—</option><option value="M">Masculino</option><option value="F">Feminino</option></select></div>
-    <div><label for="h-idade">Idade *</label><input id="h-idade" type="number" min="0" max="120"></div>
+    <div><label for="h-id">ID</label><input id="h-id"></div>
+    <div><label for="h-nome">Nome (iniciais)</label><input id="h-nome" maxlength="8" placeholder="ex.: JAS"></div>
+    <div><label for="h-sexo">Sexo</label><select id="h-sexo"><option value="">—</option><option value="M">Masculino</option><option value="F">Feminino</option></select></div>
+    <div><label for="h-idade">Idade</label><input id="h-idade" type="number" min="0" max="120"></div>
     <div class="ind"><label for="h-info-clinicas">Indicação do exame</label><input id="h-info-clinicas" placeholder="Ex.: investigação de doença coronariana"></div>
   </div>
   <div id="cr-alerta-id"></div>
@@ -111,8 +128,8 @@ table.segs tr.alt td:first-child{font-weight:700;color:#8a3b12}
   <h2>Achados</h2>
   <div class="ach"><div class="t">Escore de cálcio</div><div class="c">
     <div class="med">
-      <div class="m"><span class="n">Escore total (Agatston)</span><input id="escore-total" type="number" min="0" step="any"><span class="u">UA</span></div>
-      <div class="m"><span class="n">Percentil MESA <span class="calc" title="Calculado pela tabela MESA (raça branca; 45–84 anos) com idade, sexo e escore total">calc</span></span><input id="percentil" type="number" min="0" max="100" step="1" class="auto"><span class="u"><button type="button" class="lk" id="perc-rst" title="Voltar ao percentil calculado" style="display:none">↺</button></span></div>
+      <div class="mesa-ln"><div class="m"><span class="n">Escore total (Agatston)</span><input id="escore-total" type="number" min="0" step="any"><span class="u">UA</span></div>
+      <div class="m"><span class="n">Percentil MESA <span class="calc" title="Calculado pela tabela MESA (raça branca; 45–84 anos) com idade, sexo e escore total">calc</span></span><input id="percentil" type="number" min="0" max="100" step="1" class="auto"><span class="u"><button type="button" class="lk" id="perc-rst" title="Voltar ao percentil calculado" style="display:none">↺</button></span></div></div>
     </div>
     <input type="hidden" id="massa">
     <label style="display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--txt)"><input type="checkbox" id="sem-cac" style="width:auto"> Este exame não inclui escore de cálcio</label>
@@ -152,7 +169,7 @@ table.segs tr.alt td:first-child{font-weight:700;color:#8a3b12}
 // "laudo_cac_v0.1.0.html" → "v0.1.0"; "laudo_cac_v0.1.0 (1).html" → "v0.1.0"; nomes antigos: "laudo_cac_v19.html" → "v19"; "laudo_rmc_v22_1.html" → "v22.1".
 // 0.10.3: preenchida pelo montar.js; vale mesmo que o arquivo seja renomeado (ex.: rmc.html no GitHub Pages)
 function versaoDoArquivo(){
-  var CR_VERSAO = '0.12.32';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
+  var CR_VERSAO = '0.12.33';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
   if (CR_VERSAO.indexOf('@@') < 0) return 'v' + CR_VERSAO;
   try {
     var nome = (document.location.pathname || '').split('/').pop() || '';
@@ -424,7 +441,7 @@ var AVISO_USO_HTML = '<b style="font-size:15px">Aviso de uso — CardioReporter<
 // O estado do RTF é o do completo: {\*\crstate <base64 de {cr:1, exame, versao, dados:{v:1, quando, campos, flags}}>} — o RTF abre nos dois.
 // "Abrir no <EX> completo ↗": grava o laudo na lista do completo (laudo-<ex>-draft:r:<id>) e abre o completo da mesma pasta já no Retomar.
 var CRLight = (function(){
-  var CFG = null, EX = '', SG = '', CUSTOM = false, TXT = '', K = '', PADRAO = {}, T_SAVE = 0, EXTRA = {};   // EXTRA: campos do completo que o light não tem (voltam iguais no RTF)
+  var CFG = null, EX = '', SG = '', CUSTOM = false, TXT = '', K = '', PADRAO = {}, T_SAVE = 0, EXTRA = {}, SUJO = false, CARREGANDO = false;   // EXTRA: campos do completo que o light não tem (voltam iguais no RTF)
   function $(id){ return document.getElementById(id); }
   function esc(t){ return String(t == null ? '' : t).replace(/[&<>"]/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function g(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
@@ -451,11 +468,9 @@ var CRLight = (function(){
       (versao() ? '<span class="ver" title="Versão do CardioReporter">versão ' + esc(versao()) + '</span>' : '') +
       '<span class="links"><button type="button" id="lt-aviso" title="Aviso de uso: limitações, responsabilidade, privacidade e direitos">⚠ Aviso</button>' +
       '<button type="button" id="lt-ref" title="Referência técnica deste exame: pontos de corte e diretrizes">📚 Referências</button></span></header>' +
-      '<div class="faixa"><span><b>Versão light</b> — ' + CFG.faixa + '</span><span class="ir"><a href="#" id="lt-ponte">Abrir no ' + esc(SG) + ' completo ↗</a>' +
-      '<small>funciona quando o ' + esc(SG) + ' completo está na mesma pasta</small></span></div>';
+      '<div class="faixa"><span><b>Versão light</b> — ' + CFG.faixa + '</span></div>';   // 0.12.33 (item 142): a troca de versão foi para a Sessão
     $('lt-aviso').addEventListener('click', aviso);
     $('lt-ref').addEventListener('click', function(){ window.open('referencia_tecnica_' + EX + '.html', '_blank', 'noopener'); });
-    $('lt-ponte').addEventListener('click', function(ev){ ev.preventDefault(); ponte(); });
   }
   function aviso(){
     var h = (typeof AVISO_USO_HTML === 'string' ? AVISO_USO_HTML : '<b>Aviso de uso — CardioReporter</b>')
@@ -469,33 +484,23 @@ var CRLight = (function(){
     b.className = 'acao';
     b.innerHTML = '<button type="button" class="btn" id="lt-novo">Novo laudo</button>' +
       '<button type="button" class="btn sec" id="lt-abrir">Abrir RTF…</button><input type="file" id="lt-arq" accept=".rtf,application/rtf,text/rtf" hidden>' +
-      '<button type="button" class="btn sec" id="lt-retomar">Retomar último</button>' +
-      '<span class="saiu" id="lt-ultimo">Rascunho automático só do último laudo.</span>';
-    $('lt-novo').addEventListener('click', function(){ if (preenchido() && !confirm('Novo laudo: limpa tudo (identificação, medidas, achados e Conclusão) e apaga o rascunho deste navegador.')) return; novo(); });
+      '<span class="saiu">Sem rastro: nada fica gravado neste navegador — guarde o laudo pelo Salvar RTF.</span>' +
+      '<span class="vsw lv"><span class="lb">Versão</span><span class="sg"><a href="#" class="c" id="lt-ir-completo" title="Leva este laudo para o ' + esc(SG) + ' completo (arquivo da mesma pasta), sem gravar no navegador">Completa ↗</a><span class="l at">Light</span></span></span>';
+    $('lt-novo').addEventListener('click', function(){ if (preenchido() && SUJO && !confirm('Novo laudo: limpa tudo (identificação, medidas, achados e Conclusão). O laudo atual não foi copiado nem salvo.')) return; novo(); });
     $('lt-abrir').addEventListener('click', function(){ $('lt-arq').click(); });
     $('lt-arq').addEventListener('change', function(){ var f = this.files && this.files[0]; this.value = ''; if (f) abrirArquivo(f); });
-    $('lt-retomar').addEventListener('click', retomarUltimo);
-    rotuloUltimo();
+    $('lt-ir-completo').addEventListener('click', function(ev){ ev.preventDefault(); ponte(); });
   }
-  function rotuloUltimo(){
-    var e = $('lt-ultimo'), o = ultimo(); if (!e) return;
-    e.textContent = o ? 'Último laudo guardado: ' + [o.dados.campos['h-nome'], o.dados.campos['h-id']].filter(Boolean).join(' · ') + (o.dados.quando ? ' (' + o.dados.quando + ')' : '') : 'Rascunho automático só do último laudo.';
-  }
-  function ultimo(){ try{ var o = JSON.parse(g(K) || 'null'); return o && o.dados && o.dados.campos ? o : null; }catch(e){ return null; } }
   // cfg.naoConta: campos montados sozinhos (não dizem que há laudo)
   function preenchido(){ return CFG.campos.some(function(id){ var e = $(id); if (!e || id === 'h-data' || (CFG.naoConta || []).indexOf(id) >= 0) return false; if (e.type === 'checkbox') return e.checked !== !!PADRAO[id]; return val(id) !== String(PADRAO[id] == null ? '' : PADRAO[id]).trim(); }) || CUSTOM; }
-  function guardar(){ clearTimeout(T_SAVE); T_SAVE = setTimeout(function(){ if (preenchido()){ s(K, JSON.stringify({ t: Date.now(), dados: coletar() })); rotuloUltimo(); } }, 500); }
-  function retomarUltimo(){
-    var o = ultimo(); if (!o){ toast('Não há laudo guardado neste navegador.'); return; }
-    if (preenchido() && !confirm('Retomar o último laudo guardado? O que está na tela agora é substituído.')) return;
-    aplicar(o.dados); toast('Último laudo retomado. Confira a identificação.');
-  }
+  // 0.12.33 (item 144): light sempre sem rastro — nada é gravado no navegador; SUJO = mudou desde o último Copy&Paste/Salvar RTF (aviso ao fechar a aba)
+  function guardar(){ if (!CARREGANDO) SUJO = true; }
   function novo(){
     CFG.campos.forEach(function(id){ var e = $(id); if (e) poe(e, PADRAO[id]); });
     if ($('h-data')) $('h-data').value = hoje();
     CUSTOM = false; TXT = ''; EXTRA = {};
     if (CFG.limpar) CFG.limpar();
-    d(K); rotuloUltimo(); atualizar(true);
+    CARREGANDO = true; atualizar(true); CARREGANDO = false; SUJO = false;
   }
 
   // ---- estado (formato do completo) ----
@@ -516,7 +521,7 @@ var CRLight = (function(){
     CUSTOM = !!f.finalCustom && typeof f.finalText === 'string';
     TXT = CUSTOM ? String(f.finalText).replace(/^\s*Arquivo:[^\n]*\n\s*/, '') : '';
     if (CFG.aplicar) CFG.aplicar(f, dados || {});
-    atualizar(true);
+    CARREGANDO = true; atualizar(true); CARREGANDO = false;
   }
 
   // ---- laudo final ----
@@ -558,8 +563,10 @@ var CRLight = (function(){
   function dataArq(){ var m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(val('h-data')); if (m) return m[3] + ('0' + m[2]).slice(-2) + ('0' + m[1]).slice(-2); var h = new Date(); return h.getFullYear() + ('0' + (h.getMonth() + 1)).slice(-2) + ('0' + h.getDate()).slice(-2); }
   function nomeArquivo(){ return [SG, dataArq(), slug(val('h-id')) || 'SEMID', slug(val('h-nome')) || 'SEMNOME', slug(val('h-sexo')) || 'S', slug(val('h-idade')) || 'SI'].join('_') + '.rtf'; }
   function confere(){
-    var falta = [['h-id', 'ID'], ['h-nome', 'iniciais'], ['h-sexo', 'sexo'], ['h-idade', 'idade']].filter(function(p){ return $(p[0]) && !val(p[0]); }).map(function(p){ return p[1]; });
-    if (falta.length && !confirm('Identificação incompleta (falta ' + falta.join(', ') + '). Continuar assim mesmo?')) return false;
+    // 0.12.33 (item 141): identificação sem campos obrigatórios; o exame lista os que precisa (CAC: sexo e idade, pelo percentil MESA)
+    var ROT = { 'h-id': 'ID', 'h-nome': 'iniciais', 'h-sexo': 'sexo', 'h-idade': 'idade' };
+    var falta = (CFG.obrigatorios || []).filter(function(id){ return $(id) && !val(id); }).map(function(id){ return ROT[id] || id; });
+    if (falta.length && !confirm('Falta ' + falta.join(' e ') + ' (necessário para este exame). Continuar assim mesmo?')) return false;
     if (/\[[^\]\n]*\/[^\]\n]*\]|_\./.test(texto()) && !confirm('O laudo ainda tem lacunas para preencher ([opção/opção] ou "_"). Continuar assim mesmo?')) return false;
     return true;
   }
@@ -572,6 +579,7 @@ var CRLight = (function(){
       var r = document.createRange(); r.selectNodeContents(div); var sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
       try{ ok = document.execCommand('copy'); }catch(e){} sel.removeAllRanges(); div.remove();
     }
+    if (ok) SUJO = false;
     toast(ok ? 'Copiado (títulos em negrito, Calibri 12). Confira o paciente antes de colar: ' + [val('h-id'), val('h-nome'), val('h-sexo'), val('h-idade') ? val('h-idade') + ' anos' : ''].filter(Boolean).join(' · ') : 'Não foi possível copiar: selecione o texto da folha e use Ctrl+C.', 7000);
   }
   function rtfTexto(t){ return t.replace(/[\\{}]/g, function(c){ return '\\' + c; }).replace(/[^\x00-\x7F]/g, function(c){ return '\\u' + c.charCodeAt(0) + '?'; }); }
@@ -588,6 +596,7 @@ var CRLight = (function(){
     var nome = nomeArquivo(), b = new Blob([rtf()], { type: 'application/rtf' }), a = document.createElement('a');
     a.href = URL.createObjectURL(b); a.download = nome; document.body.appendChild(a); a.click();
     setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    SUJO = false;
     toast('RTF salvo: ' + nome + ' (abre no light e no completo).', 6000);
   }
   function lerEstado(txt){
@@ -601,7 +610,7 @@ var CRLight = (function(){
       if (!est){ toast('Este arquivo não tem o estado do CardioReporter: abra um RTF salvo pelo ' + SG + ' (light ou completo).', 6000); return; }
       if (est.exame && est.exame !== EX){ toast('Este RTF é um laudo de ' + String(est.exame).toUpperCase() + ', não de ' + SG + '.', 6000); return; }
       if (preenchido() && !confirm('Abrir ' + f.name + '? O que está na tela agora é substituído.')) return;
-      aplicar(est.dados); toast('Laudo aberto de ' + f.name + '. Confira a identificação.', 5000);
+      aplicar(est.dados); SUJO = false; toast('Laudo aberto de ' + f.name + '. Confira a identificação.', 5000);
     };
     rd.readAsText(f);
   }
@@ -613,14 +622,28 @@ var CRLight = (function(){
     if (n !== arq) return dir + encodeURIComponent(n).replace(/%2F/g, '/');
     return g('cardioreporter-url-' + EX) || (dir + EX + '.html');
   }
+  // 0.12.33 (itens 142 e 144): entrega o laudo direto à janela do completo (mensagem entre janelas, com confirmação), sem gravar no navegador;
+  // o completo abre em modo sem rastro (#privado). Sem confirmação em ~4 s: o laudo fica aqui e o médico é avisado.
   function ponte(){
-    var dados = coletar(), c = dados.campos;
-    var id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    var it = { v: 3, id: id, criado: Date.now(), ts: Date.now(), quando: dados.quando, nome: c['h-nome'] || '', rid: c['h-id'] || '', sexo: c['h-sexo'] || '', idade: c['h-idade'] || '',
-      status: 'rascunho', snap: '', hash: '', salvoHash: '', texto: '', arquivo: '', copiado: false, lacunas: false, pendManual: false, wip: '', lixo: false, origem: 'light', dados: dados };
-    if (!s('laudo-' + EX + '-draft:r:' + id, JSON.stringify(it))){ toast('Não foi possível passar o laudo (armazenamento do navegador bloqueado). Use Salvar RTF e abra o RTF no completo.', 7000); return; }
-    var w = window.open(urlCompleto() + '#retomar=' + encodeURIComponent(id), '_blank');
-    toast(w ? 'Abrindo no ' + SG + ' completo (confirme “Retomar” lá).' : 'O navegador bloqueou a nova aba: permita pop-ups ou use Salvar RTF.', 6000);
+    var dados = coletar(), w = null, ok = false;
+    try{ w = window.open(urlCompleto() + '#privado&recebe', '_blank'); }catch(e){ w = null; }
+    if (!w){ toast('O navegador bloqueou a nova aba: permita pop-ups ou use Salvar RTF.', 6000); return; }
+    function ouve(ev){ var m = ev.data; if (ev.source !== w || !m || m.cr !== 'cr-ponte') return;
+      if (m.t === 'pronto') w.postMessage({ cr: 'cr-ponte', t: 'laudo', ex: EX, dados: dados }, '*');
+      else if (m.t === 'ok'){ ok = true; window.removeEventListener('message', ouve); SUJO = false; toast('Laudo aberto no ' + SG + ' completo (modo sem rastro).', 5000); } }
+    window.addEventListener('message', ouve);
+    setTimeout(function(){ if (ok) return; window.removeEventListener('message', ouve); try{ w.close(); }catch(e){}
+      alert('Versão completa não encontrada nesta pasta. O laudo continua aqui; salve o RTF para abrir no ' + SG + ' completo.'); }, 4000);
+  }
+  // recebe o laudo do completo (que abriu esta página com #recebe)
+  function recebe(){
+    if (!/[#&]recebe(&|$)/.test(location.hash || '') || !window.opener) return;
+    try{ history.replaceState(null, '', String(location.href).split('#')[0]); }catch(e){}
+    var op = window.opener, feito = false, n = 0;
+    window.addEventListener('message', function(ev){ var m = ev.data; if (feito || ev.source !== op || !m || m.cr !== 'cr-ponte' || m.t !== 'laudo' || m.ex !== EX) return;
+      feito = true; aplicar(m.dados); SUJO = true; try{ op.postMessage({ cr: 'cr-ponte', t: 'ok' }, '*'); }catch(e){}
+      toast('Laudo recebido do ' + SG + ' completo. No light, as ferramentas do completo ficam só como texto (voltam iguais se reabrir no completo).', 7000); });
+    (function pronto(){ if (feito || n++ > 30) return; try{ op.postMessage({ cr: 'cr-ponte', t: 'pronto' }, '*'); }catch(e){} setTimeout(pronto, 300); })();
   }
 
   // ---- utilidades para os exames ----
@@ -633,6 +656,7 @@ var CRLight = (function(){
     cfg.campos.forEach(function(id){ var e = $(id); if (!e) return; PADRAO[id] = e.type === 'checkbox' ? e.defaultChecked : e.tagName === 'SELECT' ? ([].filter.call(e.options, function(o){ return o.defaultSelected; })[0] || e.options[0] || { value: '' }).value : e.defaultValue != null ? e.defaultValue : ''; });
     Object.keys(cfg.padrao || {}).forEach(function(id){ PADRAO[id] = cfg.padrao[id]; var e = $(id); if (e && !e.value) e.value = cfg.padrao[id]; });   // texto inicial (ex.: Técnica padrão) não conta como preenchido
     if ($('h-data') && !$('h-data').value) $('h-data').value = hoje();
+    try{ localStorage.removeItem(K); }catch(e){}   // 0.12.33 (item 144): apaga o "último laudo" que versões anteriores guardavam
     topo(); barra(); folha();
     var aId = $('cr-alerta-id'); if (aId){ aId.className = 'alerta'; aId.textContent = '⚠ Confira se ID, iniciais, sexo e idade são do paciente do exame aberto no aparelho ou no PACS. A versão light não confere a identificação automaticamente.'; }
     var aS = $('cr-alerta-saida'); if (aS){ aS.className = 'alerta'; aS.textContent = '⚠ Antes de colar, confira se as imagens que você leu, este laudo e o exame aberto no PACS são do mesmo paciente (ID, nome, sexo e idade).'; }
@@ -642,7 +666,9 @@ var CRLight = (function(){
     var w = document.querySelector('.wrap') || document.body;
     w.addEventListener('input', function(ev){ if (ev.target && ev.target.id === 'folha') return; atualizar(); });
     w.addEventListener('change', function(ev){ if (ev.target && (ev.target.id === 'folha' || ev.target.id === 'lt-arq')) return; atualizar(); });
-    atualizar(true);
+    CARREGANDO = true; atualizar(true); CARREGANDO = false;
+    window.addEventListener('beforeunload', function(ev){ if (SUJO && preenchido()){ ev.preventDefault(); ev.returnValue = 'O laudo não foi salvo. Sair mesmo assim?'; return ev.returnValue; } });
+    recebe();
   }
   return { iniciar: iniciar, atualizar: atualizar, texto: texto, auto: auto, coletar: coletar, aplicar: aplicar, rtf: rtf, nomeArquivo: nomeArquivo, lerEstado: lerEstado,
     urlCompleto: urlCompleto, ponte: ponte, novo: novo, addLinha: addLinha, menu: menu, val: val, custom: function(){ return CUSTOM; }, toast: toast };
@@ -790,9 +816,9 @@ try{ window.CRLight = CRLight; }catch(e){}
     "TRONCO DA CORONÁRIA ESQUERDA com origem no seio de Valsalva esquerdo ramifica-se na artéria descendente anterior esquerda, na artéria circunflexa e no ramo intermédio. Não há evidência de placa aterosclerótica ou de estenose.",
     "RAMO INTERMÉDIO sem lesões obstrutivas.",
     "TRONCO DA CORONÁRIA ESQUERDA com placa não obstrutiva.",
-    "TRONCO DA CORONÁRIA ESQUERDA com estenose leve (<50%).",
-    "TRONCO DA CORONÁRIA ESQUERDA com estenose moderada (50–69%).",
-    "TRONCO DA CORONÁRIA ESQUERDA com estenose grave (≥70%).",
+    "TRONCO DA CORONÁRIA ESQUERDA com estenose leve.",
+    "TRONCO DA CORONÁRIA ESQUERDA com estenose moderada.",
+    "TRONCO DA CORONÁRIA ESQUERDA com estenose grave.",
     "Stent no segmento ___ pérvio/ocluído/com reestenose intrastent."
   ];
   var DA_OPCOES = [
@@ -800,19 +826,19 @@ try{ window.CRLight = CRLight; }catch(e){}
     "ARTÉRIA DESCENDENTE ANTERIOR ESQUERDA com trajeto intramiocárdico superficial no segmento médio.",
     "Segmento proximal sem lesões significativas.",
     "Segmento proximal com placa não obstrutiva.",
-    "Segmento proximal com estenose leve (<50%).",
-    "Segmento proximal com estenose moderada (50–69%).",
-    "Segmento proximal com estenose grave (≥70%).",
+    "Segmento proximal com estenose leve.",
+    "Segmento proximal com estenose moderada.",
+    "Segmento proximal com estenose grave.",
     "Segmento médio sem lesões significativas.",
     "Segmento médio com placa não obstrutiva.",
-    "Segmento médio com estenose leve (<50%).",
-    "Segmento médio com estenose moderada (50–69%).",
-    "Segmento médio com estenose grave (≥70%).",
+    "Segmento médio com estenose leve.",
+    "Segmento médio com estenose moderada.",
+    "Segmento médio com estenose grave.",
     "Segmento distal sem lesões significativas.",
     "Segmento distal com placa não obstrutiva.",
-    "Segmento distal com estenose leve (<50%).",
-    "Segmento distal com estenose moderada (50–69%).",
-    "Segmento distal com estenose grave (≥70%).",
+    "Segmento distal com estenose leve.",
+    "Segmento distal com estenose moderada.",
+    "Segmento distal com estenose grave.",
     "Ramo diagonal sem lesões obstrutivas.",
     "Ramos diagonais sem lesões obstrutivas.",
     "Primeiro ramo diagonal sem estenose significativa.",
@@ -825,14 +851,14 @@ try{ window.CRLight = CRLight; }catch(e){}
     "ARTÉRIA CIRCUNFLEXA dominante com trajeto epicárdico usual sem placas ateroscleróticas ou estenoses significativas.",
     "Segmento proximal sem estenoses significativas.",
     "Segmento proximal com placa não obstrutiva.",
-    "Segmento proximal com estenose leve (<50%).",
-    "Segmento proximal com estenose moderada (50–69%).",
-    "Segmento proximal com estenose grave (≥70%).",
+    "Segmento proximal com estenose leve.",
+    "Segmento proximal com estenose moderada.",
+    "Segmento proximal com estenose grave.",
     "Segmento distal sem estenoses significativas.",
     "Segmento distal com placa não obstrutiva.",
-    "Segmento distal com estenose leve (<50%).",
-    "Segmento distal com estenose moderada (50–69%).",
-    "Segmento distal com estenose grave (≥70%).",
+    "Segmento distal com estenose leve.",
+    "Segmento distal com estenose moderada.",
+    "Segmento distal com estenose grave.",
     "Ramo marginal sem lesões obstrutivas.",
     "Ramos marginais sem lesões obstrutivas.",
     "Primeiro ramo marginal sem estenose significativa.",
@@ -847,19 +873,19 @@ try{ window.CRLight = CRLight; }catch(e){}
     "ARTÉRIA CORONÁRIA DIREITA codominante com origem e curso usuais sem lesões ateroscleróticas significativas.",
     "Segmento proximal sem lesões significativas.",
     "Segmento proximal com placa não obstrutiva.",
-    "Segmento proximal com estenose leve (<50%).",
-    "Segmento proximal com estenose moderada (50–69%).",
-    "Segmento proximal com estenose grave (≥70%).",
+    "Segmento proximal com estenose leve.",
+    "Segmento proximal com estenose moderada.",
+    "Segmento proximal com estenose grave.",
     "Segmento médio sem lesões significativas.",
     "Segmento médio com placa não obstrutiva.",
-    "Segmento médio com estenose leve (<50%).",
-    "Segmento médio com estenose moderada (50–69%).",
-    "Segmento médio com estenose grave (≥70%).",
+    "Segmento médio com estenose leve.",
+    "Segmento médio com estenose moderada.",
+    "Segmento médio com estenose grave.",
     "Segmento distal sem lesões significativas.",
     "Segmento distal com placa não obstrutiva.",
-    "Segmento distal com estenose leve (<50%).",
-    "Segmento distal com estenose moderada (50–69%).",
-    "Segmento distal com estenose grave (≥70%).",
+    "Segmento distal com estenose leve.",
+    "Segmento distal com estenose moderada.",
+    "Segmento distal com estenose grave.",
     "Ramo descendente posterior sem estenoses significativas.",
     "Ramo póstero-lateral sem estenoses significativas.",
     "Ramos descendente posterior e póstero-lateral sem estenoses significativas.",
@@ -1124,7 +1150,7 @@ try{ window.CRLight = CRLight; }catch(e){}
   var im=document.querySelectorAll('img.mh-logo'); for(var i=0;i<im.length;i++){ im[i].src=LOGO; im[i].alt='CardioReporter'; }
   var porTxt=function(){ var sub=document.querySelectorAll('.mh-sub'); for(var j=0;j<sub.length;j++) sub[j].innerHTML='&copy;2026 Murilo Foppa · cardioreporter@gmail.com<br><span style="font-size:.88em;color:#6b7378">Versão em teste, não destinada a uso clínico · cópia, redistribuição ou modificação só com permissão do autor</span>';   /* 0.12.1: direitos provisórios (até a licença definitiva); 0.12.3: duas linhas, sem "uso pessoal autorizado" (ambíguo com a faixa de uso clínico) */ };
   // 0.12.25 (item 124): pílula "versão X" no canto direito do cabeçalho, como na página de rosto (só tela; no celular, centralizada embaixo)
-  var verPil=function(){ var V='0.12.32'; if(V.indexOf('@@')>=0){ var mv=/_v(\d+(?:\.\d+){0,2})/.exec(decodeURIComponent((location.pathname||'').split('/').pop()||'')); V=mv?mv[1]:''; } if(!V) return;
+  var verPil=function(){ var V='0.12.33'; if(V.indexOf('@@')>=0){ var mv=/_v(\d+(?:\.\d+){0,2})/.exec(decodeURIComponent((location.pathname||'').split('/').pop()||'')); V=mv?mv[1]:''; } if(!V) return;
     var ms=document.querySelectorAll('.masthead'); if(!ms.length || document.getElementById('cr-ver-pil')) return;
     var cs=document.createElement('style'); cs.id='cr-ver-css';
     cs.textContent='.cr-ver{position:absolute;top:8px;right:16px;font-size:12px;line-height:1.4;font-weight:400;color:#2f5d5a;border:1px solid #2f5d5a;border-radius:999px;padding:3px 10px;white-space:nowrap}'+

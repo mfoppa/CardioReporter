@@ -245,7 +245,7 @@ body{ padding-bottom:96px; }
   var im=document.querySelectorAll('img.mh-logo'); for(var i=0;i<im.length;i++){ im[i].src=LOGO; im[i].alt='CardioReporter'; }
   var porTxt=function(){ var sub=document.querySelectorAll('.mh-sub'); for(var j=0;j<sub.length;j++) sub[j].innerHTML='&copy;2026 Murilo Foppa · cardioreporter@gmail.com<br><span style="font-size:.88em;color:#6b7378">Versão em teste, não destinada a uso clínico · cópia, redistribuição ou modificação só com permissão do autor</span>';   /* 0.12.1: direitos provisórios (até a licença definitiva); 0.12.3: duas linhas, sem "uso pessoal autorizado" (ambíguo com a faixa de uso clínico) */ };
   // 0.12.25 (item 124): pílula "versão X" no canto direito do cabeçalho, como na página de rosto (só tela; no celular, centralizada embaixo)
-  var verPil=function(){ var V='0.12.32'; if(V.indexOf('@@')>=0){ var mv=/_v(\d+(?:\.\d+){0,2})/.exec(decodeURIComponent((location.pathname||'').split('/').pop()||'')); V=mv?mv[1]:''; } if(!V) return;
+  var verPil=function(){ var V='0.12.33'; if(V.indexOf('@@')>=0){ var mv=/_v(\d+(?:\.\d+){0,2})/.exec(decodeURIComponent((location.pathname||'').split('/').pop()||'')); V=mv?mv[1]:''; } if(!V) return;
     var ms=document.querySelectorAll('.masthead'); if(!ms.length || document.getElementById('cr-ver-pil')) return;
     var cs=document.createElement('style'); cs.id='cr-ver-css';
     cs.textContent='.cr-ver{position:absolute;top:8px;right:16px;font-size:12px;line-height:1.4;font-weight:400;color:#2f5d5a;border:1px solid #2f5d5a;border-radius:999px;padding:3px 10px;white-space:nowrap}'+
@@ -2186,6 +2186,11 @@ var SESSAO = (function(){
       '.sr-ab-go{display:flex;margin-top:8px;gap:8px;align-items:center;flex-wrap:wrap}',
       /* 0.11.1: barra do topo */
       '.cr-barra-topo{display:flex;flex-wrap:wrap;align-items:center;gap:10px}',
+      /* 0.12.33 (item 142): Versão [Completa | Light] no título da Sessão — cada metade na cor da sua versão */
+      '.vsw{display:inline-flex;align-items:center;gap:6px;margin-left:16px;font:600 12.5px "Segoe UI",Arial,sans-serif;letter-spacing:0;text-transform:none}.vsw .lb{color:#5b6367}',
+      '.vsw .sg{display:inline-flex;border-radius:7px;overflow:hidden;border:1.5px solid #9aa8ad}.vsw .sg a,.vsw .sg span{padding:3px 11px;text-decoration:none;font:600 13px "Segoe UI",Arial,sans-serif;white-space:nowrap;letter-spacing:0;text-transform:none}',
+      '.vsw .c{background:#e3eeea;color:#2f5d5a}.vsw .c.at{background:#2f5d5a;color:#fff}.vsw .l{background:#e2eaf2;color:#36506b;border-left:1.5px solid #9aa8ad}.vsw .l.at{background:#36506b;color:#fff}',
+      '.vsw a{cursor:pointer}.vsw a.l:hover{background:#d3dfeb}.vsw .at{cursor:default}@media print{.vsw{display:none}}',
       '.cr-barra-esq{display:flex;flex-wrap:wrap;align-items:center;gap:8px}','.cr-barra-topo .btn{padding:8px 13px}',
       '.cr-novo-grp{display:inline-flex;align-items:stretch;border-radius:4px}',
       '.cr-novo-grp.cr-drop{outline:3px dashed #9fbfbc;outline-offset:2px}',
@@ -2900,6 +2905,43 @@ var SESSAO = (function(){
     if (tem){ e.preventDefault(); e.returnValue = ''; }
   });
 
+  // 0.12.33 (itens 142 e 144): troca de versão completa ⇄ light — o laudo vai direto à outra janela (mensagem entre janelas, com confirmação), sem gravar no navegador
+  var LIGHT_EX = { cac: 1, ctc: 1, eco: 1, ete: 1, rmc: 1, str: 1 }, RECEBE = false;
+  function urlLight(){
+    var p = String(location.href).split('#')[0].split('?')[0], i = p.lastIndexOf('/'), dir = p.slice(0, i + 1), arq = decodeURIComponent(p.slice(i + 1));
+    return dir + encodeURIComponent(arq.replace(/(_v\d[^/]*)?\.html$/i, function(m){ return '_light' + m; })).replace(/%2F/g, '/');
+  }
+  function irParaLight(){
+    var dados = CFG.coletar(), w = null, ok = false, E = exame().toUpperCase();
+    try{ w = window.open(urlLight() + '#recebe', '_blank'); }catch(e){ w = null; }
+    if (!w){ avisa('O navegador bloqueou a nova aba: permita pop-ups ou use Salvar RTF.'); return; }
+    function ouve(ev){ var m = ev.data; if (ev.source !== w || !m || m.cr !== 'cr-ponte') return;
+      if (m.t === 'pronto') w.postMessage({ cr: 'cr-ponte', t: 'laudo', ex: exame(), dados: dados }, '*');
+      else if (m.t === 'ok'){ ok = true; window.removeEventListener('message', ouve); avisa('Laudo aberto no ' + E + ' light.'); } }
+    window.addEventListener('message', ouve);
+    setTimeout(function(){ if (ok) return; window.removeEventListener('message', ouve); try{ w.close(); }catch(e){}
+      alert('Versão light não encontrada nesta pasta. O laudo continua aqui; salve o RTF para abrir no ' + E + ' light.'); }, 4000);
+  }
+  function botaoVersao(){
+    if (!LIGHT_EX[exame()] || document.getElementById('cr-vsw')) return;
+    var barra = document.querySelector('.cr-barra-topo'); if (!barra) return;
+    var tit = barra.querySelector('.gr-ct'), w = document.createElement('span'); w.className = 'vsw'; w.id = 'cr-vsw';
+    w.innerHTML = '<span class="lb">Versão</span><span class="sg"><span class="c at">Completa</span><a href="#" class="l" title="Leva este laudo para o ' + exame().toUpperCase() + ' light (arquivo da mesma pasta), sem gravar no navegador. No light, as ferramentas ficam só como texto e voltam iguais se reabrir aqui.">Light ↙</a></span>';
+    if (tit){ var nota = tit.querySelector('span'); tit.style.display = 'flex'; tit.style.alignItems = 'center'; if (nota){ tit.insertBefore(w, nota); nota.style.marginLeft = 'auto'; } else tit.appendChild(w); }
+    else { w.style.marginLeft = 'auto'; barra.appendChild(w); }
+    w.querySelector('a').addEventListener('click', function(ev){ ev.preventDefault(); irParaLight(); });
+  }
+  function recebeDoLight(){
+    if (!RECEBE || !window.opener) return;
+    var op = window.opener, feito = false, n = 0;
+    window.addEventListener('message', function(ev){ var m = ev.data; if (feito || ev.source !== op || !m || m.cr !== 'cr-ponte' || m.t !== 'laudo' || m.ex !== exame()) return;
+      feito = true;
+      var ap = function(){ CFG.aplicar(m.dados, null); CFG.aoAtivar(null); gravar(false); atualiza(); try{ op.postMessage({ cr: 'cr-ponte', t: 'ok' }, '*'); }catch(e){}
+        avisa('Laudo recebido do ' + exame().toUpperCase() + ' light (modo sem rastro). Confira a identificação.'); };
+      if (document.readyState === 'complete') setTimeout(ap, 400); else window.addEventListener('load', function(){ setTimeout(ap, 400); }); });
+    (function pronto(){ if (feito || n++ > 40) return; try{ op.postMessage({ cr: 'cr-ponte', t: 'pronto' }, '*'); }catch(e){} setTimeout(pronto, 300); })();
+  }
+
   return {
     chave: function(){ return rkey(SID); },
     id: function(){ return SID; },
@@ -2912,6 +2954,10 @@ var SESSAO = (function(){
       CFG = cfg; BASE = cfg.base; TIT0 = document.title; opcoesSaida(); montarBarra(); botaoAjuda();
       if (document.readyState === 'complete') setTimeout(botaoCompartilhar, 0); else window.addEventListener('load', function(){ setTimeout(botaoCompartilhar, 0); });
       var hz = (location.hash || '').replace(/^#/, '').split('&'), querSR = hz.indexOf('privado') >= 0, limpo = hz.indexOf('limpo') >= 0;
+      RECEBE = hz.indexOf('recebe') >= 0;   // 0.12.33 (item 144): aberta pelo light com o laudo a caminho (#privado&recebe)
+      if (RECEBE){ try{ history.replaceState(null, '', String(location.href).split('#')[0] + (querSR ? '#privado' : '')); }catch(e){} }
+      if (document.readyState === 'complete') botaoVersao(); else window.addEventListener('load', botaoVersao);
+      recebeDoLight();
       if (!querSR){
         carregarPasta();
         s('cardioreporter-exame:' + exame(), JSON.stringify({ t: Date.now() }));
@@ -2976,7 +3022,7 @@ try{ window.SESSAO = SESSAO; }catch(e){}   // 0.3.1: também como global (em exa
 // "laudo_cac_v0.1.0.html" → "v0.1.0"; "laudo_cac_v0.1.0 (1).html" → "v0.1.0"; nomes antigos: "laudo_cac_v19.html" → "v19"; "laudo_rmc_v22_1.html" → "v22.1".
 // 0.10.3: preenchida pelo montar.js; vale mesmo que o arquivo seja renomeado (ex.: rmc.html no GitHub Pages)
 function versaoDoArquivo(){
-  var CR_VERSAO = '0.12.32';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
+  var CR_VERSAO = '0.12.33';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
   if (CR_VERSAO.indexOf('@@') < 0) return 'v' + CR_VERSAO;
   try {
     var nome = (document.location.pathname || '').split('/').pop() || '';
