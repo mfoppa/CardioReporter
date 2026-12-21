@@ -367,7 +367,7 @@ textarea.autogrow.ed-ok{ box-shadow: inset 4px 0 0 #8fae5e; }
   var im=document.querySelectorAll('img.mh-logo'); for(var i=0;i<im.length;i++){ im[i].src=LOGO; im[i].alt='CardioReporter'; }
   var porTxt=function(){ var sub=document.querySelectorAll('.mh-sub'); for(var j=0;j<sub.length;j++) sub[j].innerHTML='&copy;2026 Murilo Foppa · cardioreporter@gmail.com<br><span style="font-size:.88em;color:#6b7378">Versão em teste, não destinada a uso clínico · cópia, redistribuição ou modificação só com permissão do autor</span>';   /* 0.12.1: direitos provisórios (até a licença definitiva); 0.12.3: duas linhas, sem "uso pessoal autorizado" (ambíguo com a faixa de uso clínico) */ };
   // 0.12.25 (item 124): pílula "versão X" no canto direito do cabeçalho, como na página de rosto (só tela; no celular, centralizada embaixo)
-  var verPil=function(){ var V='0.12.33'; if(V.indexOf('@@')>=0){ var mv=/_v(\d+(?:\.\d+){0,2})/.exec(decodeURIComponent((location.pathname||'').split('/').pop()||'')); V=mv?mv[1]:''; } if(!V) return;
+  var verPil=function(){ var V='0.12.35'; if(V.indexOf('@@')>=0){ var mv=/_v(\d+(?:\.\d+){0,2})/.exec(decodeURIComponent((location.pathname||'').split('/').pop()||'')); V=mv?mv[1]:''; } if(!V) return;
     var ms=document.querySelectorAll('.masthead'); if(!ms.length || document.getElementById('cr-ver-pil')) return;
     var cs=document.createElement('style'); cs.id='cr-ver-css';
     cs.textContent='.cr-ver{position:absolute;top:8px;right:16px;font-size:12px;line-height:1.4;font-weight:400;color:#2f5d5a;border:1px solid #2f5d5a;border-radius:999px;padding:3px 10px;white-space:nowrap}'+
@@ -3240,7 +3240,7 @@ try{ window.SESSAO = SESSAO; }catch(e){}   // 0.3.1: também como global (em exa
 // "laudo_cac_v0.1.0.html" → "v0.1.0"; "laudo_cac_v0.1.0 (1).html" → "v0.1.0"; nomes antigos: "laudo_cac_v19.html" → "v19"; "laudo_rmc_v22_1.html" → "v22.1".
 // 0.10.3: preenchida pelo montar.js; vale mesmo que o arquivo seja renomeado (ex.: rmc.html no GitHub Pages)
 function versaoDoArquivo(){
-  var CR_VERSAO = '0.12.33';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
+  var CR_VERSAO = '0.12.35';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
   if (CR_VERSAO.indexOf('@@') < 0) return 'v' + CR_VERSAO;
   try {
     var nome = (document.location.pathname || '').split('/').pop() || '';
@@ -4813,6 +4813,14 @@ function dataParaNomeArquivo(){
   var h = new Date();
   return h.getFullYear() + ('0' + (h.getMonth() + 1)).slice(-2) + ('0' + h.getDate()).slice(-2);
 }
+// 0.12.34 (item 155): iniciais do médico no nome do arquivo — do Responsável (field-medico) ou, vazio, do Executor (field-executor);
+// "Nome - CREMERS 12345" → primeira letra de cada nome, sem títulos (Dr./Dra.) e preposições (de, da, do, das, dos, e). Sem nenhum dos dois: ''.
+function crIniMedico(){
+  var f = function(id){ var e = document.getElementById(id); return e ? String(e.value || '').trim() : ''; };
+  var nm = (f('field-medico') || f('field-executor')).split(/\s+-\s+|\s*CREMERS/i)[0];
+  return nm.normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[\s.]+/).filter(function(p){ return p && !/^(dr|dra|de|da|do|das|dos|e)$/i.test(p) && /^[A-Za-z]/.test(p); })
+    .map(function(p){ return p.charAt(0).toUpperCase(); }).join('').slice(0, 5);
+}
 /* ==/COMMON:arquivo== */
 
 
@@ -5153,6 +5161,11 @@ const MEASURES = [
   // 0.12.6 (item 55): volume diastólico indexado como campo calculado (editável no chip da linha do volume diastólico); ASE 2015, Tabela 1: H ≤ 74, M ≤ 61 mL/m²
   const gVe = MEASURES.filter(g => g.subgroup === 'Ventrículo Esquerdo')[0];
   gVe.rows.splice(gVe.rows.findIndex(r => r.id === 'm-ve-vol-diastolico') + 1, 0, { id:'m-ve-vdf-indexado', label:'Volume diastólico indexado', unit:'mL/m²', type:'calc', refH:'≤ 74 mL/m²', refM:'≤ 61 mL/m²' });
+  // 0.12.35 (item 150g): volume ejetivo indexado (VE ÷ SC), chip ao lado de "Volume ejetivo"
+  gVe.rows.splice(gVe.rows.findIndex(r => r.id === 'm-ve-vol-ejetivo') + 1, 0, { id:'m-ve-ve-indexado', label:'Volume ejetivo indexado', unit:'mL/m²', type:'calc', refH:'—', refM:'—' });
+  // 0.12.35 (item 150f): TAPSE/PSAP (ESC/ERS 2022: < 0,55 mm/mmHg entre os sinais adicionais de HP), chip ao lado da PSAP
+  const gHd = MEASURES.filter(g => g.subgroup === 'Avaliação Hemodinâmica')[0];
+  gHd.rows.splice(gHd.rows.findIndex(r => r.id === 'm-vd-psap') + 1, 0, { id:'m-vd-tapse-psap', label:'TAPSE/PSAP', unit:'mm/mmHg', type:'calc', refH:'≥ 0,55', refM:'≥ 0,55' });
 }
 const MEASURE_ROW_BY_ID = {};
 MEASURES.forEach(g => g.rows.forEach(r => { MEASURE_ROW_BY_ID[r.id] = r; }));
@@ -5294,10 +5307,10 @@ MEDIDAS_LAYOUT_TELA.esquerda = [
 ];
 MEDIDAS_LAYOUT_TELA.direitaTopo = [
   { ids: ['m-ae-volume','m-ae-vol-indexado','m-ae-lars'] },
-  { titulo: 'Ventrículo Esquerdo', ids: ['m-ve-metodo','m-ve-vol-diastolico','m-ve-vdf-indexado','m-ve-vol-sistolico','m-ve-vol-ejetivo','m-ve-fe','m-ve-gls',
+  { titulo: 'Ventrículo Esquerdo', ids: ['m-ve-metodo','m-ve-vol-diastolico','m-ve-vdf-indexado','m-ve-vol-sistolico','m-ve-vol-ejetivo','m-ve-ve-indexado','m-ve-fe','m-ve-gls',
     'm-ve-massa','m-ve-massa-indexada-sc','m-ve-massa-indexada-altura','m-ve-epr'] },
   { titulo: 'Diástole', ids: ['m-ve-ea','m-ve-eeprime'] },
-  { titulo: 'Avaliação Hemodinâmica', ids: ['m-vd-gradiente','m-vd-pvc','m-vd-psap','m-vd-qs','m-vd-qp','m-vd-qpqs','m-vd-ic'] },
+  { titulo: 'Avaliação Hemodinâmica', ids: ['m-vd-gradiente','m-vd-pvc','m-vd-psap','m-vd-tapse-psap','m-vd-qs','m-vd-qp','m-vd-qpqs','m-vd-ic'] },
 ];
 MEDIDAS_LAYOUT_TELA.direitaRodape = [];
 renderColunaMedidas('measures-col-left', MEDIDAS_LAYOUT_TELA.esquerda);
@@ -5305,12 +5318,18 @@ renderColunaMedidas('measures-col-right-top', MEDIDAS_LAYOUT_TELA.direitaTopo);
 renderColunaMedidas('measures-col-right-bottom', MEDIDAS_LAYOUT_TELA.direitaRodape);
 /* 0.12.6 (item 55): indexados como chip editável na linha da medida absoluta — "Volume do AE [68] mL → 41 mL/m²". O chip é o próprio campo calculado
    (mesmo id, mesmo ↺ de religar ao cálculo, mesmo estado no rascunho); a linha própria do indexado some. A pílula da linha passa a ser a do indexado. */
-const MED_CHIPS = [['m-ae-volume', ['m-ae-vol-indexado']], ['m-ve-vol-diastolico', ['m-ve-vdf-indexado']], ['m-ve-massa', ['m-ve-massa-indexada-sc', 'm-ve-massa-indexada-altura']]];
+const MED_CHIPS = [['m-ae-volume', ['m-ae-vol-indexado']], ['m-ve-vol-diastolico', ['m-ve-vdf-indexado']], ['m-ve-vol-ejetivo', ['m-ve-ve-indexado']], ['m-ve-massa', ['m-ve-massa-indexada-sc', 'm-ve-massa-indexada-altura']]];
 
 {
   medChipsMonta();
+  // 0.12.35 (item 150f): TAPSE/PSAP como chip na linha da PSAP, sem trocar a pílula da PSAP; âmbar abaixo de 0,55 mm/mmHg
+  (function(){ const e = document.getElementById('m-vd-tapse-psap'), l = e && e.closest('.measure-line'), hl = document.getElementById('m-vd-psap') && document.getElementById('m-vd-psap').closest('.measure-line');
+    if (!l || !hl) return; const c = document.createElement('span'); c.className = 'idx-chip'; c.id = 'chip-tapse-psap'; c.innerHTML = '<span class="idx-sep">·</span><span class="idx-seta" style="font-weight:500">TAPSE/PSAP</span>';
+    c.title = 'TAPSE ÷ PSAP (mm/mmHg). Referência ≥ 0,55 (ESC/ERS 2022): abaixo é sinal adicional de hipertensão pulmonar. Clique para digitar à mão; ↺ volta ao cálculo';
+    const rst = l.querySelector('.calc-rst'); e.placeholder = '—'; e.style.width = '34px'; c.appendChild(e); if (rst) c.appendChild(rst);
+    l.style.display = 'none'; l.classList.add('idx-oculta'); hl.insertBefore(c, hl.querySelector('.ref-inline')); })();
   const st = document.createElement('style');
-  st.textContent = '.idx-chip{display:inline-flex;align-items:center;gap:1px;margin:0;padding:1px 4px;border-radius:5px;background:#eef5f2;border:1px solid transparent;color:#2f5d5a;font-size:12px;font-weight:600;white-space:nowrap}' +
+  st.textContent = '#chip-tapse-psap.baixo{background:#fdf0cc;color:#6b5710}#chip-tapse-psap input.calc-field{width:34px!important}' + '.idx-chip{display:inline-flex;align-items:center;gap:1px;margin:0;padding:1px 4px;border-radius:5px;background:#eef5f2;border:1px solid transparent;color:#2f5d5a;font-size:12px;font-weight:600;white-space:nowrap}' +
     '.idx-chip:hover{border-color:#8fb3a6}.idx-chip:focus-within{background:#fff;border-color:#2f5d5a}.idx-chip .idx-seta{font-weight:600}.idx-chip .idx-sep{margin:0 2px}' +
     '.measure-line:has(.idx-chip){flex-wrap:wrap;row-gap:2px;column-gap:5px}.measure-line:has(.idx-chip) .ref-inline{margin-left:auto}.measure-line:has(.idx-chip) .ref-pill{font-size:10px;padding:1px 5px}' +
     '.measure-line:has(.idx-chip) .mline-fields input{width:44px!important}' +
@@ -5324,6 +5343,13 @@ function calcVDFIndexado(){
   const v = num('m-ve-vol-diastolico'), sc = scParaCalculo();
   setCalc('m-ve-vdf-indexado', fmtBR(v !== null && sc ? v / sc : null, 0));
   applyHighlight('m-ve-vdf-indexado', MEASURE_ROW_BY_ID['m-ve-vdf-indexado']);
+  const ve = num('m-ve-vol-ejetivo'); setCalc('m-ve-ve-indexado', fmtBR(ve !== null && sc ? ve / sc : null, 0));   // 0.12.35 (item 150g)
+}
+// 0.12.35 (item 150f): TAPSE/PSAP = TAPSE (mm) ÷ PSAP (mmHg)
+function calcTapsePsap(){
+  const t = num('m-vd-tapse'), p = num('m-vd-psap');
+  setCalc('m-vd-tapse-psap', fmtBR(t !== null && p ? t / p : null, 2));
+  const r = num('m-vd-tapse-psap'), c = document.getElementById('chip-tapse-psap'); if (c) c.classList.toggle('baixo', r !== null && r < 0.55);
 }
 
 // CÁLCULOS — cada função recalcula só a partir da sua própria dependência (assim, editar um campo
@@ -5482,6 +5508,7 @@ function calcPSAP(){
   const psap = (grad !== null && pvc !== null) ? grad + pvc : null;
   setCalc('m-vd-psap', fmtBR(psap, 0));
   applyHighlight('m-vd-psap', MEASURE_ROW_BY_ID['m-vd-psap']);
+  calcTapsePsap();   // 0.12.35 (item 150f)
   scheduleSave();
 }
 function restaurarTituloSinal(){
@@ -7018,6 +7045,9 @@ MEASURES.forEach(g => g.rows.forEach(r => { if (r.type === 'calc') document.getE
 // calcFEFromDiastSist/calcFEFromEjetivo
 document.getElementById('m-ve-vol-diastolico').addEventListener('input', calcFEFromDiastSist);
 document.getElementById('m-ve-vol-diastolico').addEventListener('input', calcVDFIndexado);   // 0.12.6
+document.getElementById('m-ve-vol-ejetivo').addEventListener('input', calcVDFIndexado);   // 0.12.35 (item 150g)
+['m-vd-tapse', 'm-vd-psap'].forEach(id => { const e = document.getElementById(id); if (e) e.addEventListener('input', calcTapsePsap); });
+if (document.getElementById('m-vd-tapse-psap')) document.getElementById('m-vd-tapse-psap').addEventListener('input', () => { const r = num('m-vd-tapse-psap'), c = document.getElementById('chip-tapse-psap'); if (c) c.classList.toggle('baixo', r !== null && r < 0.55); });   // 0.12.35 (item 150f)
 document.getElementById('m-ve-vol-sistolico').addEventListener('input', calcFEFromDiastSist);
 document.getElementById('m-ve-vol-ejetivo').addEventListener('input', calcFEFromEjetivo);
 
@@ -7031,7 +7061,8 @@ const OBSERVACOES = { id:"obs", title:"Observações", options:[
   "Janela acústica limitada, afetando a avaliação cardíaca.",
   "Paciente em condições clínicas desfavoráveis durante o exame.",
   "Paciente em ventilação mecânica com uso de drogas vasoativas.",
-  "Fibrilação atrial durante o exame, podendo diminuir a acurácia das medidas morfofuncionais."
+  "Fibrilação atrial durante o exame, podendo diminuir a acurácia das medidas morfofuncionais.",
+  "Estudo comparado com o exame anterior de _: _."   // 0.12.35 (item 150a)
 ]};
 
 const ACHADOS = [
@@ -7265,7 +7296,7 @@ const ACH_SORO = { id:"soro", title:"Teste com Soro Aerado", semPadrao:true, opt
   const AM_D3 = 'Disfunção diastólica grau 3 e aumento acentuado da pressão de enchimento.';
   const MENU = {
     obs: [['F', 'Qualidade', 0], ['F', 'Qualidade', 1], ['F', 'Qualidade', 3], ['F', 'Contexto', 6],
-      ['R', 'Contexto', 2], ['R', 'Contexto', 4], ['R', 'Contexto', 5]],
+      ['R', 'Contexto', 2], ['R', 'Contexto', 4], ['R', 'Contexto', 5], ['F', 'Contexto', 7]],
     ve: [['FN', 'Morfologia', 0], ['FN', 'Função sistólica', 2], ['FN', 'Diástole', 9], ['F', 'Diástole', 10], ['F', 'Diástole', 11],
       ['F', 'Diástole', [AM_D3, 'VE-10G3', 'Ventrículo esquerdo com disfunção diastólica grau 3 e aumento acentuado da pressão de enchimento.']], ['F', 'Diástole', 20],
       ['R', 'Morfologia', 17], ['R', 'Função sistólica', 18], ['R', 'Função sistólica', 19],
@@ -7357,7 +7388,7 @@ const ACH_SORO = { id:"soro", title:"Teste com Soro Aerado", semPadrao:true, opt
     apu: ['Diâmetro'], vcavas: ['Calibre + colabamento'], peric: ['Derrame', 'Repercussão'], obs: ['Qualidade'] };
   var MENU_TIRA_NORMAL = { ve: ['Morfologia + função'], vao: ['Estenose', 'Prótese', 'Estenose + regurgitação'], vmi: ['Morfologia', 'Estenose', 'Prótese', 'Estenose + regurgitação'],
     vtr: ['Morfologia'], vpu: ['Morfologia', 'Estenose'], aorta: ['Diâmetro', 'Diâmetro + parede', 'Prótese', 'Parede'], peric: ['Constrição'], sia: ['Defeito', 'Dispositivo'] };
-  const obsOk = OBSERVACOES.options[0] === 'Exame de boa qualidade técnica.' && OBSERVACOES.options.length === 7;   // o ETE tem Observações próprias
+  const obsOk = OBSERVACOES.options[0] === 'Exame de boa qualidade técnica.' && OBSERVACOES.options.length === 8;   // o ETE tem Observações próprias
   ACHADOS.concat(obsOk ? [OBSERVACOES] : []).forEach(it => {
     const spec = MENU[it.id]; if (!spec) return;
     it.menu = []; it.menuParte = {}; it.menuNormal = []; it.menuNovas = [];
@@ -8469,7 +8500,7 @@ function medLinhasV2(){
   const vdf = medV('m-ve-vol-diastolico'), vdfi = medV('m-ve-vdf-indexado') || medIdx('m-ve-vol-diastolico');
   if (vdf) add('ve', 'Volume diastólico final: ' + vdf + ' mL' + (vdfi ? ' (' + vdfi + ' mL/m²)' : ''));
   if (medV('m-ve-vol-sistolico')) add('ve', 'Volume sistólico final: ' + medV('m-ve-vol-sistolico') + ' mL');
-  if (medV('m-ve-vol-ejetivo')) add('ve', 'Volume ejetivo: ' + medV('m-ve-vol-ejetivo') + ' mL');
+  if (medV('m-ve-vol-ejetivo')) add('ve', 'Volume ejetivo: ' + medV('m-ve-vol-ejetivo') + ' mL' + (medV('m-ve-ve-indexado') ? ' (' + medV('m-ve-ve-indexado') + ' mL/m²)' : ''));   // 0.12.35 (item 150g)
   const ms = medV('m-ve-massa'), msi = medV('m-ve-massa-indexada-sc'), msa = medV('m-ve-massa-indexada-altura');
   if (ms) add('ve', 'Massa: ' + ms + ' g' + ((msi || msa) ? ' (' + J([msi && msi + ' g/m²', msa && msa + ' g/m^2,7']) + ')' : ''));
   if (medV('m-ve-epr')) add('ve', 'Espessura parietal relativa: ' + medV('m-ve-epr'));
@@ -8491,6 +8522,7 @@ function medLinhasV2(){
   const gr = medV('m-vd-gradiente'), pvc = medV('m-vd-pvc');
   if (gr || pvc) add('hd', J([gr && 'Gradiente VD-AD ' + gr + ' mmHg', pvc && 'PVC ' + pvc + ' mmHg']));
   if (medV('m-vd-psap')) add('hd', 'PSAP (pressão sist. pulm.): ' + medV('m-vd-psap') + ' mmHg');
+  if (medV('m-vd-psap') && medV('m-vd-tapse-psap')) add('hd', 'TAPSE/PSAP: ' + medV('m-vd-tapse-psap') + ' mm/mmHg');   // 0.12.35 (item 150f): linha própria (as linhas das Medidas cabem em 60 caracteres)
   return B;
 }
 function buildMeasurementsTextV2(){
@@ -8675,6 +8707,7 @@ function buildOutputFileName(){
   if (letraSetor) nome += '_' + letraSetor;
   // Marcador de arquivo (Interesse educativo) — aplicado aqui, então propagam
   // automaticamente pra qualquer botão que salve (RTF/PDF), mesmo padrão RMC/CTC/CAC.
+  { const im = crIniMedico(); if (im) nome += '_' + im; }   // 0.12.34 (item 155): iniciais do médico antes de _ED/_REV
   if (document.getElementById('marca-educativo').checked) nome += '_ED';   // v0.11.9: _ED e _REV no FIM (INC_ continua no início, pelo motor de sessão)
   if (document.getElementById('marca-revisado').checked) nome += '_REV';
   return nome;
@@ -9250,7 +9283,7 @@ function buildPrintMeasuresTableV2(){
   const vdfi = V('m-ve-vdf-indexado') || medIdx('m-ve-vol-diastolico');
   lin('ve', 'Volume diastólico final', u('m-ve-vol-diastolico', 'mL'), vdfi ? escapeHtml(vdfi) + ' mL/m²' : '', vdfi ? (R('m-ve-vdf-indexado') || VDF_IDX_REF) : R('m-ve-vol-diastolico'), null, !!vdfi);
   lin('ve', 'Volume sistólico final', u('m-ve-vol-sistolico', 'mL'), '', R('m-ve-vol-sistolico'), null);
-  lin('ve', 'Volume ejetivo', u('m-ve-vol-ejetivo', 'mL'), '', R('m-ve-vol-ejetivo'), null);
+  lin('ve', 'Volume ejetivo', u('m-ve-vol-ejetivo', 'mL'), V('m-ve-ve-indexado') ? escapeHtml(V('m-ve-ve-indexado')) + ' mL/m²' : '', R('m-ve-vol-ejetivo'), null);   // 0.12.35 (item 150g)
   const msi = V('m-ve-massa-indexada-sc'), msa = V('m-ve-massa-indexada-altura');
   lin('ve', 'Massa (Devereux)', u('m-ve-massa', 'g'), (msi ? escapeHtml(msi) + ' g/m²' : '') + (msa ? '<small class="pv-sec">' + escapeHtml(msa) + ' g/m<sup>2,7</sup></small>' : ''), msi ? R('m-ve-massa-indexada-sc') : R('m-ve-massa'), num('m-ve-massa-indexada-sc'), !!msi);
   lin('ve', 'Espessura parietal relativa', u('m-ve-epr', ''), '', R('m-ve-epr'), num('m-ve-epr'));
@@ -9269,6 +9302,7 @@ function buildPrintMeasuresTableV2(){
   lin('hd', 'Gradiente VD-AD', u('m-vd-gradiente', 'mmHg'), '', R('m-vd-gradiente'), num('m-vd-gradiente'));
   lin('hd', 'PVC', u('m-vd-pvc', 'mmHg'), '', R('m-vd-pvc'), num('m-vd-pvc'));
   lin('hd', 'PSAP (pressão sist. pulm.)', u('m-vd-psap', 'mmHg'), '', R('m-vd-psap'), num('m-vd-psap'));
+  lin('hd', 'TAPSE/PSAP', u('m-vd-tapse-psap', 'mm/mmHg'), '', R('m-vd-tapse-psap'), null);   // 0.12.35 (item 150f)
   const tit = { ve: 'Ventrículo Esquerdo', vd: 'Ventrículo Direito', di: 'Diástole', hd: 'Parâmetros Hemodinâmicos' };
   let rows = '';
   ['ae', 've', 'vd', 'di', 'hd'].forEach(g => { if (G[g].length) rows += '<div class="pv-grupo">' + (tit[g] ? '<div class="pv-group-header">' + tit[g] + '</div>' : '') + G[g].join('') + '</div>'; });
@@ -10776,7 +10810,17 @@ function crIncluirTodosNoCard(){
     inc.textContent = 'Incluir todos na Conclusão';
     inc.title = 'Põe na Conclusão todos os achados, também os editados à mão, e devolve as linhas que você tirou';
     lin.appendChild(inc);
-    const sp = document.createElement('span'); sp.textContent = 'também os achados editados à mão'; lin.appendChild(sp);
+    // 0.12.34 (item 154): "+ Editados à mão (N)" antes do "Incluir todos" — inclui só os achados editados à mão que ainda não estão na Conclusão
+    // (os botões dos achados em amarelo, COMMON:cbtn .cb-pend); apagado quando N = 0. "Incluir todos" continua: todos os achados e as linhas tiradas.
+    const ed = document.createElement('button'); ed.type = 'button'; ed.id = 'cr-incl-ed'; ed.className = 'btn';
+    ed.style.padding = '4px 12px'; ed.style.fontSize = '12.5px';
+    ed.title = 'Põe na Conclusão só os achados editados à mão que ainda não estão nela (os botões em amarelo nos achados)';
+    lin.insertBefore(ed, inc);
+    const pend = () => [...document.querySelectorAll('.cb-pend')].filter(b => b !== inc && b !== ed && b.offsetParent !== null);
+    const conta = () => { const n = pend().length, t = '+ Editados à mão (' + n + ')'; if (ed.textContent !== t) ed.textContent = t; ed.disabled = !n; ed.style.opacity = n ? '' : '.5'; };
+    ed.addEventListener('click', () => { pend().forEach(b => b.click()); setTimeout(conta, 300); });
+    conta(); setInterval(conta, 800);
+    const sp = document.createElement('span'); sp.textContent = '“Incluir todos” também devolve as linhas tiradas da Conclusão'; lin.appendChild(sp);
     if (!document.getElementById('cr-incl-css')){ const st = document.createElement('style'); st.id = 'cr-incl-css';
       st.textContent = '.cr-incl-todos{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 2px}.cr-incl-todos span{font-size:12px;color:#5b6367}';
       document.head.appendChild(st); }

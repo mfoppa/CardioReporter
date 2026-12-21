@@ -300,6 +300,8 @@ body.sem-ref .ref-pill, body.sem-ref .ref-inline{ display:none !important; }
   /* 0.10.13: cartões da Carga aterosclerótica (CAC, SIS) e do CAD-RADS — cabeçalho com caixa de ativação + título verde (padrão ECO/RMC) */
   .ctc-card{ border:1px solid var(--line); border-radius:6px; padding:12px 16px 14px; background:#fdfcfa; margin:0 0 14px; }
   .ctc-card.bege{ background:#fffbe8; border:1px dashed #e3c95c; }
+  .cr-st{ font-weight:500; font-size:11px; color:#5b6b66; margin-left:4px; } .cr-st.man{ color:#8a5a00; } select.cr-man{ background:#fdf3dc; border-color:#e0b44a; }   /* 0.12.35 (item 151) */
+  #bloco-cadrads{ margin-top:10px; } #bloco-cadrads .ctc-card{ margin-bottom:0; }
   .ctc-card-cab{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
   .ctc-card-cab > label{ display:flex; align-items:center; gap:8px; margin:0; cursor:pointer; }
   .ctc-card-cab input[type=checkbox]{ width:auto; margin:0; }
@@ -363,7 +365,7 @@ body.sem-ref .ref-pill, body.sem-ref .ref-inline{ display:none !important; }
   var im=document.querySelectorAll('img.mh-logo'); for(var i=0;i<im.length;i++){ im[i].src=LOGO; im[i].alt='CardioReporter'; }
   var porTxt=function(){ var sub=document.querySelectorAll('.mh-sub'); for(var j=0;j<sub.length;j++) sub[j].innerHTML='&copy;2026 Murilo Foppa · cardioreporter@gmail.com<br><span style="font-size:.88em;color:#6b7378">Versão em teste, não destinada a uso clínico · cópia, redistribuição ou modificação só com permissão do autor</span>';   /* 0.12.1: direitos provisórios (até a licença definitiva); 0.12.3: duas linhas, sem "uso pessoal autorizado" (ambíguo com a faixa de uso clínico) */ };
   // 0.12.25 (item 124): pílula "versão X" no canto direito do cabeçalho, como na página de rosto (só tela; no celular, centralizada embaixo)
-  var verPil=function(){ var V='0.12.33'; if(V.indexOf('@@')>=0){ var mv=/_v(\d+(?:\.\d+){0,2})/.exec(decodeURIComponent((location.pathname||'').split('/').pop()||'')); V=mv?mv[1]:''; } if(!V) return;
+  var verPil=function(){ var V='0.12.35'; if(V.indexOf('@@')>=0){ var mv=/_v(\d+(?:\.\d+){0,2})/.exec(decodeURIComponent((location.pathname||'').split('/').pop()||'')); V=mv?mv[1]:''; } if(!V) return;
     var ms=document.querySelectorAll('.masthead'); if(!ms.length || document.getElementById('cr-ver-pil')) return;
     var cs=document.createElement('style'); cs.id='cr-ver-css';
     cs.textContent='.cr-ver{position:absolute;top:8px;right:16px;font-size:12px;line-height:1.4;font-weight:400;color:#2f5d5a;border:1px solid #2f5d5a;border-radius:999px;padding:3px 10px;white-space:nowrap}'+
@@ -547,6 +549,7 @@ body.sem-ref .ref-pill, body.sem-ref .ref-inline{ display:none !important; }
         <option>Reconstruções em software avançado.</option>
         <option>Frequência cardíaca elevada durante a aquisição, com possível prejuízo à qualidade de imagem.</option>
         <option>Presença de lesões densamente calcificadas, limitando a acurácia da avaliação luminal.</option>
+        <option>Estudo comparado com o exame anterior de _: _.</option>
       </select>
       <button type="button" class="restore-btn-cac" id="btn-restore-tecnica" style="align-self:flex-start; margin-top:6px;">Restaurar texto padrão</button>
       <div class="edited-flag-cac" id="tecnica-flag">Editado manualmente — os campos acima (tomógrafo, contraste, medicações) não atualizam mais este texto.</div>
@@ -578,6 +581,80 @@ body.sem-ref .ref-pill, body.sem-ref .ref-inline{ display:none !important; }
     <div class="diag-svgwrap"><svg id="svgCoronarias" viewBox="0 62 1060 548" width="954" height="493"></svg></div>
     <div class="diag-legend" id="diagLegend"></div>
   </div>
+  <div class="so-cor" id="bloco-cadrads">   <!-- 0.12.35 (item 151): logo abaixo do diagrama; categoria e P calculados; a caixa do título decide se o código entra na Conclusão -->
+  <div class="ctc-card bege" id="card-cadrads">
+  <div class="ctc-card-cab"><label for="cadrads-ativo"><input type="checkbox" id="cadrads-ativo"><span class="ctc-card-tit">CAD-RADS™ 2.0</span> <span class="ctc-card-sub" id="cadrads-nota">não entra no laudo</span></label></div>
+  <div class="ctc-card-corpo">
+  <div class="interp-card" id="interp-card">
+    <div class="row interp-row">
+      <div class="field"><label for="cadrads-cat">Categoria <span class="cr-st" id="cadrads-cat-st"></span> <button type="button" class="calc-rst cr-rst" id="cadrads-cat-rst" title="Voltar ao valor calculado pelo diagrama" style="display:none">↺</button></label>
+      <select id="cadrads-cat">
+        <option value="">—</option>
+        <option value="0">0 — sem estenose (0%)</option>
+        <option value="1">1 — mínima (1–24%)</option>
+        <option value="2">2 — leve (25–49%)</option>
+        <option value="3">3 — moderada (50–69%)</option>
+        <option value="4A">4A — grave (70–99%, 1–2 vasos)</option>
+        <option value="4B">4B — TCE ≥50% ou 3 vasos ≥70%</option>
+        <option value="5">5 — oclusão total (100%)</option>
+        <option value="N">N — não diagnóstico</option>
+      </select>
+      </div>
+      <div class="field"><label for="cadrads-placa">P — carga aterosclerótica <span class="cr-st" id="cadrads-placa-st"></span> <button type="button" class="calc-rst cr-rst" id="cadrads-placa-rst" title="Voltar ao valor calculado (CAC ou SIS)" style="display:none">↺</button></label>
+      <select id="cadrads-placa">
+        <option value="">—</option>
+        <option value="P1">P1 — leve (CAC 1–99 · SIS 1–2)</option>
+        <option value="P2">P2 — moderada (CAC 100–299 · SIS 3–4)</option>
+        <option value="P3">P3 — grave (CAC 300–999 · SIS 5–7)</option>
+        <option value="P4">P4 — extensa (CAC ≥ 1000 · SIS ≥ 8)</option>
+      </select>
+      </div>
+    </div>
+    <div class="helptext" id="cadrads-stent-lembrete" style="display:none; margin:2px 0 8px; font-size:11.5px; color:#8a5a00;"></div>
+    <div class="interp-mods">
+      <label class="check-row" style="margin-top:2px;"><input type="checkbox" id="cadrads-mod-on"> Modificadores (HRP, isquemia, stent, enxerto, observação)</label>
+      <div class="interp-lv2" id="interp-lv2">
+        <div class="chips" role="group" aria-label="Modificadores">
+          <button type="button" class="chip" data-chip="hrp" title="HRP — placa de alto risco">HRP</button>
+          <button type="button" class="chip" data-chip="isq" title="I — isquemia (CT-FFR / perfusão)">I</button>
+          <button type="button" class="chip" data-chip="s" title="S — stent presente">S</button>
+          <button type="button" class="chip" data-chip="g" title="G — enxerto (graft) presente">G</button>
+          <button type="button" class="chip" data-chip="e" title="N/E — observação (não diagnóstico ou causa não aterosclerótica)">N/E</button>
+        </div>
+        <div class="interp-lv3" id="cadrads-hrp-feat"><span class="cap">HRP — características:</span>
+          <button type="button" class="chip" data-chip="f1">Cálcio pontilhado</button>
+          <button type="button" class="chip" data-chip="f2">Baixa atenuação (&lt;30 HU)</button>
+          <button type="button" class="chip" data-chip="f3">Remodelamento positivo</button>
+          <button type="button" class="chip" data-chip="f4">Napkin-ring sign</button>
+          <span class="interp-st" id="cadrads-hrp-st"></span>
+        </div>
+        <div class="interp-lv3" id="cadrads-isq-vals"><span class="cap">Isquemia (CT-FFR / perfusão):</span>
+          <button type="button" class="chip" data-chip="iv" data-val="I+">I+ positiva</button>
+          <button type="button" class="chip" data-chip="iv" data-val="I-">I- negativa</button>
+          <button type="button" class="chip" data-chip="iv" data-val="I±">I± indeterminada</button>
+        </div>
+        <div class="interp-lv3" id="cadrads-e-wrap"><span class="cap">N/E — observação:</span>
+          <input type="text" id="cadrads-e" class="interp-ob" placeholder="texto da observação"></div>
+      </div>
+      <div class="interp-hid" aria-hidden="true">
+        <input type="checkbox" id="cadrads-hrp"><input type="checkbox" id="cadrads-hrp-f1"><input type="checkbox" id="cadrads-hrp-f2"><input type="checkbox" id="cadrads-hrp-f3"><input type="checkbox" id="cadrads-hrp-f4">
+        <input type="checkbox" id="cadrads-s"><input type="checkbox" id="cadrads-g">
+        <select id="cadrads-isquemia">
+        <option value="">—</option>
+        <option value="I+">I+ (positiva)</option>
+        <option value="I-">I- (negativa)</option>
+        <option value="I±">I± (indeterminada)</option>
+      </select>
+      </div>
+    </div>
+    <div class="hint">Código (ordem N–HRP–I–S–G–E) — na Conclusão vai só o código:</div>
+    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:4px;">
+      <div id="cadrads-resultado" style="font-family:var(--mono); font-weight:700; font-size:15px; color:var(--accent);">—</div>
+    </div>
+  </div>
+  </div><!-- /ctc-card-corpo -->
+  </div><!-- /card-cadrads -->
+  </div><!-- /bloco-cadrads -->
   </div>
   <div class="rz-achcol">
 
@@ -853,82 +930,6 @@ body.sem-ref .ref-pill, body.sem-ref .ref-inline{ display:none !important; }
     </div>
   </div>
 
-  <div class="so-cor" id="bloco-cadrads">   <!-- 0.10.13: abaixo da Conclusão, em cartão bege com caixa de ativação (só recolhe a tela) -->
-  <h2 class="section">CAD-RADS</h2>
-  <div class="ctc-card bege fechado" id="card-cadrads">
-  <div class="ctc-card-cab"><label for="cadrads-ativo"><input type="checkbox" id="cadrads-ativo"><span class="ctc-card-tit">Interpretação — CAD-RADS™ 2.0</span> <span class="ctc-card-sub">(opcional na Conclusão)</span></label></div>
-  <div class="ctc-card-corpo">
-  <div class="interp-card" id="interp-card">
-    <div class="row interp-row">
-      <div class="field"><label for="cadrads-cat">CAD-RADS (estenose máxima)</label>
-      <select id="cadrads-cat">
-        <option value="">—</option>
-        <option value="0">0 — sem estenose (0%)</option>
-        <option value="1">1 — mínima (1–24%)</option>
-        <option value="2">2 — leve (25–49%)</option>
-        <option value="3">3 — moderada (50–69%)</option>
-        <option value="4A">4A — grave (70–99%, 1–2 vasos)</option>
-        <option value="4B">4B — TCE ≥50% ou 3 vasos ≥70%</option>
-        <option value="5">5 — oclusão total (100%)</option>
-        <option value="N">N — não diagnóstico</option>
-      </select>
-      </div>
-      <div class="field"><label for="cadrads-placa">Carga aterosclerótica (Agatston)</label>
-      <select id="cadrads-placa">
-        <option value="">—</option>
-        <option value="P1">P1 — leve (1–100)</option>
-        <option value="P2">P2 — moderada (101–300)</option>
-        <option value="P3">P3 — grave (301–999)</option>
-        <option value="P4">P4 — extensa (≥1000)</option>
-      </select>
-      </div>
-    </div>
-    <div class="helptext" id="cadrads-stent-lembrete" style="display:none; margin:2px 0 8px; font-size:11.5px; color:#8a5a00;"></div>
-    <div class="interp-mods">
-      <label class="check-row" style="margin-top:2px;"><input type="checkbox" id="cadrads-mod-on"> Modificadores (HRP, isquemia, stent, enxerto, observação)</label>
-      <div class="interp-lv2" id="interp-lv2">
-        <div class="chips" role="group" aria-label="Modificadores">
-          <button type="button" class="chip" data-chip="hrp" title="HRP — placa de alto risco">HRP</button>
-          <button type="button" class="chip" data-chip="isq" title="I — isquemia (CT-FFR / perfusão)">I</button>
-          <button type="button" class="chip" data-chip="s" title="S — stent presente">S</button>
-          <button type="button" class="chip" data-chip="g" title="G — enxerto (graft) presente">G</button>
-          <button type="button" class="chip" data-chip="e" title="N/E — observação (não diagnóstico ou causa não aterosclerótica)">N/E</button>
-        </div>
-        <div class="interp-lv3" id="cadrads-hrp-feat"><span class="cap">HRP — características:</span>
-          <button type="button" class="chip" data-chip="f1">Cálcio pontilhado</button>
-          <button type="button" class="chip" data-chip="f2">Baixa atenuação (&lt;30 HU)</button>
-          <button type="button" class="chip" data-chip="f3">Remodelamento positivo</button>
-          <button type="button" class="chip" data-chip="f4">Napkin-ring sign</button>
-          <span class="interp-st" id="cadrads-hrp-st"></span>
-        </div>
-        <div class="interp-lv3" id="cadrads-isq-vals"><span class="cap">Isquemia (CT-FFR / perfusão):</span>
-          <button type="button" class="chip" data-chip="iv" data-val="I+">I+ positiva</button>
-          <button type="button" class="chip" data-chip="iv" data-val="I-">I- negativa</button>
-          <button type="button" class="chip" data-chip="iv" data-val="I±">I± indeterminada</button>
-        </div>
-        <div class="interp-lv3" id="cadrads-e-wrap"><span class="cap">N/E — observação:</span>
-          <input type="text" id="cadrads-e" class="interp-ob" placeholder="texto da observação"></div>
-      </div>
-      <div class="interp-hid" aria-hidden="true">
-        <input type="checkbox" id="cadrads-hrp"><input type="checkbox" id="cadrads-hrp-f1"><input type="checkbox" id="cadrads-hrp-f2"><input type="checkbox" id="cadrads-hrp-f3"><input type="checkbox" id="cadrads-hrp-f4">
-        <input type="checkbox" id="cadrads-s"><input type="checkbox" id="cadrads-g">
-        <select id="cadrads-isquemia">
-        <option value="">—</option>
-        <option value="I+">I+ (positiva)</option>
-        <option value="I-">I- (negativa)</option>
-        <option value="I±">I± (indeterminada)</option>
-      </select>
-      </div>
-    </div>
-    <div class="hint">Classificação gerada automaticamente (ordem N–HRP–I–S–G–E):</div>
-    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:4px;">
-      <div id="cadrads-resultado" style="font-family:var(--mono); font-weight:700; font-size:15px; color:var(--accent);">—</div>
-      <button type="button" class="btn secondary" id="btn-add-concl-cadrads" style="padding:2px 10px; font-size:10.5px;" title="Inclui (ou tira) a linha CAD-RADS na Conclusão; acompanha os campos acima.">+ Conclusão</button>
-    </div>
-  </div>
-  </div><!-- /ctc-card-corpo -->
-  </div><!-- /card-cadrads -->
-  </div><!-- /bloco-cadrads -->
 
   </div>
 </div>
@@ -2225,7 +2226,7 @@ function motorImporta(obj, cvAntigo){
       if (g <= 4) { tot += ex; if (ex > 0) nv++; }
     }
     tot = arred(tot);
-    return { g: R, total: tot, nvasos: nv, drs: tot <= 0 ? '0' : (tot < 100 ? 'A' : tot < 300 ? 'B' : 'C') + '/N' + nv };
+    return { g: R, total: tot, nvasos: nv, drs: tot <= 0 ? '0' : (tot < 100 ? 'A1' : tot < 300 ? 'A2' : 'A3') + '/N' + nv };   // 0.12.35 (item 150b): formato SCCT 2018 (A1 1–99 · A2 100–299 · A3 ≥ 300; N = artérias com cálcio, TCE conta como uma)
   }
   function texto() {
     var r = calcular(), L = ['ESCORE DE CÁLCIO (Agatston)'];
@@ -4164,7 +4165,7 @@ try{ window.SESSAO = SESSAO; }catch(e){}   // 0.3.1: também como global (em exa
 // "laudo_cac_v0.1.0.html" → "v0.1.0"; "laudo_cac_v0.1.0 (1).html" → "v0.1.0"; nomes antigos: "laudo_cac_v19.html" → "v19"; "laudo_rmc_v22_1.html" → "v22.1".
 // 0.10.3: preenchida pelo montar.js; vale mesmo que o arquivo seja renomeado (ex.: rmc.html no GitHub Pages)
 function versaoDoArquivo(){
-  var CR_VERSAO = '0.12.33';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
+  var CR_VERSAO = '0.12.35';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
   if (CR_VERSAO.indexOf('@@') < 0) return 'v' + CR_VERSAO;
   try {
     var nome = (document.location.pathname || '').split('/').pop() || '';
@@ -4931,7 +4932,7 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ fc:'tec-fc', kv:'tec-kv', esp:'
     "h-info-clinicas","h-hospital","field-medico","tomografo_texto","contraste-ml","metoprolol-mg","nitrato-sl","tec-ritmo","tec-fc","tec-kv","tec-esp","tec-dlp","tecnica_texto","escore-total","massa",
     "v-tce","v-da","v-cx","v-cd","seg-tce","seg-da","seg-cx","seg-cd",
     "percentil","outros-achados","incluir-detalhe","cb-frase-sis","cb-frase-cac","sem-cac","revasc","h-setor","h-setor-outro",
-    "dominancia","cadrads-cat","cadrads-placa","cadrads-isquemia","cadrads-hrp","cadrads-hrp-f1","cadrads-hrp-f2","cadrads-hrp-f3","cadrads-hrp-f4","cadrads-s","cadrads-g","cadrads-e","incluir-sis"];
+    "dominancia","cadrads-cat","cadrads-placa","cadrads-isquemia","cadrads-hrp","cadrads-hrp-f1","cadrads-hrp-f2","cadrads-hrp-f3","cadrads-hrp-f4","cadrads-s","cadrads-g","cadrads-e","incluir-sis","cadrads-ativo"];
   var el = {};
   ids.forEach(function (id) { el[id] = document.getElementById(id); });
 
@@ -5950,7 +5951,7 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ fc:'tec-fc', kv:'tec-kv', esp:'
     var placa = val("cadrads-placa");
     if (placa) linha += "/" + placa;
     var mods = [];
-    if (cat === "N") mods.push("N");
+    if (cat !== "N" && cadradsModN()) mods.push("N");   // 0.12.35 (item 151): segmento "Não diag." com o resto >= moderada → categoria + /N
     if (el["cadrads-hrp"].checked) mods.push("HRP");
     var isq = val("cadrads-isquemia");
     if (isq) mods.push(isq);
@@ -5960,6 +5961,53 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ fc:'tec-fc', kv:'tec-kv', esp:'
     if (mods.length) linha += "/" + mods.join("/");
     return linha;
   }
+
+  // ---------- 0.12.35 (item 151): categoria e P calculados pelo diagrama (ajuste à mão com ↺); caixa "Na Conclusão" liga sozinha com categoria >= 1 ----------
+  // Categoria (CAD-RADS 2.0): oclusão = 5; TCE >= moderada ou DA, Cx e CD (com os ramos) com estenose grave = 4B; grave = 4A; demais = grau máximo 0–3.
+  // "Não diag." (grau 6): resto < moderada → N; resto >= moderada → categoria + /N. "Ausência" não conta.
+  var CR_MAN = { cat: false, placa: false, ativo: false };
+  function cadradsCalc() {
+    var mx = 0, nd = false, oc = false, grave = { lad: false, cx: false, rca: false }, tce = 0;
+    DIAG_SEGMENTS.forEach(function (sg) {
+      if (!diagSegAplicavel(sg)) return;
+      var st = diagState[sg.id];
+      if (st === DIAG_AUSENCIA_KEY) return;
+      if (st === 6) { nd = true; return; }
+      if (st > mx) mx = st;
+      if (st === 5) oc = true;
+      if (st >= 4 && grave.hasOwnProperty(sg.vessel)) grave[sg.vessel] = true;
+      if (sg.id === "5") tce = st;
+    });
+    var cat = oc ? "5" : (tce >= 3 || (grave.lad && grave.cx && grave.rca)) ? "4B" : mx === 4 ? "4A" : String(mx);
+    // stent (o mesmo mínimo do lembrete): pérvio ≥ 1 · redução luminal intra-stent ≥ 3 (TCE ≥ 4B) · ocluído = 5
+    var ORD = ["0", "1", "2", "3", "4A", "4B", "5"], smin = "0";
+    if (!modoAorta()) DIAG_SEGMENTS.forEach(function (sg) { var st = diagStentDe(sg), k = !st ? "0" : st === 3 ? "5" : st === 2 ? (sg.id === "5" ? "4B" : "3") : "1"; if (ORD.indexOf(k) > ORD.indexOf(smin)) smin = k; });
+    if (ORD.indexOf(smin) > ORD.indexOf(cat)) cat = smin;
+    if (nd && ORD.indexOf(cat) < 3) cat = "N";
+    return { cat: cat, nd: nd };
+  }
+  function cadradsModN() { var c = cadradsCalc(); return c.nd && c.cat !== "N"; }
+  function cadradsCalcP() {
+    var cac = semCacSaida() ? 0 : (num("escore-total") || 0), sis = diagSisCalc().n;
+    var pc = cac >= 1000 ? 4 : cac >= 300 ? 3 : cac >= 100 ? 2 : cac >= 1 ? 1 : 0;
+    var ps = sis >= 8 ? 4 : sis >= 5 ? 3 : sis >= 3 ? 2 : sis >= 1 ? 1 : 0;
+    if (!pc && !ps) return { p: "", fonte: "" };
+    return pc >= ps ? { p: "P" + pc, fonte: "por CAC " + cac } : { p: "P" + ps, fonte: "por SIS " + sis };
+  }
+  function cadradsAuto() {
+    if (modoAorta()) return;
+    var c = cadradsCalc(), cp = cadradsCalcP(), semP = c.cat === "0" || c.cat === "N";
+    if (!CR_MAN.cat && val("cadrads-cat") !== c.cat) el["cadrads-cat"].value = c.cat;
+    var cat = val("cadrads-cat"), pAuto = (cat === "0" || cat === "N") ? "" : cp.p;
+    if (!CR_MAN.placa && val("cadrads-placa") !== pAuto) el["cadrads-placa"].value = pAuto;
+    if (!CR_MAN.ativo) { var on = !!cat && cat !== "0"; if (el["cadrads-ativo"].checked !== on) el["cadrads-ativo"].checked = on; }
+    var st = function (id, man, txt) { var e = document.getElementById(id + "-st"); e.textContent = man ? "ajustado à mão" : txt; e.classList.toggle("man", man);
+      document.getElementById(id + "-rst").style.display = man ? "" : "none"; el[id].classList.toggle("cr-man", man); };
+    st("cadrads-cat", CR_MAN.cat, "calculado pelo diagrama" + (c.nd && c.cat !== "N" ? " (com segmento não diagnóstico: /N)" : ""));
+    st("cadrads-placa", CR_MAN.placa, (cat === "0" || cat === "N") ? "sem P nesta categoria" : cp.fonte ? "calculado " + cp.fonte : "sem CAC nem placa no diagrama");
+    document.getElementById("cadrads-nota").textContent = el["cadrads-ativo"].checked ? "entra na Conclusão" : "não entra no laudo";
+  }
+  function cadradsResetMan() { CR_MAN.cat = false; CR_MAN.placa = false; CR_MAN.ativo = false; }
 
   // ---------- Idade a partir da Data de nascimento (mesmo padrão DD/MM/AAAA) ----------
   function calcIdadeFromNascimento() {
@@ -6682,7 +6730,7 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ fc:'tec-fc', kv:'tec-kv', esp:'
 
   // ---------- Fontes do motor (ordem do laudo, R8: escore → coronárias → revascularização → SIS → aorta → outros achados → CAD-RADS) ----------
   var CV_BTN = { lm: "btn-add-concl-tce", lad: "btn-add-concl-da", cx: "btn-add-concl-cx", rca: "btn-add-concl-cd", revasc: "btn-add-concl-revasc",
-                 sis: "btn-add-concl-sis", aorta: "btn-add-concl-aorta", outros: "btn-add-concl-outros", cadrads: "btn-add-concl-cadrads" };
+                 sis: "btn-add-concl-sis", aorta: "btn-add-concl-aorta", outros: "btn-add-concl-outros" };   // 0.12.35 (item 151): CAD-RADS pela caixa do card, sem "+ Conclusão"
   var CV_RANKS = { escore: 1, corsint: 2, lm: 3, lad: 4, cx: 5, rca: 6, revasc: 7, sis: 8, aorta: 9, outros: 10, cadrads: 11 };
   Object.keys(CV_RANKS).forEach(function (k) { __CV_RANK[k] = CV_RANKS[k]; });
   var VASO_TITULO = { lm: "Tronco da coronária esquerda", lad: "Descendente anterior", cx: "Circunflexa", rca: "Coronária direita" };
@@ -6713,7 +6761,7 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ fc:'tec-fc', kv:'tec-kv', esp:'
     F.push({ id: "outros", rank: CV_RANKS.outros, titulo: "Outros achados",
       livres: function () { return outros().livres.length; },
       linha: function (modo) { return modo === "tudo" ? outros().conc.concat(outros().livres) : outros().conc; } });
-    F.push({ id: "cadrads", rank: CV_RANKS.cadrads, titulo: "CAD-RADS", manual: true, linha: function () { var c = buildCadRads(); return c ? [c] : []; } });
+    F.push({ id: "cadrads", rank: CV_RANKS.cadrads, titulo: "CAD-RADS", linha: function () { var c = el["cadrads-ativo"] && el["cadrads-ativo"].checked ? buildCadRads() : ""; return c ? [c] : []; } });   // 0.12.35 (item 151): só o código, com a caixa "CAD-RADS™ 2.0" marcada
     return F;
   } };
   function cvResyncTodos() { var nSoltas = Object.keys(__SOLTAS).length; motorRessincroniza(true); if (Object.keys(__SOLTAS).length !== nSoltas) scheduleSave(); }   // v61: soltar/religar uma fonte regrava o rascunho
@@ -6893,6 +6941,7 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ fc:'tec-fc', kv:'tec-kv', esp:'
 
     // Classificação CAD-RADS: linha gerada automaticamente a partir da categoria/placa/modificadores
     diagStentCadrads();
+    cadradsAuto();   // 0.12.35 (item 151)
     document.getElementById("cadrads-resultado").textContent = buildCadRads() || "—";
     cadradsSincUI();
     // "Incluir extensão (SIS) no laudo?": mostra o valor do diagrama; desativada em CAD-RADS 0 e no modo Somente Aorta
@@ -6916,7 +6965,6 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ fc:'tec-fc', kv:'tec-kv', esp:'
       var cs = document.getElementById("cac-sim"), cn = document.getElementById("cac-nao");
       if (cs && cn) { cs.classList.toggle("on", !semc); cn.classList.toggle("on", semc); cs.setAttribute("aria-pressed", String(!semc)); cn.setAttribute("aria-pressed", String(semc)); }
       var ca = document.getElementById("cac-ativo"); if (ca) { ca.checked = !semc; document.getElementById("card-cac").classList.toggle("fechado", semc); document.getElementById("btnMedirDicom").disabled = semc; }   // 0.10.13: cartão do CAC
-      var cda = document.getElementById("cadrads-ativo"); if (cda) document.getElementById("card-cadrads").classList.toggle("fechado", !cda.checked);   // rascunho devolve a caixa sem evento
     })();
 
     // Prévia ao vivo da régua de percentil (mesma função usada no PDF)
@@ -6991,7 +7039,7 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ fc:'tec-fc', kv:'tec-kv', esp:'
     else if (min === 3) txt = "Stent com redução luminal intra-stent no TCE: no mínimo CAD-RADS 4B.";
     else if (min === 2) txt = "Stent com redução luminal intra-stent (> 50%): no mínimo CAD-RADS 3.";
     else if (min === 1) txt = "Stent pérvio no diagrama: no mínimo CAD-RADS 1 (vale a placa/estenose nativa, se maior).";
-    lb.textContent = txt ? txt + " A categoria é escolhida por você; o /S já foi considerado." : "";
+    lb.textContent = txt ? txt + " Já considerado na categoria calculada; o /S também." : "";   // 0.12.35 (item 151)
     lb.style.display = txt ? "" : "none";
   }
   function cadradsSincUI() {
@@ -7046,7 +7094,15 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ fc:'tec-fc', kv:'tec-kv', esp:'
   // 0.10.13: caixas dos cartões. CAC e SIS acionam os Sim/Não (ocultos) — o render() devolve o estado às caixas; a do CAD-RADS só abre/fecha o cartão.
   document.getElementById("cac-ativo").addEventListener("change", function () { document.getElementById(this.checked ? "cac-sim" : "cac-nao").click(); });
   document.getElementById("sis-ativo").addEventListener("change", function () { document.getElementById(this.checked ? "sis-sim" : "sis-nao").click(); });
-  document.getElementById("cadrads-ativo").addEventListener("change", function () { document.getElementById("card-cadrads").classList.toggle("fechado", !this.checked); scheduleSave(); });
+  // 0.12.35 (item 151): clique do médico na caixa vale até Novo laudo; trocar categoria/P à mão fixa o valor (↺ volta ao calculado)
+  // (ouvintes na captura: rodam antes do render() geral dos campos, que senão voltaria ao valor calculado)
+  ["input", "change"].forEach(function (tp) {   // o clique dispara "input" antes de "change": os dois marcam
+    document.getElementById("cadrads-ativo").addEventListener(tp, function () { CR_MAN.ativo = true; if (tp === "change") scheduleSave(); }, true);
+    ["cadrads-cat", "cadrads-placa"].forEach(function (id) { el[id].addEventListener(tp, function () { CR_MAN[id === "cadrads-cat" ? "cat" : "placa"] = true; }, true); });
+  });
+  ["cadrads-cat", "cadrads-placa"].forEach(function (id) {
+    document.getElementById(id + "-rst").addEventListener("click", function () { CR_MAN[id === "cadrads-cat" ? "cat" : "placa"] = false; render(); scheduleSave(); });
+  });
   // Marcador do nome do arquivo (ED_): a linha "Arquivo:" do texto final acompanha.
   ["marca-educativo", "marca-incompleto", "marca-revisado"].forEach(function (id) { document.getElementById(id).addEventListener("change", render); });
 
@@ -7343,6 +7399,14 @@ function dataParaNomeArquivo(){
   var h = new Date();
   return h.getFullYear() + ('0' + (h.getMonth() + 1)).slice(-2) + ('0' + h.getDate()).slice(-2);
 }
+// 0.12.34 (item 155): iniciais do médico no nome do arquivo — do Responsável (field-medico) ou, vazio, do Executor (field-executor);
+// "Nome - CREMERS 12345" → primeira letra de cada nome, sem títulos (Dr./Dra.) e preposições (de, da, do, das, dos, e). Sem nenhum dos dois: ''.
+function crIniMedico(){
+  var f = function(id){ var e = document.getElementById(id); return e ? String(e.value || '').trim() : ''; };
+  var nm = (f('field-medico') || f('field-executor')).split(/\s+-\s+|\s*CREMERS/i)[0];
+  return nm.normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[\s.]+/).filter(function(p){ return p && !/^(dr|dra|de|da|do|das|dos|e)$/i.test(p) && /^[A-Za-z]/.test(p); })
+    .map(function(p){ return p.charAt(0).toUpperCase(); }).join('').slice(0, 5);
+}
 /* ==/COMMON:arquivo== */
   function slug(s) {
     return (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").trim().replace(/\s+/g, "_").replace(/[^A-Za-z0-9_-]/g, "");
@@ -7362,6 +7426,7 @@ function dataParaNomeArquivo(){
     // Marcador de arquivo (mesmo recurso da RMC e do CAC) — aplicado aqui, então propaga
     // automaticamente pra qualquer botão que salve (RTF/PDF), sem repetir a lógica em cada um. Desde v0.11.9:
     // …[_Setor]_ED_REV no fim.
+    { const im = crIniMedico(); if (im) nome += '_' + im; }   // 0.12.34 (item 155): iniciais do médico antes de _ED/_REV
     if (document.getElementById("marca-educativo").checked) nome += "_ED";   // v0.11.9: _ED e _REV no FIM
     if (document.getElementById("marca-revisado").checked) nome += "_REV";
     return nome;
@@ -7443,7 +7508,7 @@ function dataParaNomeArquivo(){
     blocks.push(infoLines);
 
     var tecnicaCompletaTxt = buildTecnicaCompleta();
-    if (tecnicaCompletaTxt) blocks.push(["TÉCNICA", tecnicaCompletaTxt]);
+    if (tecnicaCompletaTxt) blocks.push(["TÉCNICA", tecnicaCompletaTxt.split(/\s*\n\s*/).filter(Boolean).join(" ")]); // 0.12.34 (item 160): Técnica em parágrafo único
 
     // Bloco Carga aterosclerótica (ANTES das artérias, posição tradicional — v61): CAC + frase do SIS. "Este exame não inclui CAC": só a frase do SIS (se "Sim"); sem os dois, o bloco some.
     if (!semCacSaida() || sisNaCarga()) {
@@ -7621,7 +7686,7 @@ function dataParaNomeArquivo(){
     setVal("contraste-ml", "75");
     setVal("metoprolol-mg", ""); setVal("nitrato-sl", ""); setVal("tec-ritmo", ""); setVal("tec-fc", ""); setVal("tec-kv", ""); setVal("tec-esp", "");
     tecnicaBase = TECNICA_BASE_PADRAO; tecnicaIsCustom = false; tecnicaFlag.classList.remove("show"); tecnicaRestoreBtn.classList.remove("show");
-    setVal("cadrads-cat", ""); setVal("cadrads-placa", ""); setVal("cadrads-isquemia", ""); setVal("cadrads-e", ""); setVal("incluir-sis", "nao");
+    setVal("cadrads-cat", ""); setVal("cadrads-placa", ""); setVal("cadrads-isquemia", ""); setVal("cadrads-e", ""); setVal("incluir-sis", "nao"); cadradsResetMan(); el["cadrads-ativo"].checked = false;
     el["cadrads-hrp"].checked = false; el["cadrads-s"].checked = false; el["cadrads-g"].checked = false; eAberto = false; modAberto = false;
     ["cadrads-hrp-f1", "cadrads-hrp-f2", "cadrads-hrp-f3", "cadrads-hrp-f4"].forEach(function (id) { el[id].checked = false; });
     achadosIsCustom = false; achadosFlag.classList.remove("show"); achadosRestoreBtn.classList.remove("show");
@@ -7850,7 +7915,7 @@ function dataParaNomeArquivo(){
       var cadTxt = cadMatch[1];
       var tokens = cadTxt.split("/").map(function (t) { return t.trim(); });
       var cat = tokens.shift();
-      setVal("cadrads-cat", cat);
+      setVal("cadrads-cat", cat); CR_MAN.cat = true; CR_MAN.placa = true; CR_MAN.ativo = true; el["cadrads-ativo"].checked = true;   // 0.12.35 (item 151): o código importado vale como ajuste à mão
       tokens.forEach(function (tok) {
         if (/^P[1-4]$/.test(tok)) setVal("cadrads-placa", tok);
         else if (tok === "HRP") el["cadrads-hrp"].checked = true;
@@ -8249,7 +8314,7 @@ function confirmarOutliersExistentes(tabela){
       quando: new Date().toLocaleString("pt-BR"),   // mostrado no aviso "Rascunho encontrado"
       modo: modoExame,
       campos: campos,
-      diag: { state: diagState, plaque: diagPlaqueState, stent: diagStentState, sAuto: cadradsSAuto },
+      diag: { state: diagState, plaque: diagPlaqueState, stent: diagStentState, sAuto: cadradsSAuto, crMan: CR_MAN },
       flags: {
         achados: achadosIsCustom, tecnica: tecnicaIsCustom, aorta: aortaIsCustom,
         percentil: percentilIsCustom, percentilAuto: percentilAutoValue, tecnicaBase: tecnicaBase,
@@ -8281,6 +8346,8 @@ function confirmarOutliersExistentes(tabela){
       atualizarHospitalOutro();
       DIAG_SEGMENTS.forEach(function (sg) { diagStentState[sg.id] = 0; });   // 0.6.0: rascunho antigo sem "stent" abre com tudo 0
       diagModo = "estenose"; diagAtualizaModoUI(); stentPrevTem = null; cadradsSAuto = !!(data.diag && data.diag.sAuto);
+      // 0.12.35 (item 151): rascunho/RTF de antes do cálculo automático — categoria/P escolhidas abrem como ajustadas à mão; a caixa fica como veio
+      { var cm = data.diag && data.diag.crMan, cc = data.campos || {}; CR_MAN.cat = cm ? !!cm.cat : !!cc["cadrads-cat"]; CR_MAN.placa = cm ? !!cm.placa : !!cc["cadrads-placa"]; CR_MAN.ativo = cm ? !!cm.ativo : true; }
       if (data.diag) {
         DIAG_SEGMENTS.forEach(function (sg) {
           var sv = data.diag.stent && data.diag.stent[sg.id]; if (typeof sv === "number" && sv >= 1 && sv <= 3) diagStentState[sg.id] = sv;
@@ -9237,7 +9304,17 @@ function crIncluirTodosNoCard(){
     inc.textContent = 'Incluir todos na Conclusão';
     inc.title = 'Põe na Conclusão todos os achados, também os editados à mão, e devolve as linhas que você tirou';
     lin.appendChild(inc);
-    const sp = document.createElement('span'); sp.textContent = 'também os achados editados à mão'; lin.appendChild(sp);
+    // 0.12.34 (item 154): "+ Editados à mão (N)" antes do "Incluir todos" — inclui só os achados editados à mão que ainda não estão na Conclusão
+    // (os botões dos achados em amarelo, COMMON:cbtn .cb-pend); apagado quando N = 0. "Incluir todos" continua: todos os achados e as linhas tiradas.
+    const ed = document.createElement('button'); ed.type = 'button'; ed.id = 'cr-incl-ed'; ed.className = 'btn';
+    ed.style.padding = '4px 12px'; ed.style.fontSize = '12.5px';
+    ed.title = 'Põe na Conclusão só os achados editados à mão que ainda não estão nela (os botões em amarelo nos achados)';
+    lin.insertBefore(ed, inc);
+    const pend = () => [...document.querySelectorAll('.cb-pend')].filter(b => b !== inc && b !== ed && b.offsetParent !== null);
+    const conta = () => { const n = pend().length, t = '+ Editados à mão (' + n + ')'; if (ed.textContent !== t) ed.textContent = t; ed.disabled = !n; ed.style.opacity = n ? '' : '.5'; };
+    ed.addEventListener('click', () => { pend().forEach(b => b.click()); setTimeout(conta, 300); });
+    conta(); setInterval(conta, 800);
+    const sp = document.createElement('span'); sp.textContent = '“Incluir todos” também devolve as linhas tiradas da Conclusão'; lin.appendChild(sp);
     if (!document.getElementById('cr-incl-css')){ const st = document.createElement('style'); st.id = 'cr-incl-css';
       st.textContent = '.cr-incl-todos{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 2px}.cr-incl-todos span{font-size:12px;color:#5b6367}';
       document.head.appendChild(st); }
@@ -9566,11 +9643,10 @@ function ctcLayout(){
   fe('aorta', 'Diâmetros da aorta', $('aorta-sinusal') && $('aorta-sinusal').closest('.row'), () => ({ x: G() && G().modo() === 'cor' }));
   crLcAtalhos(cAch, [['diag'], ['med', 'vaso', 'sis'], ['aorta']]);
   // 4) card "Gerar Conclusão" (Resumo acima do botão), Conclusão e CAD-RADS
-  const hCon = h2De('Conclusão'), cad = $('bloco-cadrads'), conNodes = []; for (let n = hCon.nextElementSibling; n && n !== cad; n = n.nextElementSibling) conNodes.push(n);
+  const hCon = h2De('Conclusão'), conNodes = []; for (let n = hCon.nextElementSibling; n; n = n.nextElementSibling) conNodes.push(n);   // 0.12.35 (item 151): CAD-RADS foi para baixo do diagrama
   const secCon = crLcSecao({ id: 'lc-sec-concl', h2: hCon, titulo: 'Conclusão', nodes: [hCon].concat(conNodes) });
   const cCon = crLcCard({ id: 'gr-box-con', titulo: 'Gerar Conclusão', antes: secCon });
   crLcResumo(cCon, () => G() ? G().resumo() : []);
-  if (cad){ const hCad = cad.querySelector('h2.section'); const sc = crLcSecao({ id: 'lc-sec-cadrads', h2: hCad, titulo: 'CAD-RADS', antes: cad, nodes: [hCad].concat([...cad.children].filter(n => n !== hCad)) }); cad.appendChild(sc); secCon.after(cad); }
   document.querySelectorAll('#formSheet [inert]').forEach(e => { e.inert = false; });
   try { if (window.SEGID && SEGID.atualizar) SEGID.atualizar(); } catch (e) {}
   if (G()){ G().caixas(); crGerarCt(G().cfg()); }

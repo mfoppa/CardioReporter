@@ -34,7 +34,7 @@ select.menu{width:auto;max-width:100%;font-size:13px;align-self:flex-start}
 .acao.branca select.menu{flex:1 1 260px;min-width:0}
 input.auto{background:var(--calc);border-color:var(--calcb)}
 .calc{font-size:10px;color:#1f6f8b;border:1px solid var(--calcb);border-radius:8px;padding:0 4px;margin-left:4px;vertical-align:1px}
-.idl{display:grid;grid-template-columns:120px 120px 120px 130px 80px;gap:8px 10px}
+.idl{display:grid;grid-template-columns:120px 120px 120px 130px 80px 100px;gap:8px 10px}
 .idl .ind{grid-column:1/-1}
 @media(max-width:760px){.idl{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}}
 .alerta{margin-top:8px;font-size:12.5px;color:#7a4b00;background:#fff6dc;border:1px solid #e8cf8a;border-radius:7px;padding:5px 9px}
@@ -167,7 +167,7 @@ textarea{min-height:24px;line-height:1.35;padding:3px 6px}
 // "laudo_cac_v0.1.0.html" → "v0.1.0"; "laudo_cac_v0.1.0 (1).html" → "v0.1.0"; nomes antigos: "laudo_cac_v19.html" → "v19"; "laudo_rmc_v22_1.html" → "v22.1".
 // 0.10.3: preenchida pelo montar.js; vale mesmo que o arquivo seja renomeado (ex.: rmc.html no GitHub Pages)
 function versaoDoArquivo(){
-  var CR_VERSAO = '0.12.33';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
+  var CR_VERSAO = '0.12.35';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
   if (CR_VERSAO.indexOf('@@') < 0) return 'v' + CR_VERSAO;
   try {
     var nome = (document.location.pathname || '').split('/').pop() || '';
@@ -513,7 +513,7 @@ var CRLight = (function(){
   // ---- saída: conferência, Copy&Paste, RTF ----
   function slug(t){ return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '').toUpperCase(); }
   function dataArq(){ var m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(val('h-data')); if (m) return m[3] + ('0' + m[2]).slice(-2) + ('0' + m[1]).slice(-2); var h = new Date(); return h.getFullYear() + ('0' + (h.getMonth() + 1)).slice(-2) + ('0' + h.getDate()).slice(-2); }
-  function nomeArquivo(){ return [SG, dataArq(), slug(val('h-id')) || 'SEMID', slug(val('h-nome')) || 'SEMNOME', slug(val('h-sexo')) || 'S', slug(val('h-idade')) || 'SI'].join('_') + '.rtf'; }
+  function nomeArquivo(){ return [SG, dataArq(), slug(val('h-id')) || 'SEMID', slug(val('h-nome')) || 'SEMNOME', slug(val('h-sexo')) || 'S', slug(val('h-idade')) || 'SI'].concat(slug(val('h-med')) ? [slug(val('h-med'))] : []).join('_') + '.rtf'; }   // 0.12.34 (item 155): iniciais do médico no fim, se preenchidas
   function confere(){
     // 0.12.33 (item 141): identificação sem campos obrigatórios; o exame lista os que precisa (CAC: sexo e idade, pelo percentil MESA)
     var ROT = { 'h-id': 'ID', 'h-nome': 'iniciais', 'h-sexo': 'sexo', 'h-idade': 'idade' };
@@ -609,6 +609,9 @@ var CRLight = (function(){
     Object.keys(cfg.padrao || {}).forEach(function(id){ PADRAO[id] = cfg.padrao[id]; var e = $(id); if (e && !e.value) e.value = cfg.padrao[id]; });   // texto inicial (ex.: Técnica padrão) não conta como preenchido
     if ($('h-data') && !$('h-data').value) $('h-data').value = hoje();
     try{ localStorage.removeItem(K); }catch(e){}   // 0.12.33 (item 144): apaga o "último laudo" que versões anteriores guardavam
+    // 0.12.34 (item 155): campo opcional "Médico (iniciais)" — só entra no nome do arquivo; não vai para o estado (vazio a cada laudo)
+    var idl = document.querySelector('.idl');
+    if (idl && !$('h-med')){ var dm = document.createElement('div'); dm.innerHTML = '<label for="h-med">Médico (iniciais)</label><input id="h-med" maxlength="5" placeholder="opcional" title="Opcional: suas iniciais entram no fim do nome do arquivo RTF (útil quando várias pessoas usam a mesma máquina)">'; idl.insertBefore(dm, idl.querySelector('.ind')); }
     topo(); barra(); folha();
     var aId = $('cr-alerta-id'); if (aId){ aId.className = 'alerta'; aId.textContent = '⚠ Confira se ID, iniciais, sexo e idade são do paciente do exame aberto no aparelho ou no PACS. A versão light não confere a identificação automaticamente.'; }
     var aS = $('cr-alerta-saida'); if (aS){ aS.className = 'alerta'; aS.textContent = '⚠ Antes de colar, confira se as imagens que você leu, este laudo e o exame aberto no PACS são do mesmo paciente (ID, nome, sexo e idade).'; }
@@ -1002,7 +1005,7 @@ var SLOTS = {
       ['R', null, ['Morfologia septal [sigmoide/convexa (curvatura reversa)/neutra].', 'nenhuma', '']],
       ['R', null, ['Obliteração da cavidade [apical/médio-ventricular] em sístole.', 'full', 'Obliteração da cavidade [apical/médio-ventricular] do ventrículo esquerdo em sístole.']],
       ['R', null, ['Aneurisma apical [sem/com] trombo.', 'full', 'Aneurisma apical do ventrículo esquerdo [sem/com] trombo.']],
-      ['R', null, ['Criptas miocárdicas na parede _.', 'nenhuma', '']]],
+      ['R', null, ['Criptas miocárdicas no segmento _ (variante anatômica sem implicação clínica).', 'nenhuma', '']]],
     vd: [['F', 0, 0], ['F', 0, ['Dilatado, com hipocinesia difusa e disfunção sistólica [leve/moderada/grave].', 'full', 'Ventrículo direito dilatado, com hipocinesia difusa e disfunção sistólica [leve/moderada/grave].']],
       ['F', 0, ['Dilatado, com função sistólica preservada.', 'full', 'Ventrículo direito dilatado, com função sistólica preservada.']],
       ['F', 0, ['Volume normal, com disfunção sistólica [leve/moderada/grave].', 'full', 'Ventrículo direito com volume normal e disfunção sistólica [leve/moderada/grave].']],
@@ -1345,7 +1348,7 @@ var SLOTS = {
   var im=document.querySelectorAll('img.mh-logo'); for(var i=0;i<im.length;i++){ im[i].src=LOGO; im[i].alt='CardioReporter'; }
   var porTxt=function(){ var sub=document.querySelectorAll('.mh-sub'); for(var j=0;j<sub.length;j++) sub[j].innerHTML='&copy;2026 Murilo Foppa · cardioreporter@gmail.com<br><span style="font-size:.88em;color:#6b7378">Versão em teste, não destinada a uso clínico · cópia, redistribuição ou modificação só com permissão do autor</span>';   /* 0.12.1: direitos provisórios (até a licença definitiva); 0.12.3: duas linhas, sem "uso pessoal autorizado" (ambíguo com a faixa de uso clínico) */ };
   // 0.12.25 (item 124): pílula "versão X" no canto direito do cabeçalho, como na página de rosto (só tela; no celular, centralizada embaixo)
-  var verPil=function(){ var V='0.12.33'; if(V.indexOf('@@')>=0){ var mv=/_v(\d+(?:\.\d+){0,2})/.exec(decodeURIComponent((location.pathname||'').split('/').pop()||'')); V=mv?mv[1]:''; } if(!V) return;
+  var verPil=function(){ var V='0.12.35'; if(V.indexOf('@@')>=0){ var mv=/_v(\d+(?:\.\d+){0,2})/.exec(decodeURIComponent((location.pathname||'').split('/').pop()||'')); V=mv?mv[1]:''; } if(!V) return;
     var ms=document.querySelectorAll('.masthead'); if(!ms.length || document.getElementById('cr-ver-pil')) return;
     var cs=document.createElement('style'); cs.id='cr-ver-css';
     cs.textContent='.cr-ver{position:absolute;top:8px;right:16px;font-size:12px;line-height:1.4;font-weight:400;color:#2f5d5a;border:1px solid #2f5d5a;border-radius:999px;padding:3px 10px;white-space:nowrap}'+

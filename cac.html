@@ -245,7 +245,7 @@ body{ padding-bottom:96px; }
   var im=document.querySelectorAll('img.mh-logo'); for(var i=0;i<im.length;i++){ im[i].src=LOGO; im[i].alt='CardioReporter'; }
   var porTxt=function(){ var sub=document.querySelectorAll('.mh-sub'); for(var j=0;j<sub.length;j++) sub[j].innerHTML='&copy;2026 Murilo Foppa · cardioreporter@gmail.com<br><span style="font-size:.88em;color:#6b7378">Versão em teste, não destinada a uso clínico · cópia, redistribuição ou modificação só com permissão do autor</span>';   /* 0.12.1: direitos provisórios (até a licença definitiva); 0.12.3: duas linhas, sem "uso pessoal autorizado" (ambíguo com a faixa de uso clínico) */ };
   // 0.12.25 (item 124): pílula "versão X" no canto direito do cabeçalho, como na página de rosto (só tela; no celular, centralizada embaixo)
-  var verPil=function(){ var V='0.12.33'; if(V.indexOf('@@')>=0){ var mv=/_v(\d+(?:\.\d+){0,2})/.exec(decodeURIComponent((location.pathname||'').split('/').pop()||'')); V=mv?mv[1]:''; } if(!V) return;
+  var verPil=function(){ var V='0.12.35'; if(V.indexOf('@@')>=0){ var mv=/_v(\d+(?:\.\d+){0,2})/.exec(decodeURIComponent((location.pathname||'').split('/').pop()||'')); V=mv?mv[1]:''; } if(!V) return;
     var ms=document.querySelectorAll('.masthead'); if(!ms.length || document.getElementById('cr-ver-pil')) return;
     var cs=document.createElement('style'); cs.id='cr-ver-css';
     cs.textContent='.cr-ver{position:absolute;top:8px;right:16px;font-size:12px;line-height:1.4;font-weight:400;color:#2f5d5a;border:1px solid #2f5d5a;border-radius:999px;padding:3px 10px;white-space:nowrap}'+
@@ -387,6 +387,7 @@ body{ padding-bottom:96px; }
     <div class="field"><label for="percentil" title="Percentil por idade e sexo, equação para raça branca (MESA)">Percentil (MESA)</label><input type="number" min="0" max="100" step="1" id="percentil" style="width:84px;" placeholder="ex.: 65"><button type="button" class="calc-rst" id="percentil-rst" title="Voltar ao percentil calculado (tabela MESA)" aria-label="Voltar ao percentil calculado" tabindex="-1">↺</button></div>
     <div id="risk-pill-wrap" style="padding-bottom:3px;"></div>
   </div>
+  <label class="check-row" style="margin:0 0 6px;" title="CAC-DRS (SCCT 2018): A pelo escore total (0 · A1 1–99 · A2 100–299 · A3 ≥ 300) e N = número de artérias com cálcio (TCE, DA, Cx, CD) pelo CAC por vaso. Entra na Conclusão no ⟳ Gerar Conclusão."><input type="checkbox" id="cacdrs-on"> CAC-DRS na Conclusão <span class="note" id="cacdrs-prev" style="margin:0 0 0 6px;"></span></label>
 
   <div class="row" style="margin-bottom:6px;">
     <div class="field" style="flex:1; min-width:200px;">
@@ -980,6 +981,14 @@ function dataParaNomeArquivo(){
   }
   var h = new Date();
   return h.getFullYear() + ('0' + (h.getMonth() + 1)).slice(-2) + ('0' + h.getDate()).slice(-2);
+}
+// 0.12.34 (item 155): iniciais do médico no nome do arquivo — do Responsável (field-medico) ou, vazio, do Executor (field-executor);
+// "Nome - CREMERS 12345" → primeira letra de cada nome, sem títulos (Dr./Dra.) e preposições (de, da, do, das, dos, e). Sem nenhum dos dois: ''.
+function crIniMedico(){
+  var f = function(id){ var e = document.getElementById(id); return e ? String(e.value || '').trim() : ''; };
+  var nm = (f('field-medico') || f('field-executor')).split(/\s+-\s+|\s*CREMERS/i)[0];
+  return nm.normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[\s.]+/).filter(function(p){ return p && !/^(dr|dra|de|da|do|das|dos|e)$/i.test(p) && /^[A-Za-z]/.test(p); })
+    .map(function(p){ return p.charAt(0).toUpperCase(); }).join('').slice(0, 5);
 }
 /* ==/COMMON:arquivo== */
 
@@ -3022,7 +3031,7 @@ try{ window.SESSAO = SESSAO; }catch(e){}   // 0.3.1: também como global (em exa
 // "laudo_cac_v0.1.0.html" → "v0.1.0"; "laudo_cac_v0.1.0 (1).html" → "v0.1.0"; nomes antigos: "laudo_cac_v19.html" → "v19"; "laudo_rmc_v22_1.html" → "v22.1".
 // 0.10.3: preenchida pelo montar.js; vale mesmo que o arquivo seja renomeado (ex.: rmc.html no GitHub Pages)
 function versaoDoArquivo(){
-  var CR_VERSAO = '0.12.33';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
+  var CR_VERSAO = '0.12.35';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
   if (CR_VERSAO.indexOf('@@') < 0) return 'v' + CR_VERSAO;
   try {
     var nome = (document.location.pathname || '').split('/').pop() || '';
@@ -4067,7 +4076,7 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ kv:'tec-kv', esp:'tec-esp' } };
       if (g <= 4) { tot += ex; if (ex > 0) nv++; }
     }
     tot = arred(tot);
-    return { g: R, total: tot, nvasos: nv, drs: tot <= 0 ? '0' : (tot < 100 ? 'A' : tot < 300 ? 'B' : 'C') + '/N' + nv };
+    return { g: R, total: tot, nvasos: nv, drs: tot <= 0 ? '0' : (tot < 100 ? 'A1' : tot < 300 ? 'A2' : 'A3') + '/N' + nv };   // 0.12.35 (item 150b): formato SCCT 2018 (A1 1–99 · A2 100–299 · A3 ≥ 300; N = artérias com cálcio, TCE conta como uma)
   }
   function texto() {
     var r = calcular(), L = ['ESCORE DE CÁLCIO (Agatston)'];
@@ -4673,7 +4682,7 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ kv:'tec-kv', esp:'tec-esp' } };
   var ids = ["h-id","h-id2","h-nome","h-data-nasc","h-data","h-idade","h-sexo","h-peso","h-altura",
     "h-info-clinicas","h-hospital","h-setor","h-setor-outro","marca-educativo","marca-incompleto","marca-revisado","field-medico","tecnica","tec-kv","tec-esp","tec-dlp","escore-total","massa",
     "v-tce","v-da","v-cx","v-cd","seg-tce","seg-da","seg-cx","seg-cd",
-    "percentil","outros-achados","incluir-detalhe","cb-frase-sis","cb-frase-cac",
+    "percentil","outros-achados","incluir-detalhe","cb-frase-sis","cb-frase-cac","cacdrs-on",
     "cacao-ativar","cacao-escore","cacao-volume","cacao-incluir-cac"];
   var el = {};
   ids.forEach(function (id) { el[id] = document.getElementById(id); });
@@ -4745,7 +4754,12 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ kv:'tec-kv', esp:'tec-esp' } };
   var OUTROS_ACHADOS_OPCOES = [
     "Aorta com diâmetros preservados nos segmentos adquiridos.",
     "Aorta dilatada no segmento sinusal e ascendente.",
-    "Calcificações leves na válvula aórtica."
+    "Calcificações leves na válvula aórtica.",
+    // 0.12.35 (item 150c): calcificações extracoronarianas e achado pulmonar incidental (SCCT/STR 2017); (150a) comparação
+    "Calcificação do anel valvar mitral.",
+    "Calcificações na aorta torácica.",
+    "Nódulo pulmonar de _ mm no segmento _; correlacionar.",
+    "Estudo comparado com o exame anterior de _: _."
   ];
   var outrosAchadosSel = document.getElementById("outros-achados-add");
   OUTROS_ACHADOS_OPCOES.forEach(function (frase) {
@@ -4978,6 +4992,16 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ kv:'tec-kv', esp:'tec-esp' } };
     if (percentil === "") return CONCL_CAC.discretaSemPerc;
     return Number(percentil) >= 75 ? CONCL_CAC.discretaAlto : CONCL_CAC.discretaBaixo;
   }
+  // 0.12.35 (item 150b): CAC-DRS (Hecht et al., SCCT 2018) — A pelo escore total; /N = artérias com cálcio (TCE, DA, Cx, CD; TCE conta como uma) pelo CAC por vaso.
+  // Sem CAC por vaso preenchido sai só a categoria ("CAC-DRS A2."); escore zero = "CAC-DRS 0.".
+  function cacDrsCodigo() {
+    var t = num("escore-total") || 0;
+    if (t <= 0) return "0";
+    var a = t < 100 ? "A1" : t < 300 ? "A2" : "A3";
+    var n = ["v-tce", "v-da", "v-cx", "v-cd"].filter(function (id) { return (num(id) || 0) > 0; }).length;
+    return n ? a + "/N" + n : a;
+  }
+  function cacDrsTexto() { return "CAC-DRS " + cacDrsCodigo() + "."; }
   // Conclusão automática por modo — só CAC = buildImpressao · só CACAO = frase da válvula · ambos = conclusão coronariana + linha da válvula.
   var CACAO_OPCOES_CONCLUSAO = ["zero", "improvavel", "indeterminada", "provavel", "muitoProvavel"].map(function (k) { return CACAO_FRASES[k]; });
   MOTOR_CFG = { campo: "conclusion", fontes: function () {
@@ -4985,6 +5009,7 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ kv:'tec-kv', esp:'tec-esp' } };
     var L = (modo !== "cacao") ? buildImpressao(total, percentil).split("\n").map(function (l) { return l.trim(); }).filter(Boolean) : [];
     return [
       { id: "escore", rank: 1, titulo: "escore", linha: function () { return L.slice(); } },
+      { id: "cacdrs", rank: 2, titulo: "CAC-DRS", linha: function () { return (modo !== "cacao" && el["cacdrs-on"] && el["cacdrs-on"].checked) ? [cacDrsTexto()] : []; } },   // 0.12.35 (item 150b)
       { id: "cacao", rank: 3, titulo: "válvula aórtica", linha: function () { if (modo === "cac") return []; var fv = cacaoConclusao(); return fv ? [fv.trim()] : []; } },
       // 0.11.2: Outros achados — só pelo botão "+ Conclusão" (manual: nunca entra sozinho nem pelo "Incluir todos"), como no CTC.
       { id: "outros", rank: 4, titulo: "Outros achados", manual: true, linha: function () { return val("outros-achados").split("\n").map(function (l) { return l.trim(); }).filter(Boolean); } }
@@ -5058,6 +5083,7 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ kv:'tec-kv', esp:'tec-esp' } };
     document.getElementById("cacao-body").style.display = cacaoOn ? "" : "none";
     document.getElementById("coronario-wrap").style.display = coronOn ? "" : "none";
     document.getElementById("tituloTela").textContent = CACAO_TITULOS_TELA[modo];
+    var drsP = document.getElementById("cacdrs-prev"); if (drsP) drsP.textContent = coronOn ? "→ " + cacDrsTexto() : "";   // 0.12.35 (item 150b)
     var tecnicaBox = document.getElementById("tecnica"), tecnicaPadraoAtual = (modo === "cacao") ? TECNICA_CACAO : TECNICA_PADRAO;
     // 0.12.17: o texto PADRÃO (não editado) ganha a frase dos parâmetros de aquisição (kV, espessura)
     var tecPar = typeof crTecParametros === "function" ? crTecParametros(num("tec-kv"), num("tec-esp")) : "";
@@ -5457,6 +5483,7 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ kv:'tec-kv', esp:'tec-esp' } };
     if (letraSetor) nome = nome + "_" + letraSetor;
     // Marcadores de arquivo — aplicados aqui, então propagam automaticamente pra qualquer botão que salve
     // (RTF/PDF), sem repetir a lógica em cada um. Desde v0.11.9: …[_Setor]_ED_REV no fim.
+    { const im = crIniMedico(); if (im) nome += '_' + im; }   // 0.12.34 (item 155): iniciais do médico antes de _ED/_REV
     if (document.getElementById("marca-educativo").checked) nome += "_ED";   // v0.11.9: _ED e _REV no FIM
     if (document.getElementById("marca-revisado").checked) nome += "_REV";
     return nome;
@@ -5626,7 +5653,7 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ kv:'tec-kv', esp:'tec-esp' } };
     if (linhaDemo) infoLines.push(linhaDemo);
     if (infoLines.length > 1) blocks.push(infoLines);   // bloco sem nenhum campo preenchido não aparece (nem só o título)
 
-    if (val("tecnica")) blocks.push(["TÉCNICA", val("tecnica")]);
+    if (val("tecnica")) blocks.push(["TÉCNICA", val("tecnica").trim().split(/\s*\n\s*/).filter(Boolean).join(" ")]); // 0.12.34 (item 160): Técnica em parágrafo único
 
     const escoreLines = ["ESCORE DE CÁLCIO CORONARIANO"];
     if (modoTxt !== "cacao" && achadosBox.value) escoreLines.push(achadosBox.value);
@@ -6110,7 +6137,7 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ kv:'tec-kv', esp:'tec-esp' } };
     });
     // caixas "Frase de NSC / CAC por vaso": no Gerar a linha só entra no ⟳ (a caixa não escreve na hora)
     document.addEventListener("change", function (e) {
-      if (GR.lib || !e.target || (e.target.id !== "cb-frase-sis" && e.target.id !== "cb-frase-cac")) return;
+      if (GR.lib || !e.target || (e.target.id !== "cb-frase-sis" && e.target.id !== "cb-frase-cac" && e.target.id !== "cacdrs-on")) return;
       e.stopPropagation(); marcarComoAlterado(); render(); scheduleSave();
     }, true);
     // D5: Copy&Paste / PDF com algo desatualizado → aviso leve (não bloqueia)
@@ -6992,7 +7019,17 @@ function crIncluirTodosNoCard(){
     inc.textContent = 'Incluir todos na Conclusão';
     inc.title = 'Põe na Conclusão todos os achados, também os editados à mão, e devolve as linhas que você tirou';
     lin.appendChild(inc);
-    const sp = document.createElement('span'); sp.textContent = 'também os achados editados à mão'; lin.appendChild(sp);
+    // 0.12.34 (item 154): "+ Editados à mão (N)" antes do "Incluir todos" — inclui só os achados editados à mão que ainda não estão na Conclusão
+    // (os botões dos achados em amarelo, COMMON:cbtn .cb-pend); apagado quando N = 0. "Incluir todos" continua: todos os achados e as linhas tiradas.
+    const ed = document.createElement('button'); ed.type = 'button'; ed.id = 'cr-incl-ed'; ed.className = 'btn';
+    ed.style.padding = '4px 12px'; ed.style.fontSize = '12.5px';
+    ed.title = 'Põe na Conclusão só os achados editados à mão que ainda não estão nela (os botões em amarelo nos achados)';
+    lin.insertBefore(ed, inc);
+    const pend = () => [...document.querySelectorAll('.cb-pend')].filter(b => b !== inc && b !== ed && b.offsetParent !== null);
+    const conta = () => { const n = pend().length, t = '+ Editados à mão (' + n + ')'; if (ed.textContent !== t) ed.textContent = t; ed.disabled = !n; ed.style.opacity = n ? '' : '.5'; };
+    ed.addEventListener('click', () => { pend().forEach(b => b.click()); setTimeout(conta, 300); });
+    conta(); setInterval(conta, 800);
+    const sp = document.createElement('span'); sp.textContent = '“Incluir todos” também devolve as linhas tiradas da Conclusão'; lin.appendChild(sp);
     if (!document.getElementById('cr-incl-css')){ const st = document.createElement('style'); st.id = 'cr-incl-css';
       st.textContent = '.cr-incl-todos{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 2px}.cr-incl-todos span{font-size:12px;color:#5b6367}';
       document.head.appendChild(st); }
