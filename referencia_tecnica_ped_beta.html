@@ -1,0 +1,61 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Manual de uso — ECO pediátrico (PED-BETA)</title><style>body{font:15px/1.55 Inter,system-ui,Segoe UI,Arial,sans-serif;color:#23292c;margin:0;background:#f4f2ec}.w{max-width:860px;margin:0 auto;padding:24px 22px 60px;background:#fff;min-height:100vh}
+h1{font:700 22px Georgia,serif;color:#2e4a43;border-bottom:2px solid #2e4a43;padding-bottom:6px}h2{font:700 17px Georgia,serif;color:#2e4a43;margin:26px 0 6px;border-bottom:1px solid #d9cfb7;padding-bottom:3px}h3{font-size:14px;color:#4b6d63;margin:16px 0 4px;text-transform:uppercase;letter-spacing:.04em}
+table{border-collapse:collapse;margin:8px 0;font-size:13.5px}th,td{border:1px solid #d9cfb7;padding:4px 9px;text-align:left}th{background:#f4efe4}code{background:#f1f3f0;padding:1px 4px;border-radius:3px;font-size:13px}
+.aviso{background:#fdecea;border-left:5px solid #b3261e;border-radius:4px;padding:8px 12px;color:#8c1d18;font-weight:600;margin:12px 0}.nota{background:#fdf3dc;border-left:5px solid #d9a441;border-radius:4px;padding:8px 12px;margin:12px 0}
+.top{font-size:12px;color:#6b7378;margin-bottom:14px}ul,ol{padding-left:22px}li{margin:3px 0}.z1{background:#e7efe9;color:#2e6b3f}.z2{background:#fbf1d5;color:#8a6a00}.z3{background:#ffe9cc;color:#b35c00}.z4{background:#fde0dc;color:#b3261e}td.zz{font-weight:700;text-align:center}
+@media print{body{background:#fff}.w{padding:0}}</style></head><body><div class="w"><h1>Referência técnica — ECO pediátrico (PED-BETA)</h1><p class="top">CardioReporter · PED-BETA 0.11 · ©2026 Murilo Foppa · cardioreporter@gmail.com · versão em teste, não destinada a uso clínico</p><div class="aviso">Versão beta, em teste. Nada aqui vale para uso clínico. Pontos ainda provisórios estão na seção 9.</div><p>De onde vem cada número do ECO pediátrico: fontes dos Z, equações, tabelas, fórmulas dos calculados e critérios.</p><h2>1. Superfície corporal (SC)</h2>
+<ul>
+<li><b>Haycock:</b> SC (m²) = 0,024265 × peso(kg)^0,5378 × altura(cm)^0,3964. Usada por todas as fontes de Z do app (PHN, Kobayashi, Cantinotti, Bhatla e Pettersen; esta última sem confirmação, ver seção 9).</li>
+<li>Idade: calculada da data de nascimento (dias &lt; 31 dias; meses &lt; 24 meses; senão anos). Sexo, peso e altura são necessários para os Z que usam SC; TAPSE usa só a idade.</li>
+</ul>
+<h2>2. Códigos de fonte do Z</h2>
+<table><tr><th>Código</th><th>Fonte</th><th>Medidas</th></tr><tr><td>PHN</td><td>Pediatric Heart Network — Lopez et al., Circ Cardiovasc Imaging 2017;10:e006979</td><td>VE (DDVE, septo, parede posterior, VDF), anéis AV, anel aórtico e pulmonar, aorta, tronco e ramos pulmonares</td></tr><tr><td>KOB</td><td>Kobayashi et al., J Am Soc Echocardiogr 2016 (LMS) + classe AHA 2017</td><td>TCE, DA, Cx, CD</td></tr><tr><td>CAN</td><td>Cantinotti et al. 2014 (J Am Soc Echocardiogr)</td><td>VD (basal, médio, comprimento, áreas) e AD (AP, LL, área)</td></tr><tr><td>KOE</td><td>Koestenberger et al. 2009 (22:715-9)</td><td>TAPSE</td></tr><tr><td>BHA</td><td>Bhatla et al., Circ Cardiovasc Imaging 2012;5:791-6</td><td>volume do AE</td></tr><tr><td>PET</td><td>Pettersen et al., J Am Soc Echocardiogr 2008;21:922-34 (<b>provisório</b>, marcado "*")</td><td>DSVE</td></tr></table>
+<p>Exibição: código uma vez no título do grupo ("Z: PHN"); na linha só quando a fonte difere do grupo (PET*, KOE, BHA em vermelho). Legenda no fim do texto lista só os usados.</p>
+<h2>3. PHN (Lopez 2017)</h2>
+<p>Z = (medida / SC^α − média) / DP, medidas em <b>cm</b> (áreas cm², volumes mL). Base até 18 anos; excluiu prematuros e obesos.</p>
+<table><tr><th>Medida</th><th>α</th><th>Média</th><th>DP</th></tr><tr><td>DDVE</td><td>0,45</td><td>3,89</td><td>0,33</td></tr><tr><td>Septo</td><td>0,40</td><td>0,58</td><td>0,09</td></tr><tr><td>Parede posterior</td><td>0,40</td><td>0,57</td><td>0,09</td></tr><tr><td>VDF do VE (mL)</td><td>1,30</td><td>62,02</td><td>11,94</td></tr><tr><td>Anel mitral AP / lateral</td><td>0,50</td><td>2,31 / 2,23</td><td>0,24 / 0,22</td></tr><tr><td>Anel tricúspide AP / lateral</td><td>0,50</td><td>2,36 / 2,36</td><td>0,28 / 0,29</td></tr><tr><td>Anel aórtico</td><td>0,50</td><td>1,48</td><td>0,14</td></tr><tr><td>Raiz / junção sinotubular / aorta ascendente</td><td>0,50</td><td>2,06 / 1,69 / 1,79</td><td>0,18 / 0,16 / 0,18</td></tr><tr><td>Arco proximal / distal / istmo</td><td>0,50</td><td>1,53 / 1,36 / 1,25</td><td>0,23 / 0,19 / 0,18</td></tr><tr><td>Anel pulmonar eixo curto / longo</td><td>0,50</td><td>1,91 / 2,01</td><td>0,24 / 0,28</td></tr><tr><td>Tronco / AP direita / AP esquerda</td><td>0,50</td><td>1,82 / 1,07 / 1,10</td><td>0,24 / 0,18 / 0,18</td></tr></table>
+<p>O PHN publicou também massa do VE, mas massa (Devereux), massa indexada e espessura relativa <b>não existem</b> no app.</p>
+<p>Sem Z do PHN: Cx, medidas do VD, FE, fração de encurtamento, tempo de aceleração pulmonar, VTI da veia pulmonar.</p>
+<p><b>VDF:</b> o Z do PHN pressupõe volume por área-comprimento (5/6 × área × comprimento; Lopez 2017, Tabela 2). Por isso o volume calculado por Teichholz <b>não gera Z</b>; o VDF digitado gera, com aviso.</p>
+<h2>4. Coronárias — Kobayashi 2016 (método LMS)</h2>
+<ul>
+<li>Tabelas L, M, S por sexo e por coronária (CD, TCE, DA, Cx) para SC de 0,139 a 2,299 m², passo 0,001, embutidas no HTML, a partir da calculadora oficial dos autores.</li>
+<li>Z = ((medida/M)^L − 1) / (L × S), usando a linha da maior SC ≤ SC do paciente. Medidas em mm. Fora da faixa de SC não calcula, e o app avisa. Exige sexo, peso e altura.</li>
+<li><b>Classe AHA 2017</b> (McCrindle, Circulation 2017;135:e927–e999), por Z: &lt; 2 normal · 2 a &lt; 2,5 dilatação · 2,5 a &lt; 5 aneurisma pequeno · 5 a &lt; 10 médio · ≥ 10 <b>ou</b> ≥ 8 mm gigante.</li>
+</ul>
+<h2>5. Cantinotti 2014 — VD e AD</h2>
+<p>Z = (ln(medida) − (a + b × ln SC)) / SEE; SC por Haycock de 0,12 a 1,8 m²; sem sexo; 0 a 17 anos; população italiana, caucasiana.</p>
+<table><tr><th>Medida</th><th>a</th><th>b</th><th>SEE</th></tr><tr><td>VD basal (mm)</td><td>3,445</td><td>0,499</td><td>0,113</td></tr><tr><td>VD médio (mm)</td><td>3,048</td><td>0,461</td><td>0,137</td></tr><tr><td>Comprimento VD diastólico (mm)</td><td>3,934</td><td>0,484</td><td>0,098</td></tr><tr><td>Área diastólica VD (cm²)</td><td>2,443</td><td>0,955</td><td>0,171</td></tr><tr><td>Área sistólica VD (cm²)</td><td>1,542</td><td>1,019</td><td>0,241</td></tr><tr><td>AD AP (mm)</td><td>3,528</td><td>0,474</td><td>0,101</td></tr><tr><td>AD LL (mm)</td><td>3,450</td><td>0,478</td><td>0,105</td></tr><tr><td>Área do AD (cm²)</td><td>2,235</td><td>0,911</td><td>0,178</td></tr></table>
+<p>Técnica: VD em telediástole e AD em telessístole, no apical 4 câmaras. AE diâmetro (Cantinotti, 4 câmaras) não equivale ao paraesternal: sem Z.</p>
+<h2>6. TAPSE — Koestenberger 2009</h2>
+<p>Z = (TAPSE − média da faixa) / DP, com DP = (limite superior − limite inferior de ±2 DP) / 4 (derivado da tabela). O Z muda <b>em degraus</b> a cada faixa etária. Só valores baixos entram como "função sistólica longitudinal do VD reduzida". Tabela em cm (o app converte de mm).</p>
+<table><tr><th>Faixa</th><th>Média</th><th>−2 DP</th><th>+2 DP</th></tr><tr><td>0–30 dias</td><td>0,91</td><td>0,68</td><td>1,15</td></tr><tr><td>1–3 meses</td><td>1,14</td><td>0,85</td><td>1,42</td></tr><tr><td>4–6 meses</td><td>1,31</td><td>1,01</td><td>1,65</td></tr><tr><td>7–12 meses</td><td>1,44</td><td>1,13</td><td>1,77</td></tr><tr><td>1 ano</td><td>1,55</td><td>1,25</td><td>1,88</td></tr><tr><td>2 anos</td><td>1,65</td><td>1,36</td><td>1,94</td></tr><tr><td>3 anos</td><td>1,74</td><td>1,48</td><td>2,02</td></tr><tr><td>4 anos</td><td>1,82</td><td>1,56</td><td>2,07</td></tr><tr><td>5 anos</td><td>1,87</td><td>1,60</td><td>2,13</td></tr><tr><td>6 anos</td><td>1,90</td><td>1,62</td><td>2,18</td></tr><tr><td>7 anos</td><td>1,94</td><td>1,64</td><td>2,25</td></tr><tr><td>8 anos</td><td>1,97</td><td>1,67</td><td>2,28</td></tr><tr><td>9 anos</td><td>2,01</td><td>1,73</td><td>2,30</td></tr><tr><td>10 anos</td><td>2,05</td><td>1,79</td><td>2,31</td></tr><tr><td>11 anos</td><td>2,10</td><td>1,83</td><td>2,36</td></tr><tr><td>12 anos</td><td>2,14</td><td>1,84</td><td>2,43</td></tr><tr><td>13 anos</td><td>2,20</td><td>1,85</td><td>2,54</td></tr><tr><td>14 anos</td><td>2,26</td><td>1,87</td><td>2,65</td></tr><tr><td>15 anos</td><td>2,33</td><td>1,93</td><td>2,75</td></tr><tr><td>16 anos</td><td>2,39</td><td>1,98</td><td>2,78</td></tr><tr><td>17 anos</td><td>2,45</td><td>2,04</td><td>2,88</td></tr><tr><td>18 anos</td><td>2,47</td><td>2,05</td><td>2,91</td></tr></table>
+<p>Mapeamento de idade no app: dias ≤ 30 → 0–30 dias; 31–121 dias → 1–3 meses; 122–212 dias → 4–6 meses; meses 7–11 → 7–12 meses; ≥ 1 ano → faixa de mesmo número de anos (até 18).</p>
+<h2>7. AE — Bhatla 2012 e DSVE — Pettersen 2008</h2>
+<ul>
+<li><b>Bhatla (volume do AE, biplano área-comprimento, n = 300):</b> LAV/SC^1,48 se SC ≤ 1 m² (média 31,5; DP 5,5); LAV/SC^1,08 se SC &gt; 1 (média 26,0; DP 4,2). Z = (LAV/SC^e − média)/DP. O SC usado no artigo <b>não foi confirmado</b>.</li>
+<li><b>Pettersen (DSVE, provisório):</b> Z = (ln(DS em cm) − (−0,371 + 2,833·SC − 2,081·SC² + 0,538·SC³)) / √0,016; só até SC 2,0. Os sinais dos coeficientes foram <b>deduzidos por coerência</b> e precisam de conferência no artigo. Não entra sozinho em achados nem Conclusão; |Z| &gt; 2 impede a Conclusão de normalidade.</li>
+</ul>
+<h2>8. Calculados e critérios (não são Z)</h2>
+<ul>
+<li><b>Volumes de VE (Teichholz):</b> V = 7/(2,4 + D) × D³, D em cm; VDF por DDVE, VSF por DSVE (editáveis). FE = (VDF − VSF)/VDF; volume ejetivo = VDF − VSF; fração de encurtamento = (DD − DS)/DD. Teichholz não gera Z.</li>
+<li><b>Gradiente de Bernoulli:</b> 4 × v² (v em m/s) para via de saída pulmonar, aórtica, coarctação, CIV, canal arterial e IT (gradiente VD–AD).</li>
+<li><b>PSAP</b> = gradiente VD–AD + PVC. <b>TAPSE/PSAP</b> = TAPSE (mm) / PSAP. <b>FAC</b> = (área diastólica − área sistólica)/área diastólica do VD. <b>E/A</b>, <b>e′ médio</b>, <b>E/e′ média</b>: só valores, sem classificação.</li>
+<li><b>PSVD estimada</b> = PAS − gradiente VE–VD da CIV.</li>
+<li><b>CIV restritiva:</b> critério <b>provisório</b>, PSVD/PAS &lt; 0,5 (&lt; 50%); o app avisa que precisa de confirmação.</li>
+<li><b>Qp:Qs (volumétrico):</b> débito de cada via de saída = π/4 × diâmetro² (cm) × VTI (cm); VSVE com diâmetro do anel aórtico e VSVD com o anel pulmonar eixo curto (pré-preenchidos, editáveis). QP = VSVD e QS = VSVE para CIA/CIV; <b>invertidos no canal arterial</b> (QP = VSVE, QS = VSVD). Débito sistêmico = QS × FC; índice cardíaco = débito / SC.</li>
+<li><b>Regurgitação volumétrica:</b> IM = (VDF − VSF) − VSVE; IAo = VSVE − VSVD; IP = VSVD − VSVE; fração = volume / fluxo da valva. IT sem volumétrico (não há volume do VD). Avisos: volume negativo, IAo distorce QP:QS, QP:QS &lt; 0,9.</li>
+<li><b>PISA:</b> ERO = 2π × r² × Valiasing / Vmax (cm², r em cm, velocidades em cm/s); volume regurgitante = ERO × VTI. Sem graduação automática.</li>
+<li><b>Z → cor:</b> |Z| &lt; 2 verde; 2 a &lt; 3 amarelo; 3 a &lt; 4 laranja; ≥ 4 vermelho. Coronárias e TAPSE: só o lado anormal (coronárias Z ≥ 2; TAPSE Z negativo).</li>
+</ul>
+<h2>9. Pendências de conferência</h2>
+<ol>
+<li>Convenção de medida da <b>aorta</b> e método de volume do VE usados pelo PHN (conferir no suplemento de Lopez 2017).</li>
+<li><b>Pettersen:</b> sinais dos coeficientes e fórmula de SC do artigo.</li>
+<li><b>Bhatla:</b> fórmula de SC do artigo.</li>
+<li><b>Cantinotti:</b> AE diâmetro e Z da área do AD alternativos (Rajagopal 2018, Pediatr Cardiol) não adotados.</li>
+<li><b>Sem fonte ainda:</b> onda s′ do VD (Koestenberger), Doppler tecidual e E/e′ (Eidem 2004, J Am Soc Echocardiogr 17:212-21), tempo de aceleração pulmonar, VTI da veia pulmonar.</li>
+<li><b>CIV restritiva</b> (PSVD &lt; 50% da PAS): confirmar.</li>
+<li><b>Frases</b> de todos os templates são rascunho; Z de anel AV e aorta vale para coração normal em anatomia operada, TCCG e univentricular.</li>
+<li>Consenso de formato e aquisição: EACVI/AEPC 2024 (Cantinotti, Eur Heart J Cardiovasc Imaging 2024;25:1029-50) e ASE 2024 (Lopez, J Am Soc Echocardiogr 2024;37:119-70). Indicações no Brasil: Posicionamento DIC/SBC 2020.</li>
+</ol></div></body></html>

@@ -1,0 +1,44 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Manual de uso — ECO pediátrico (PED-BETA)</title><style>body{font:15px/1.55 Inter,system-ui,Segoe UI,Arial,sans-serif;color:#23292c;margin:0;background:#f4f2ec}.w{max-width:860px;margin:0 auto;padding:24px 22px 60px;background:#fff;min-height:100vh}
+h1{font:700 22px Georgia,serif;color:#2e4a43;border-bottom:2px solid #2e4a43;padding-bottom:6px}h2{font:700 17px Georgia,serif;color:#2e4a43;margin:26px 0 6px;border-bottom:1px solid #d9cfb7;padding-bottom:3px}h3{font-size:14px;color:#4b6d63;margin:16px 0 4px;text-transform:uppercase;letter-spacing:.04em}
+table{border-collapse:collapse;margin:8px 0;font-size:13.5px}th,td{border:1px solid #d9cfb7;padding:4px 9px;text-align:left}th{background:#f4efe4}code{background:#f1f3f0;padding:1px 4px;border-radius:3px;font-size:13px}
+.aviso{background:#fdecea;border-left:5px solid #b3261e;border-radius:4px;padding:8px 12px;color:#8c1d18;font-weight:600;margin:12px 0}.nota{background:#fdf3dc;border-left:5px solid #d9a441;border-radius:4px;padding:8px 12px;margin:12px 0}
+.top{font-size:12px;color:#6b7378;margin-bottom:14px}ul,ol{padding-left:22px}li{margin:3px 0}.z1{background:#e7efe9;color:#2e6b3f}.z2{background:#fbf1d5;color:#8a6a00}.z3{background:#ffe9cc;color:#b35c00}.z4{background:#fde0dc;color:#b3261e}td.zz{font-weight:700;text-align:center}
+@media print{body{background:#fff}.w{padding:0}}</style></head><body><div class="w"><h1>Manual de uso — ECO pediátrico (PED-BETA)</h1><p class="top">CardioReporter · ECO pediátrico (PED-BETA 0.11) · ©2026 Murilo Foppa · cardioreporter@gmail.com · versão em teste, não destinada a uso clínico</p>
+<div class="aviso">Versão beta, em teste. Revisar manualmente o laudo na plataforma clínica final. Todas as frases dos templates são rascunhos a revisar.</div>
+<h2>1. Para que serve</h2>
+<p>Gerador de laudo de ecocardiograma transtorácico pediátrico (menores de 15 anos): calcula escores Z, monta os achados e a Conclusão e entrega o texto final para copiar, salvar em RTF ou imprimir. O PED-BETA é independente dos laudos de produção e <b>não guarda nada no navegador</b>: ao fechar ou usar <i>Novo laudo</i>, os dados somem.</p>
+<h2>2. Fluxo de trabalho</h2>
+<ol>
+<li><b>Informações clínicas.</b> Data, hospital, equipamento, executor e responsável, ID, paciente, nascimento, idade, sexo, peso, altura, ritmo, FC e PA. A idade é calculada pela data de nascimento (pode ser digitada). <b>Peso, altura e sexo</b> são necessários para os Z; a SC (Haycock) é calculada. Marque <i>Prematuro</i> ou <i>Obesidade</i> quando for o caso: o app avisa que as referências do PHN excluíram esses grupos.</li>
+<li><b>Template</b> (card verde “Preenchimento dos achados”). Escolher o diagnóstico de partida: Normal, CIA ostium secundum, Kawasaki, DSAV desbalanceado, Fallot pré-operatório, Fallot pós-correção, TGA, TCCG, Coarctação neonatal, CIV isolada, Persistência do canal arterial, TGA pós-switch arterial, Univentricular / Fontan. O template preenche padrões editáveis (conexões, achados, conclusão) e abre os cards relacionados. Trocar de template limpa os padrões do anterior; o que você digitou é mantido.</li>
+<li><b>Análise sequencial segmentar.</b> Situs, retorno sistêmico, retorno pulmonar, conexão atrioventricular e conexão ventriculoarterial, com um campo de achado próprio. Entra no início do laudo.</li>
+<li><b>Medidas.</b> Digite os valores (4 por linha). Campos em verde-acinzentado são calculados e podem ser sobrescritos. O selo <b>Z</b> aparece ao lado da caixa quando há referência. Dica: o código da fonte fica no título do grupo (“Z: PHN”); na linha só aparece se a fonte for outra (PET*, KOE, BHA, em vermelho).</li>
+<li><b>Cards de patologia</b> (dentro dos Achados, cada um logo antes do campo que preenche). Use os atalhos do card verde para ir ao card. Só os cards com dados entram nos achados e na Conclusão.</li>
+<li><b>⟳ Gerar achados a partir das medidas.</b> Preenche os campos de achados. Pode ser repetido; campos que você editou à mão têm um botão “↺ voltar ao automático”.</li>
+<li><b>⟳ Gerar conclusão a partir dos achados.</b> Monta a Conclusão. Se os dados mudarem depois, o app avisa para gerar de novo.</li>
+<li><b>Laudo final.</b> Folha formatada como o RTF. Para alterar, use <b>✎ Ajustar texto</b>, edite e conclua; a linha de estado passa a “Ajustado à mão” e o botão <i>Restaurar texto automático</i> refaz pelos campos.</li>
+<li><b>Saída do laudo.</b> <b>Copy&amp;Paste</b> (texto formatado, Calibri 12, títulos em negrito), <b>Salvar RTF</b> e <b>Imprimir / PDF</b>. Antes de colar, confira que as imagens lidas, este laudo e o exame aberto no PACS são do mesmo paciente (ID, nome, sexo e idade).</li>
+</ol>
+<h2>3. Medidas e Z</h2>
+<h3>Cores do selo Z (pelo módulo de Z)</h3>
+<table><tr><th>|Z|</th><th>Cor</th></tr><tr><td>menor que 2</td><td class="zz z1">verde</td></tr><tr><td>2 a menos de 3</td><td class="zz z2">amarelo</td></tr><tr><td>3 a menos de 4</td><td class="zz z3">laranja</td></tr><tr><td>4 ou mais</td><td class="zz z4">vermelho</td></tr></table>
+<p>Coronárias: colorem a partir de Z ≥ 2. TAPSE: só valores negativos (função reduzida). “sem Z” (cinza) = medida sem referência no app; “Z” tracejado = Z possível, faltando dado (peso, altura, sexo ou idade).</p>
+<h3>Calculados automaticamente</h3>
+<ul><li>Idade a partir da data de nascimento; SC de Haycock.</li><li>VDF e VSF por Teichholz (a partir de DDVE e DSVE), FE, volume ejetivo, fração de encurtamento. Volumes de Teichholz <b>não geram Z</b>.</li><li>E/A, e′ médio, E/e′ média (só valores, sem classificação).</li><li>Gradientes de Bernoulli (4v²) da via de saída pulmonar, aórtica, coarctação, CIV, canal arterial e IT; PSAP; TAPSE/PSAP; FAC do VD; PSVD estimada (PAS − gradiente da CIV).</li><li>Débito, índice cardíaco e Qp:Qs (card de shunt).</li></ul>
+<h3>O que não existe no PED-BETA</h3>
+<p>Massa do VE (Devereux), massa indexada, espessura relativa e volumes indexados foram retirados: em pediatria o Z substitui o indexado. Ficam débito, índice cardíaco e Qp:Qs.</p>
+<h2>4. Cards de patologia</h2>
+<table><tr><th>Card</th><th>Fica antes de</th><th>O que faz</th></tr>
+<tr><td>Regurgitações valvares</td><td>Valvas atrioventriculares</td><td>Grau por valva; PISA (ERO e volume) e Doppler; volumétrico em fluxos de shunt.</td></tr>
+<tr><td>Estenoses valvares e de vias de saída</td><td>Vias de saída</td><td>Nível (valvar, subvalvar, supravalvar), gradientes, morfologia.</td></tr>
+<tr><td>Coarctação e arco aórtico</td><td>Raiz, aorta ascendente e arco</td><td>Gradiente e Doppler abdominal.</td></tr>
+<tr><td>Persistência do canal arterial</td><td>Canal arterial</td><td>Diâmetros, gradiente, fluxo, repercussão.</td></tr>
+<tr><td>Coronárias (Kawasaki)</td><td>Coronárias</td><td>TCE, DA, Cx, CD com Z e classe AHA 2017.</td></tr>
+<tr><td>CIA, CIV, Shunt e Qp:Qs</td><td>Septos</td><td>Tipo e tamanho, gradiente, PSVD estimada; Qp:Qs com seletor do local do shunt (no canal arterial QP e QS se invertem).</td></tr></table>
+<h2>5. Avisos do app</h2>
+<p>Aparecem acima da folha do Laudo final: idade ≥ 15 anos (usar o laudo de adulto), prematuro/obesidade, SC fora das faixas, lacunas “_” a completar, Conclusão desatualizada, método e população de cada referência usada, anatomia operada/univentricular/TCCG (Z para coração normal), critério provisório da CIV restritiva, texto final editado à mão. Aviso <b>não</b> entra no laudo.</p>
+<h2>6. Limitações do beta</h2>
+<ul><li>Frases de templates e de conclusão são rascunhos do Claude, a revisar pelo autor.</li><li>Referências ainda provisórias ou ausentes: DSVE (Pettersen), onda s′, Doppler tecidual, AE diâmetro, tempo de aceleração pulmonar. Ver <i>Referências técnicas</i> (📚).</li><li>Ainda não existem: painel Laudos/rascunhos, Importar, modo sem rastro, calculadoras de valva, layout de PDF da casa.</li><li>Nunca digite nem salve dados de pacientes reais em arquivos de teste ou na nuvem; exemplos devem ser fictícios.</li></ul>
+<h2>7. Atalhos e dicas</h2>
+<ul><li>Os atalhos de patologia (card verde) abrem e rolam até o card.</li><li>“Novo laudo” limpa tudo, incluindo a conferência de identificação.</li><li>Dúvidas de conteúdo: 📚 Referências. Limitações e responsabilidade: ⚠ Aviso.</li></ul>
+</div></body></html>
