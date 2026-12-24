@@ -112,14 +112,14 @@ table.segs tr.alt td:first-child{font-weight:700;color:#8a3b12}
 
 <div class="acao">
   <b>Template</b>
-  <select id="tpl" class="menu"><option value="c0">1. CAD-RADS 0 — sem doença</option><option value="c12">2. CAD-RADS 1–2 — ateromatose sem estenose significativa</option><option value="c3">3. CAD-RADS 3 — estenose moderada</option><option value="c4">4. CAD-RADS 4 — estenose grave</option></select>
+  <select id="tpl" class="menu"><option value="c0">1. CAD-RADS 0 — sem doença</option><option value="c12">2. CAD-RADS 1–2 — ateromatose sem estenose significativa</option><option value="c3">3. CAD-RADS 3 — estenose moderada</option><option value="c4">4. CAD-RADS 4A — estenose grave</option><option value="c4b">5. CAD-RADS 4B — tronco ≥ 50% ou três vasos ≥ 70%</option><option value="c5">6. CAD-RADS 5 — oclusão</option></select>
   <button type="button" class="btn" id="tpl-aplicar">Aplicar</button>
   <span class="saiu">Preenche a Conclusão (com o CAD-RADS) pelo grau; os segmentos você marca nas artérias.</span>
 </div>
 
 <div class="card">
   <h2>Técnica</h2>
-  <div class="tec"><label>Contraste <input id="contraste-ml" type="number" min="0" value="75"> mL</label><label>Metoprolol IV <input id="metoprolol-mg" type="number" min="0"> mg</label><label>FC <input id="tec-fc" type="number" min="0"> bpm</label></div>
+  <div class="tec"><label>Contraste <input id="contraste-ml" type="number" min="0" value="75"> mL</label><label>Metoprolol IV <input id="metoprolol-mg" type="number" min="0"> mg</label><label>Nitrato SL <select id="nitrato-sl"><option value="">—</option><option value="S">Sim</option><option value="N">Não</option></select></label><label>FC <input id="tec-fc" type="number" min="0"> bpm</label></div>
   <textarea id="tecnica_texto" rows="2"></textarea>
   <div class="saiu">A frase acompanha os campos acima; se você editar, fica como você escreveu (volta a acompanhar no Novo laudo).</div>
 </div>
@@ -169,7 +169,7 @@ table.segs tr.alt td:first-child{font-weight:700;color:#8a3b12}
 // "laudo_cac_v0.1.0.html" → "v0.1.0"; "laudo_cac_v0.1.0 (1).html" → "v0.1.0"; nomes antigos: "laudo_cac_v19.html" → "v19"; "laudo_rmc_v22_1.html" → "v22.1".
 // 0.10.3: preenchida pelo montar.js; vale mesmo que o arquivo seja renomeado (ex.: rmc.html no GitHub Pages)
 function versaoDoArquivo(){
-  var CR_VERSAO = '0.12.35';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
+  var CR_VERSAO = '0.12.41';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
   if (CR_VERSAO.indexOf('@@') < 0) return 'v' + CR_VERSAO;
   try {
     var nome = (document.location.pathname || '').split('/').pop() || '';
@@ -183,15 +183,27 @@ function versaoDoArquivo(){
 // Uma frase "está presente" em um texto se alguma LINHA, normalizada (normLinha: espaços/pontuação final/caixa), for igual à frase normalizada.
 function frasePresente(texto, frase){
   var alvo = normLinha(frase); if (!alvo) return false;
-  return String(texto == null ? '' : texto).split('\n').some(function(l){ return normLinha(l) === alvo; });
+  // 0.12.41, 14ª rodada (item 182): também quando a frase é uma das sentenças de uma linha ("Volumes e espessuras normais. Função… preservadas.")
+  return String(texto == null ? '' : texto).split('\n').some(function(l){ return normLinha(l) === alvo || l.split(/(?<=[.!?])\s+/).some(function(x){ return normLinha(x) === alvo; }); });
 }
 // 0.12.27 (itens 122 e 123, Murilo 18/12): na saída (texto final, RTF, Copy&Paste e PDF) a frase não começa com "com" — o sujeito é o título da
 // estrutura, a frase começa com maiúscula ("…anel mitral. Regurgitação leve.") — e não há vírgula antes de "com" ("Volumes normais com disfunção…").
 // Também tira palavra repetida em sequência (item 129). Os campos da tela não mudam: os menus, Templates e regras continuam lendo as frases como estão.
+// 0.12.41 (item 206-17; planilha "Vírgulas antes de com", Murilo 23/12): a vírgula antes de "com" sai onde é dispensável e fica nestes trechos.
+var CR_VIRG_FICA = new RegExp([
+  'oclusão total no segmento [^,.\\n]*, com recanalização', '\\(lusória\\), com trajeto', 'curso normais, com placas',
+  'defeito de coaptação das cúspides, com regurgitação importante', 'bertura excêntrica, funcionalmente bicúspide, com fusão', ', com rafe',
+  '\\(mista\\), com espessamento', '\\(septal pouch\\), com largura', ', com morfologia septal convexa',
+  'ipertrofia [^,.\\n]*, com espessura máxima', '\\(≥ 15% da massa do ventrículo esquerdo\\), com achados',
+  'bicúspide, com abertura reduzida e provável estenose',
+  'contato septal, com fluxo turbulento', 'em relação ao anel, com risco aumentado'
+].join('|'), 'g');
 function crEstiloFrase(t){
   return String(t == null ? '' : t)
     .replace(/(^|[.!?][ \t]+)com[ \t]+(\S)/gm, function(m, a, c){ return a + c.toUpperCase(); })
+    .replace(CR_VIRG_FICA, function(m){ return m.replace(/,([ \t]+)com\b/g, ',\u0001com'); })   // 0.12.41 (item 206-17): vírgulas que ficam (lista aprovada pelo Murilo em 23/12)
     .replace(/,[ \t]+com\b/g, ' com')
+    .replace(/,\u0001com/g, ', com')
     .replace(/(^|[^\p{L}\d])(\p{L}{2,})[ \t]+\2(?![\p{L}\d])/gimu, '$1$2');   // 0.12.27 (item 129): palavra repetida em sequência ("deste deste", "ao ao"); números não
 }
 function crEstiloTexto(t){ return crEstiloFrase(t); }
@@ -249,6 +261,14 @@ function crEstiloTexto(t){ return crEstiloFrase(t); }
     return mesaEstimate(sexo, a, Number(escore));
   }
   if (typeof window !== "undefined") window.crMesaPercentil = crMesaPercentil;
+  // 0.12.41 (item 198, TAVI): fora de 45–84 anos devolve o percentil da idade-limite com outOfRange e jovem (true = abaixo de 45) — quem chama escreve "acima de" / "abaixo de"
+  function crMesaPercentilLim(sexo, idade, escore) {
+    var t = MESA_WHITE[sexo], a = Math.round(Number(idade));
+    if (!t || !a || escore == null || escore === "" || isNaN(Number(escore))) return null;
+    var r = mesaEstimate(sexo, a, Number(escore)); if (r) r.jovem = a < t.ageMin;
+    return r;
+  }
+  if (typeof window !== "undefined") window.crMesaPercentilLim = crMesaPercentilLim;
 /* ==/COMMON:mesa== */
 
 /* ==COMMON:base== (idêntico nos 6; D26) */
@@ -562,12 +582,16 @@ var CRLight = (function(){
   function slug(t){ return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '').toUpperCase(); }
   function dataArq(){ var m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(val('h-data')); if (m) return m[3] + ('0' + m[2]).slice(-2) + ('0' + m[1]).slice(-2); var h = new Date(); return h.getFullYear() + ('0' + (h.getMonth() + 1)).slice(-2) + ('0' + h.getDate()).slice(-2); }
   function nomeArquivo(){ return [SG, dataArq(), slug(val('h-id')) || 'SEMID', slug(val('h-nome')) || 'SEMNOME', slug(val('h-sexo')) || 'S', slug(val('h-idade')) || 'SI'].concat(slug(val('h-med')) ? [slug(val('h-med'))] : []).join('_') + '.rtf'; }   // 0.12.34 (item 155): iniciais do médico no fim, se preenchidas
+  // 0.12.40 (item 190): REGRA ÚNICA de lacunas — a mesma expressão do COMMON:saida dos completos (mudar nos dois)
+  var LIGHT_GRAU = '(?:mínim[ao]s?|leves?|discret[ao]s?|moderad[ao]s?|graves?|importantes?|acentuad[ao]s?|muito grave)';
+  var LIGHT_LACUNA_RE = new RegExp('_{2,}|(^|[\\s(=\\/>])_(?=$|[\\s)%\\/.,;:])|\\bX{2,}\\b|\\bxxx\\b|\\[[^\\]\\n]*\\/[^\\]\\n]*\\]|[Ss]ubendocárd\\w*\\s*\\/\\s*transmural' +
+    '|(?:^|[\\s(])' + LIGHT_GRAU + '(?:-' + LIGHT_GRAU + ')?\\/' + LIGHT_GRAU + '|[Pp]érvi[ao]\\/(?:oclu|parcialmente)|fusiforme\\/sacular|biológica\\/mecânica|baixa\\/intermediária|Grau 1\\/2', 'm');
   function confere(){
     // 0.12.33 (item 141): identificação sem campos obrigatórios; o exame lista os que precisa (CAC: sexo e idade, pelo percentil MESA)
     var ROT = { 'h-id': 'ID', 'h-nome': 'iniciais', 'h-sexo': 'sexo', 'h-idade': 'idade' };
     var falta = (CFG.obrigatorios || []).filter(function(id){ return $(id) && !val(id); }).map(function(id){ return ROT[id] || id; });
     if (falta.length && !confirm('Falta ' + falta.join(' e ') + ' (necessário para este exame). Continuar assim mesmo?')) return false;
-    if (/\[[^\]\n]*\/[^\]\n]*\]|_\./.test(texto()) && !confirm('O laudo ainda tem lacunas para preencher ([opção/opção] ou "_"). Continuar assim mesmo?')) return false;
+    if (LIGHT_LACUNA_RE.test(texto()) && !confirm('O laudo ainda tem lacunas para preencher ([opção/opção], "_" ou alternativas como leve/moderada/grave). Continuar assim mesmo?')) return false;
     return true;
   }
   async function copiar(){
@@ -642,7 +666,7 @@ var CRLight = (function(){
     var op = window.opener, feito = false, n = 0;
     window.addEventListener('message', function(ev){ var m = ev.data; if (feito || ev.source !== op || !m || m.cr !== 'cr-ponte' || m.t !== 'laudo' || m.ex !== EX) return;
       feito = true; aplicar(m.dados); SUJO = true; try{ op.postMessage({ cr: 'cr-ponte', t: 'ok' }, '*'); }catch(e){}
-      toast('Laudo recebido do ' + SG + ' completo. No light, as ferramentas do completo ficam só como texto (voltam iguais se reabrir no completo).', 7000); });
+      toast('Laudo recebido do ' + SG + ' completo. No light fica só o texto: os desenhos e as ferramentas do completo não acompanham e não voltam.', 7000); });   // 0.12.40 (item 180c)
     (function pronto(){ if (feito || n++ > 30) return; try{ op.postMessage({ cr: 'cr-ponte', t: 'pronto' }, '*'); }catch(e){} setTimeout(pronto, 300); })();
   }
 
@@ -693,7 +717,7 @@ try{ window.CRLight = CRLight; }catch(e){}
     return n.toLocaleString("pt-BR");
   }
   var DIAG_SEVERITIES = [
-    { key:0, label:"Normal",          color:"#66bb6a", trunkTxt:"sem lesões significativas.",              branchTxt:"sem lesões obstrutivas." },
+    { key:0, label:"Normal",          color:"#66bb6a", trunkTxt:"sem estenoses significativas.",              branchTxt:"sem estenoses significativas." },
     { key:1, label:"Mínima",          color:"#fff2b3", trunkTxt:"com estenose mínima.",   branchTxt:"com estenose mínima." },
     { key:2, label:"Leve",            color:"#ffcc80", trunkTxt:"com estenose leve.",                       branchTxt:"com estenose leve." },
     { key:3, label:"Mod",             color:"#fb8c00", trunkTxt:"com estenose moderada.",                   branchTxt:"com estenose moderada." },
@@ -737,8 +761,9 @@ try{ window.CRLight = CRLight; }catch(e){}
     { id:"13", vessel:"cx",  kind:"trunk",  name:"Segmento distal",               pts:[[475.73,365.65],[376.62,516.8]],     labelPos:[426.18,441.22] },
     { id:"12", vessel:"cx",  kind:"branch", name:"Primeiro ramo marginal",  pts:[[475.73,365.65],[602.01,461.13]],     labelPos:[538.87,413.39] },
     { id:"14", vessel:"cx",  kind:"branch", name:"Segundo ramo marginal",   pts:[[409.65,466.43],[506.03,539.31]],     labelPos:[457.84,502.86] },
-    { id:"18", vessel:"cx",  kind:"branch", name:"Ramo póstero-lateral",          dom:"esquerda", pts:[[376.62,516.8],[300.92,407.96]], labelPos:[338.77,462.37] },
-    { id:"15", vessel:"cx",  kind:"branch", name:"Ramo descendente posterior",    dom:"esquerda", pts:[[376.62,516.8],[260.73,500.15]], labelPos:[318.68,508.48] }
+    // 0.12.41 (item 207): 15 e 18 trocaram de traço — o número leva o nome (15 no traço de cima, 18 no da esquerda).
+    { id:"15", vessel:"cx",  kind:"branch", name:"Ramo descendente posterior",    dom:"esquerda", pts:[[376.62,516.8],[300.92,407.96]], labelPos:[338.77,462.37] },
+    { id:"18", vessel:"cx",  kind:"branch", name:"Ramo póstero-lateral",          dom:"esquerda", pts:[[376.62,516.8],[260.73,500.15]], labelPos:[318.68,508.48] }
   ];
   var DIAG_VESSEL_META = {
     rca: { nome:function(dom){
@@ -760,13 +785,15 @@ try{ window.CRLight = CRLight; }catch(e){}
   diagReset();
   function diagSevOf(id){ return DIAG_SEVERITIES[diagState[id]] || DIAG_SEVERITIES[0]; }
   function diagPlaqueOf(id){ return DIAG_PLAQUE[diagPlaqueState[id]] || DIAG_PLAQUE[0]; }
-  function diagSegAplicavel(seg){ return !seg.dom || diagDominancia === "codominante" || seg.dom === diagDominancia; }
+  function diagSegAplicavel(seg){ if (!seg.dom) return true; if (diagDominancia === "codominante") return seg.id === "4" || seg.id === "18";   /* 0.12.41 (item 208): na codominância ficam o 4 e o 18; saem o 16 e o 15 */
+    return seg.dom === diagDominancia; }
   function diagStentDe(seg){ return (diagSegAplicavel(seg) && diagState[seg.id] !== DIAG_AUSENCIA_KEY && diagStentState[seg.id] > 0) ? diagStentState[seg.id] : 0; }
   function diagAplicarPlaca(seg, frase){
     var pl = diagPlaqueOf(seg.id);
     if (pl.key > 0 && diagState[seg.id] > 0 && diagState[seg.id] !== DIAG_AUSENCIA_KEY) {
       var resto = frase.replace(/^com\s+/i, "").replace(/\.$/, "");
-      return "com placas " + pl.adjPl + " e " + resto + ".";
+      // 0.12.40 (item 204, SCCT 2026): placa densamente calcificada com estenose — relata-se o maior grau visto, com a ressalva de possível superestimação
+      return "com placas " + pl.adjPl + " e " + resto + (pl.key === 4 && /estenose/i.test(resto) ? ", possivelmente superestimada por artefato de calcificação" : "") + ".";
     }
     return frase;
   }
@@ -817,41 +844,41 @@ try{ window.CRLight = CRLight; }catch(e){}
   var TCE_OPCOES = [
     "TRONCO DA CORONÁRIA ESQUERDA com origem no seio de Valsalva esquerdo ramifica-se na artéria descendente anterior esquerda e na artéria circunflexa, sem lesões ateroscleróticas significativas.",
     "TRONCO DA CORONÁRIA ESQUERDA com origem no seio de Valsalva esquerdo ramifica-se na artéria descendente anterior esquerda, na artéria circunflexa e no ramo intermédio. Não há evidência de placa aterosclerótica ou de estenose.",
-    "RAMO INTERMÉDIO sem lesões obstrutivas.",
+    "RAMO INTERMÉDIO sem estenoses significativas.",
     "TRONCO DA CORONÁRIA ESQUERDA com placa não obstrutiva.",
     "TRONCO DA CORONÁRIA ESQUERDA com estenose leve.",
     "TRONCO DA CORONÁRIA ESQUERDA com estenose moderada.",
     "TRONCO DA CORONÁRIA ESQUERDA com estenose grave.",
-    "Stent no segmento ___ pérvio/ocluído/com reestenose intrastent."
+    "Stent no segmento ___ [pérvio/ocluído/com reestenose intra-stent]."
   ];
   var DA_OPCOES = [
     "ARTÉRIA DESCENDENTE ANTERIOR ESQUERDA com trajeto epicárdico usual, sem lesões ateroscleróticas significativas.",
     "ARTÉRIA DESCENDENTE ANTERIOR ESQUERDA com trajeto intramiocárdico superficial no segmento médio.",
-    "Segmento proximal sem lesões significativas.",
+    "Segmento proximal sem estenoses significativas.",
     "Segmento proximal com placa não obstrutiva.",
     "Segmento proximal com estenose leve.",
     "Segmento proximal com estenose moderada.",
     "Segmento proximal com estenose grave.",
-    "Segmento médio sem lesões significativas.",
+    "Segmento médio sem estenoses significativas.",
     "Segmento médio com placa não obstrutiva.",
     "Segmento médio com estenose leve.",
     "Segmento médio com estenose moderada.",
     "Segmento médio com estenose grave.",
-    "Segmento distal sem lesões significativas.",
+    "Segmento distal sem estenoses significativas.",
     "Segmento distal com placa não obstrutiva.",
     "Segmento distal com estenose leve.",
     "Segmento distal com estenose moderada.",
     "Segmento distal com estenose grave.",
-    "Ramo diagonal sem lesões obstrutivas.",
-    "Ramos diagonais sem lesões obstrutivas.",
+    "Ramo diagonal sem estenoses significativas.",
+    "Ramos diagonais sem estenoses significativas.",
     "Primeiro ramo diagonal sem estenose significativa.",
     "Segundo ramo diagonal sem estenose significativa.",
     "Artéria torácica interna esquerda pérvia, com anastomose no segmento ___ e estenose na porção ___.",
-    "Stent no segmento ___ pérvio/ocluído/com reestenose intrastent."
+    "Stent no segmento ___ [pérvio/ocluído/com reestenose intra-stent]."
   ];
   var CX_OPCOES = [
     "ARTÉRIA CIRCUNFLEXA com trajeto epicárdico usual sem lesões ateroscleróticas significativas.",
-    "ARTÉRIA CIRCUNFLEXA dominante com trajeto epicárdico usual sem placas ateroscleróticas ou estenoses significativas.",
+    "ARTÉRIA CIRCUNFLEXA dominante com trajeto epicárdico usual sem lesões ateroscleróticas significativas.",
     "Segmento proximal sem estenoses significativas.",
     "Segmento proximal com placa não obstrutiva.",
     "Segmento proximal com estenose leve.",
@@ -862,29 +889,29 @@ try{ window.CRLight = CRLight; }catch(e){}
     "Segmento distal com estenose leve.",
     "Segmento distal com estenose moderada.",
     "Segmento distal com estenose grave.",
-    "Ramo marginal sem lesões obstrutivas.",
-    "Ramos marginais sem lesões obstrutivas.",
+    "Ramo marginal sem estenoses significativas.",
+    "Ramos marginais sem estenoses significativas.",
     "Primeiro ramo marginal sem estenose significativa.",
     "Segundo ramo marginal sem estenose significativa.",
     "Ramo descendente posterior sem estenoses significativas.",
     "Ponte de safena para o segmento ___ pérvia/ocluída/com sinais de degeneração.",
-    "Stent no segmento ___ pérvio/ocluído/com reestenose intrastent."
+    "Stent no segmento ___ [pérvio/ocluído/com reestenose intra-stent]."
   ];
   var CD_OPCOES = [
     "ARTÉRIA CORONÁRIA DIREITA dominante com origem e curso usuais sem lesões ateroscleróticas significativas.",
     "ARTÉRIA CORONÁRIA DIREITA não dominante com origem e curso usuais sem lesões ateroscleróticas significativas.",
     "ARTÉRIA CORONÁRIA DIREITA codominante com origem e curso usuais sem lesões ateroscleróticas significativas.",
-    "Segmento proximal sem lesões significativas.",
+    "Segmento proximal sem estenoses significativas.",
     "Segmento proximal com placa não obstrutiva.",
     "Segmento proximal com estenose leve.",
     "Segmento proximal com estenose moderada.",
     "Segmento proximal com estenose grave.",
-    "Segmento médio sem lesões significativas.",
+    "Segmento médio sem estenoses significativas.",
     "Segmento médio com placa não obstrutiva.",
     "Segmento médio com estenose leve.",
     "Segmento médio com estenose moderada.",
     "Segmento médio com estenose grave.",
-    "Segmento distal sem lesões significativas.",
+    "Segmento distal sem estenoses significativas.",
     "Segmento distal com placa não obstrutiva.",
     "Segmento distal com estenose leve.",
     "Segmento distal com estenose moderada.",
@@ -894,7 +921,7 @@ try{ window.CRLight = CRLight; }catch(e){}
     "Ramos descendente posterior e póstero-lateral sem estenoses significativas.",
     "Ramo marginal agudo sem estenoses significativas.",
     "Ponte de safena para o segmento ___ pérvia/ocluída/com sinais de degeneração.",
-    "Stent no segmento ___ pérvio/ocluído/com reestenose intrastent."
+    "Stent no segmento ___ [pérvio/ocluído/com reestenose intra-stent]."
   ];
   var OUTROS_ACHADOS_OPCOES = [
     "Aorta com diâmetros preservados nos segmentos adquiridos.",
@@ -948,23 +975,17 @@ try{ window.CRLight = CRLight; }catch(e){}
       return "Ausência de calcificação arterial coronariana, escore de Agatston zero.";
     }
     var massaTxt = massa ? "massa de " + String(massa).replace(".", ",") + " mg e " : ""; // vírgula decimal (campo <input type=number> sempre entrega ponto)
-    var percentilTxt = percentil !== "" ? ", equivalente ao percentil " + outNum(percentil) + " do estudo MESA." : ".";
+    var qualP = typeof mesaCtx === "function" ? mesaCtx().qual : "";   // 0.12.40 (item 198; o light usa esta função sem mesaCtx)
+    var percentilTxt = percentil !== "" ? (qualP ? ", equivalente a percentil " + qualP : ", equivalente ao percentil ") + outNum(percentil) + " do estudo MESA." : ".";
     return "Calcificação coronariana com " + massaTxt + "escore de Agatston de " + fmtInt(total) + percentilTxt;   // 0.12.12 (item 13a, redação do Murilo)
   }
-  var IMPRESSAO_OPCOES = [
-    "Escore de cálcio de ZERO está associado a baixo risco de eventos coronarianos a curto-médio prazo (até 5 anos). Entretanto, o risco absoluto de eventos deve ser avaliado no contexto dos sintomas e demais fatores de risco.",
-    "Esta quantidade de cálcio é menor que a encontrada na maioria das pessoas do mesmo sexo e idade.",
-    "Esta quantidade de cálcio é equivalente a encontrada na maioria das pessoas do mesmo sexo e idade."
-  ];
   var AORTA_S1 = "Aorta torácica com diâmetros normais, sem lesões ateroscleróticas significativas ou sinais de síndrome aórtica aguda.";
   var AORTA_S1_PLACAS = "Aorta torácica com diâmetros normais e discreta ateromatose parietal, sem sinais de dissecção.";
   var ATERO = "Ateromatose parietal da aorta torácica, sem estenose luminal significativa.";
   function conclMenuFixo() { return [
     { grupo: "Escore de cálcio", escore: true, itens: [
       "Ausência de calcificação arterial coronariana (escore de Agatston zero).",
-      "Calcificação arterial coronariana [discreta/moderada/extensa] (escore de Agatston de ___, percentil ___).",
-      IMPRESSAO_OPCOES[0], IMPRESSAO_OPCOES[1], IMPRESSAO_OPCOES[2],
-      "Esta quantidade de cálcio é maior que a esperada para as pessoas do mesmo sexo e idade, aumentando o risco de eventos coronarianos estimado pelos demais fatores de risco." ] },
+      "Calcificação arterial coronariana [discreta/moderada/extensa] (escore de Agatston de ___, percentil ___)." ] },
     { grupo: "Coronárias — frase geral", cor: true, itens: [
       "Artérias coronárias com origem e curso normais, sem calcificações ou lesões coronarianas epicárdicas.",
       "Artérias coronárias com origem e curso normais, sem lesões epicárdicas obstrutivas.",
@@ -987,7 +1008,7 @@ try{ window.CRLight = CRLight; }catch(e){}
       "Ponte miocárdica na artéria ___.",
       "Origem anômala da artéria ___." ] },
     { grupo: "Revascularização", cor: true, itens: [
-      "Stent no segmento ___ pérvio/ocluído/com reestenose intrastent.",
+      "Stent no segmento ___ [pérvio/ocluído/com reestenose intra-stent].",
       "Ponte de safena para o segmento ___ pérvia/ocluída/com sinais de degeneração.",
       "Artéria torácica interna esquerda pérvia, com anastomose no segmento ___ e estenose na porção ___.",
       "Artéria torácica interna esquerda pérvia, com anastomose no segmento ___, sem estenoses." ] },
@@ -1012,7 +1033,8 @@ try{ window.CRLight = CRLight; }catch(e){}
   var $ = function(id){ return document.getElementById(id); }, val = CRLight.val;
   function esc(t){ return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
   var VASOS = [['tce', 'lm', 'Tronco', TCE_OPCOES], ['da', 'lad', 'Descendente anterior', DA_OPCOES], ['cx', 'cx', 'Circunflexa', CX_OPCOES], ['cd', 'rca', 'Coronária direita', CD_OPCOES]];
-  var custom = { tce: false, da: false, cx: false, cd: false }, tecManual = false, achManual = false, percManual = false, percAuto = null;
+  var custom = { tce: false, da: false, cx: false, cd: false }, tecManual = false, achManual = false, percManual = false, percAuto = null, percQual = '';
+  function mesaCtx(){ return { qual: percManual ? '' : percQual }; }   // 0.12.41 (item 198): as frases copiadas do completo consultam esta função
 
   // ---- artérias: um quadro por vaso com os segmentos (grau e tipo de placa) e a frase montada pelas regras da CTC ----
   (function(){
@@ -1061,23 +1083,27 @@ try{ window.CRLight = CRLight; }catch(e){}
     if ($('sem-cac').checked || val('escore-total') === '') return '';
     var t = Number(val('escore-total')), p = val('percentil');
     if (t <= 0) return 'Ausência de calcificação arterial coronariana (escore de Agatston zero).';
-    return 'Calcificação arterial coronariana ' + (t >= 300 ? 'extensa' : t >= 100 ? 'moderada' : 'discreta') + ' (escore de Agatston de ' + fmtInt(t) + (p !== '' ? ', percentil ' + p : '') + ').';
+    return 'Calcificação arterial coronariana ' + (t >= 300 ? 'extensa' : t >= 100 ? 'moderada' : 'discreta') + ' (escore de Agatston de ' + fmtInt(t) + (p !== '' ? ', percentil ' + mesaCtx().qual + p : '') + ').';
   }
   var TPL = {
     c0: ['Artérias coronárias com origem e curso normais, sem calcificações ou lesões coronarianas epicárdicas.', 'CAD-RADS 0'],
     c12: ['Artérias coronárias com origem e curso normais, com placas sem obstrução luminal significativa.', 'CAD-RADS [1/2]'],
     c3: ['Artéria ___ com estenose moderada no segmento ___.', 'CAD-RADS 3'],
-    c4: ['Artéria ___ com estenose grave no segmento ___.', 'CAD-RADS 4A']
+    c4: ['Artéria ___ com estenose grave no segmento ___.', 'CAD-RADS 4A'],
+    // 0.12.41 ("feche o ciclo", item 205-3): modelos 4B e 5
+    c4b: ['Tronco da coronária esquerda com estenose [moderada/grave] ou estenose grave em três vasos (___).', 'CAD-RADS 4B'],
+    c5: ['Artéria ___ com oclusão no segmento ___.', 'CAD-RADS 5']
   };
   var ultimoTpl = null;
   $('tpl-aplicar').addEventListener('click', function(){
     var c = val('conclusion');
     if (c && c !== ultimoTpl && !confirm('Aplicar o Template troca a Conclusão que você já escreveu.')) return;
-    var k = $('tpl').value, L = TPL[k].slice(), g = k === 'c3' ? 3 : k === 'c4' ? 4 : 0;
+    var k = $('tpl').value, L = TPL[k].slice(), g = k === 'c3' ? 3 : (k === 'c4' || k === 'c4b') ? 4 : k === 'c5' ? 5 : 0;
     if (g){   // segmentos já marcados com esse grau entram na frase (senão fica a lacuna)
       var NOME = { lm: 'Tronco da coronária esquerda', lad: 'Artéria descendente anterior', cx: 'Artéria circunflexa', rca: 'Artéria coronária direita' };
-      var f = DIAG_SEGMENTS.filter(function(x){ return diagSegAplicavel(x) && diagState[x.id] === g; }).map(function(x){
-        var grau = g === 3 ? 'moderada' : 'grave';
+      var f = DIAG_SEGMENTS.filter(function(x){ return diagSegAplicavel(x) && (diagState[x.id] === g || (k === 'c4b' && x.id === '5' && diagState[x.id] === 3)); }).map(function(x){
+        if (g === 5) return x.id === '5' ? NOME.lm + ' com oclusão.' : x.kind === 'trunk' ? NOME[x.vessel] + ' com oclusão no segmento ' + x.name.replace(/^Segmento /, '') + '.' : x.name + ' com oclusão.';
+        var grau = diagState[x.id] === 3 ? 'moderada' : 'grave';
         if (x.id === '5') return NOME.lm + ' com estenose ' + grau + '.';
         return x.kind === 'trunk' ? NOME[x.vessel] + ' com estenose ' + grau + ' no segmento ' + x.name.replace(/^Segmento /, '') + '.' : x.name + ' com estenose ' + grau + '.';
       });
@@ -1091,7 +1117,8 @@ try{ window.CRLight = CRLight; }catch(e){}
     diagDominancia = val('dominancia') || 'direita';
     if (!tecManual) $('tecnica_texto').value = buildTecnicaAuto();
     var t = val('escore-total'), sx = val('h-sexo'), id = val('h-idade'), el = $('percentil');
-    var r = (t !== '' && (sx === 'M' || sx === 'F') && id) ? window.crMesaPercentil(sx, Number(id), Number(t)) : null;
+    var r = (t !== '' && (sx === 'M' || sx === 'F') && id) ? window.crMesaPercentilLim(sx, Number(id), Number(t)) : null;   // 0.12.41 (item 198)
+    percQual = r && r.outOfRange ? (r.jovem ? 'acima de ' : 'abaixo de ') : '';
     percAuto = r ? String(r.percentile) : null;
     if (!percManual){ el.value = percAuto == null ? '' : percAuto; el.placeholder = (t !== '' && sx && id && !r) ? 'sem percentil' : ''; }
     el.classList.toggle('auto', !percManual); $('perc-rst').style.display = percManual && percAuto != null ? '' : 'none';
@@ -1119,7 +1146,7 @@ try{ window.CRLight = CRLight; }catch(e){}
   CRLight.iniciar({
     ex: 'ctc', nome: 'CTC',
     faixa: 'só coronárias; segmentos por lista, sem diagrama, CAD-RADS em card, SIS e medidor de cálcio no DICOM.',
-    campos: ['h-data', 'h-id', 'h-nome', 'h-sexo', 'h-idade', 'h-info-clinicas', 'contraste-ml', 'metoprolol-mg', 'tec-fc', 'tecnica_texto', 'escore-total', 'percentil', 'massa', 'sem-cac', 'achados-cac', 'dominancia',
+    campos: ['h-data', 'h-id', 'h-nome', 'h-sexo', 'h-idade', 'h-info-clinicas', 'contraste-ml', 'metoprolol-mg', 'nitrato-sl', 'tec-fc', 'tecnica_texto', 'escore-total', 'percentil', 'massa', 'sem-cac', 'achados-cac', 'dominancia',
       'art-tce', 'art-da', 'art-cx', 'art-cd', 'outros-achados', 'conclusion'],
     negrito: TIT.slice(1), centro: [TIT[0]],
     naoConta: ['tecnica_texto', 'art-tce', 'art-da', 'art-cx', 'art-cd', 'percentil', 'achados-cac'],
@@ -1134,6 +1161,8 @@ try{ window.CRLight = CRLight; }catch(e){}
         if (typeof st === 'number' && DIAG_SEVERITIES[st]) diagState[s.id] = st; if (typeof pl === 'number' && DIAG_PLAQUE[pl]) diagPlaqueState[s.id] = pl; if (typeof sv === 'number') diagStentState[s.id] = sv; });
       var vs = f.vasos || {}; VASOS.forEach(function(v){ custom[v[0]] = !!(vs[v[0]] && vs[v[0]].isCustom); });
       achManual = !!f.achados; tecManual = !!f.tecnica; percManual = !!f.percentil; if (typeof f.tecnicaBase === 'string') tecnicaBase = f.tecnicaBase; ultimoTpl = null;
+      // 0.12.41 ("feche o ciclo", item 202): laudo com aorta aberto no light (só coronárias) — as linhas da aorta saem da Conclusão
+      if (d && d.modo && d.modo !== 'cor'){ var c = $('conclusion'); c.value = c.value.split('\n').filter(function(l){ return !(/aort/i.test(l) && !/coron|válvula aórtica/i.test(l)); }).join('\n'); }
     },
     limpar: function(){ diagReset(); VASOS.forEach(function(v){ custom[v[0]] = false; }); achManual = tecManual = percManual = false; tecnicaBase = TECNICA_BASE_PADRAO; ultimoTpl = null; }
   });
@@ -1153,7 +1182,7 @@ try{ window.CRLight = CRLight; }catch(e){}
   var im=document.querySelectorAll('img.mh-logo'); for(var i=0;i<im.length;i++){ im[i].src=LOGO; im[i].alt='CardioReporter'; }
   var porTxt=function(){ var sub=document.querySelectorAll('.mh-sub'); for(var j=0;j<sub.length;j++) sub[j].innerHTML='&copy;2026 Murilo Foppa · cardioreporter@gmail.com<br><span style="font-size:.88em;color:#6b7378">Versão em teste, não destinada a uso clínico · cópia, redistribuição ou modificação só com permissão do autor</span>';   /* 0.12.1: direitos provisórios (até a licença definitiva); 0.12.3: duas linhas, sem "uso pessoal autorizado" (ambíguo com a faixa de uso clínico) */ };
   // 0.12.25 (item 124): pílula "versão X" no canto direito do cabeçalho, como na página de rosto (só tela; no celular, centralizada embaixo)
-  var verPil=function(){ var V='0.12.35'; if(V.indexOf('@@')>=0){ var mv=/_v(\d+(?:\.\d+){0,2})/.exec(decodeURIComponent((location.pathname||'').split('/').pop()||'')); V=mv?mv[1]:''; } if(!V) return;
+  var verPil=function(){ var V='0.12.41'; if(V.indexOf('@@')>=0){ var mv=/_v(\d+(?:\.\d+){0,2})/.exec(decodeURIComponent((location.pathname||'').split('/').pop()||'')); V=mv?mv[1]:''; } if(!V) return;
     var ms=document.querySelectorAll('.masthead'); if(!ms.length || document.getElementById('cr-ver-pil')) return;
     var cs=document.createElement('style'); cs.id='cr-ver-css';
     cs.textContent='.cr-ver{position:absolute;top:8px;right:16px;font-size:12px;line-height:1.4;font-weight:400;color:#2f5d5a;border:1px solid #2f5d5a;border-radius:999px;padding:3px 10px;white-space:nowrap}'+

@@ -167,7 +167,7 @@ textarea{min-height:24px;line-height:1.35;padding:3px 6px}
 // "laudo_cac_v0.1.0.html" → "v0.1.0"; "laudo_cac_v0.1.0 (1).html" → "v0.1.0"; nomes antigos: "laudo_cac_v19.html" → "v19"; "laudo_rmc_v22_1.html" → "v22.1".
 // 0.10.3: preenchida pelo montar.js; vale mesmo que o arquivo seja renomeado (ex.: rmc.html no GitHub Pages)
 function versaoDoArquivo(){
-  var CR_VERSAO = '0.12.35';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
+  var CR_VERSAO = '0.12.41';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
   if (CR_VERSAO.indexOf('@@') < 0) return 'v' + CR_VERSAO;
   try {
     var nome = (document.location.pathname || '').split('/').pop() || '';
@@ -181,15 +181,27 @@ function versaoDoArquivo(){
 // Uma frase "está presente" em um texto se alguma LINHA, normalizada (normLinha: espaços/pontuação final/caixa), for igual à frase normalizada.
 function frasePresente(texto, frase){
   var alvo = normLinha(frase); if (!alvo) return false;
-  return String(texto == null ? '' : texto).split('\n').some(function(l){ return normLinha(l) === alvo; });
+  // 0.12.41, 14ª rodada (item 182): também quando a frase é uma das sentenças de uma linha ("Volumes e espessuras normais. Função… preservadas.")
+  return String(texto == null ? '' : texto).split('\n').some(function(l){ return normLinha(l) === alvo || l.split(/(?<=[.!?])\s+/).some(function(x){ return normLinha(x) === alvo; }); });
 }
 // 0.12.27 (itens 122 e 123, Murilo 18/12): na saída (texto final, RTF, Copy&Paste e PDF) a frase não começa com "com" — o sujeito é o título da
 // estrutura, a frase começa com maiúscula ("…anel mitral. Regurgitação leve.") — e não há vírgula antes de "com" ("Volumes normais com disfunção…").
 // Também tira palavra repetida em sequência (item 129). Os campos da tela não mudam: os menus, Templates e regras continuam lendo as frases como estão.
+// 0.12.41 (item 206-17; planilha "Vírgulas antes de com", Murilo 23/12): a vírgula antes de "com" sai onde é dispensável e fica nestes trechos.
+var CR_VIRG_FICA = new RegExp([
+  'oclusão total no segmento [^,.\\n]*, com recanalização', '\\(lusória\\), com trajeto', 'curso normais, com placas',
+  'defeito de coaptação das cúspides, com regurgitação importante', 'bertura excêntrica, funcionalmente bicúspide, com fusão', ', com rafe',
+  '\\(mista\\), com espessamento', '\\(septal pouch\\), com largura', ', com morfologia septal convexa',
+  'ipertrofia [^,.\\n]*, com espessura máxima', '\\(≥ 15% da massa do ventrículo esquerdo\\), com achados',
+  'bicúspide, com abertura reduzida e provável estenose',
+  'contato septal, com fluxo turbulento', 'em relação ao anel, com risco aumentado'
+].join('|'), 'g');
 function crEstiloFrase(t){
   return String(t == null ? '' : t)
     .replace(/(^|[.!?][ \t]+)com[ \t]+(\S)/gm, function(m, a, c){ return a + c.toUpperCase(); })
+    .replace(CR_VIRG_FICA, function(m){ return m.replace(/,([ \t]+)com\b/g, ',\u0001com'); })   // 0.12.41 (item 206-17): vírgulas que ficam (lista aprovada pelo Murilo em 23/12)
     .replace(/,[ \t]+com\b/g, ' com')
+    .replace(/,\u0001com/g, ', com')
     .replace(/(^|[^\p{L}\d])(\p{L}{2,})[ \t]+\2(?![\p{L}\d])/gimu, '$1$2');   // 0.12.27 (item 129): palavra repetida em sequência ("deste deste", "ao ao"); números não
 }
 function crEstiloTexto(t){ return crEstiloFrase(t); }
@@ -514,12 +526,16 @@ var CRLight = (function(){
   function slug(t){ return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '').toUpperCase(); }
   function dataArq(){ var m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(val('h-data')); if (m) return m[3] + ('0' + m[2]).slice(-2) + ('0' + m[1]).slice(-2); var h = new Date(); return h.getFullYear() + ('0' + (h.getMonth() + 1)).slice(-2) + ('0' + h.getDate()).slice(-2); }
   function nomeArquivo(){ return [SG, dataArq(), slug(val('h-id')) || 'SEMID', slug(val('h-nome')) || 'SEMNOME', slug(val('h-sexo')) || 'S', slug(val('h-idade')) || 'SI'].concat(slug(val('h-med')) ? [slug(val('h-med'))] : []).join('_') + '.rtf'; }   // 0.12.34 (item 155): iniciais do médico no fim, se preenchidas
+  // 0.12.40 (item 190): REGRA ÚNICA de lacunas — a mesma expressão do COMMON:saida dos completos (mudar nos dois)
+  var LIGHT_GRAU = '(?:mínim[ao]s?|leves?|discret[ao]s?|moderad[ao]s?|graves?|importantes?|acentuad[ao]s?|muito grave)';
+  var LIGHT_LACUNA_RE = new RegExp('_{2,}|(^|[\\s(=\\/>])_(?=$|[\\s)%\\/.,;:])|\\bX{2,}\\b|\\bxxx\\b|\\[[^\\]\\n]*\\/[^\\]\\n]*\\]|[Ss]ubendocárd\\w*\\s*\\/\\s*transmural' +
+    '|(?:^|[\\s(])' + LIGHT_GRAU + '(?:-' + LIGHT_GRAU + ')?\\/' + LIGHT_GRAU + '|[Pp]érvi[ao]\\/(?:oclu|parcialmente)|fusiforme\\/sacular|biológica\\/mecânica|baixa\\/intermediária|Grau 1\\/2', 'm');
   function confere(){
     // 0.12.33 (item 141): identificação sem campos obrigatórios; o exame lista os que precisa (CAC: sexo e idade, pelo percentil MESA)
     var ROT = { 'h-id': 'ID', 'h-nome': 'iniciais', 'h-sexo': 'sexo', 'h-idade': 'idade' };
     var falta = (CFG.obrigatorios || []).filter(function(id){ return $(id) && !val(id); }).map(function(id){ return ROT[id] || id; });
     if (falta.length && !confirm('Falta ' + falta.join(' e ') + ' (necessário para este exame). Continuar assim mesmo?')) return false;
-    if (/\[[^\]\n]*\/[^\]\n]*\]|_\./.test(texto()) && !confirm('O laudo ainda tem lacunas para preencher ([opção/opção] ou "_"). Continuar assim mesmo?')) return false;
+    if (LIGHT_LACUNA_RE.test(texto()) && !confirm('O laudo ainda tem lacunas para preencher ([opção/opção], "_" ou alternativas como leve/moderada/grave). Continuar assim mesmo?')) return false;
     return true;
   }
   async function copiar(){
@@ -594,7 +610,7 @@ var CRLight = (function(){
     var op = window.opener, feito = false, n = 0;
     window.addEventListener('message', function(ev){ var m = ev.data; if (feito || ev.source !== op || !m || m.cr !== 'cr-ponte' || m.t !== 'laudo' || m.ex !== EX) return;
       feito = true; aplicar(m.dados); SUJO = true; try{ op.postMessage({ cr: 'cr-ponte', t: 'ok' }, '*'); }catch(e){}
-      toast('Laudo recebido do ' + SG + ' completo. No light, as ferramentas do completo ficam só como texto (voltam iguais se reabrir no completo).', 7000); });
+      toast('Laudo recebido do ' + SG + ' completo. No light fica só o texto: os desenhos e as ferramentas do completo não acompanham e não voltam.', 7000); });   // 0.12.40 (item 180c)
     (function pronto(){ if (feito || n++ > 30) return; try{ op.postMessage({ cr: 'cr-ponte', t: 'pronto' }, '*'); }catch(e){} setTimeout(pronto, 300); })();
   }
 
@@ -719,7 +735,7 @@ try{ window.CRLight = CRLight; }catch(e){}
   ] },
   { id:"siv", title:"Septo Interventricular", semPadrao:true, options:[
     "Morfologia e dinâmica normais.",
-    "Aumento da espessura do septo basal (XX mm) com alteração da angulação aorto-septal (septo sigmóide do idoso).",
+    "Aumento da espessura do septo basal (XX mm) com alteração da angulação aorto-septal (septo sigmoide do idoso).",
     "Hipertrofia septal assimétrica.",
     "Contração septal anômala por alteração da ativação elétrica do septo.",
     "Dissincronia septal por distúrbio de condução (\u201Cseptal flash + apical rocking\u201D).",
@@ -748,8 +764,8 @@ try{ window.CRLight = CRLight; }catch(e){}
   ] },
   { id:"valvulas", title:"Válvulas e Fluxos", semPadrao:true, semRotuloConclusao:true, options:[
     "Sem alterações morfológicas ou funcionais significativas.",
-    "Válvula mitral com regurgitação leve/moderada/grave.",
-    "Válvula tricúspide com regurgitação leve/moderada/grave.",
+    "Válvula mitral com regurgitação leve/moderada/importante.",
+    "Válvula tricúspide com regurgitação leve/moderada/importante.",
     "Válvula aórtica com regurgitação.",
     "Válvula aórtica bicúspide com abertura reduzida e provável estenose."
   ] },
@@ -769,7 +785,7 @@ try{ window.CRLight = CRLight; }catch(e){}
     "Anulação usual e homogênea do sinal sem áreas de realce tardio no miocárdio ou no pericárdio.",
     "Realce tardio de aspecto não-isquêmico meso-epicárdico tênue e heterogêneo na parede _.",
     "Realce tardio de aspecto isquêmico subendocárdico (_% da espessura parietal) / transmural (_% da espessura parietal) nos segmentos _.",
-    "correspondendo a aproximadamente _% do miocárdio.",
+    "Correspondendo a aproximadamente _% do miocárdio.",   /* 0.12.41, 14ª rodada (item 182): maiúscula; a frase normal do realce sai quando ela entra */
     "Sequências ponderadas em T2/STIR com hipossinal homogêneo, sem evidência de edema no miocárdio ou pericárdio.",
     "Aumento do sinal T2 nos segmentos _ sugestivo de edema e/ou injúria miocárdica aguda.",
     "Mapa T1 sem sinais de fibrose intersticial difusa.",
@@ -879,7 +895,7 @@ var IMPRESSAO_OPCOES = [
   "Ausência de achados sugestivos de cardiomiopatia primária.",
   "Ausência de áreas de fibrose ou fenótipo sugestivo de etiologia específica.",
   "Fenótipo compatível com cardiomiopatia dilatada sem etiologia específica.",
-  "Presença de realce tardio não-isquêmico e edema, achados sugestivos de lesão miocárdica aguda e/ou miocardite.",
+  "Presença de realce tardio não isquêmico e edema, achados sugestivos de lesão miocárdica aguda ou miocardite.",
   // 0.12.21 (itens 104, 105, 107): sínteses da aba RMC da planilha
   "Achados sugestivos de hipertensão pulmonar, com repercussão no ventrículo direito.",
   "Achados compatíveis com cardiomiopatia hipertrófica [septal assimétrica/médio-ventricular/apical/concêntrica][, com morfologia septal convexa].",
@@ -1017,24 +1033,24 @@ var SLOTS = {
       ['R', 0, 2], ['R', 0, ['Retificação [sistólica/diastólica], sugerindo sobrecarga [pressórica/volumétrica] do ventrículo direito.', 'full', 'Retificação [sistólica/diastólica] do septo interventricular, sugerindo sobrecarga [pressórica/volumétrica] do ventrículo direito.']],
       ['R', 0, 6], ['R', 0, 7], ['R', 0, 4], ['R', 0, 3]],
     sia: [['F', 0, 0], ['R', 0, 1], ['R', 0, 2],
-      ['R', 0, ['Comunicação interatrial[ tipo _], com fluxo [esquerda-direita/direita-esquerda].', 'full', 'Septo interatrial com comunicação interatrial[ tipo _], com fluxo [esquerda-direita/direita-esquerda].']], ['R', 0, 4]],
+      ['R', 0, ['Comunicação interatrial[ tipo _] e fluxo predominante [esquerda-direita/direita-esquerda].', 'full', 'Comunicação interatrial[ tipo _] e fluxo predominante [esquerda-direita/direita-esquerda].'   /* 0.12.41, 14ª rodada (Murilo 24/12): achado e Conclusão com a mesma frase */]], ['R', 0, 4]],
     vasos_toracicos: [['F', 0, 0], ['F', 1, 1], ['F', 1, 4], ['R', 0, 2], ['R', 0, 3]],
     pericardio: [['F', 0, 0], ['F', 0, ['Aspecto usual, com derrame pericárdico [mínimo/leve/moderado/volumoso][, localizado em _].', 'full', 'Derrame pericárdico [mínimo/leve/moderado/volumoso].']],
       ['R', 'nova', ['com espessamento pericárdico (_ mm)[ e realce tardio pericárdico], sugerindo pericardite.', 'full', 'Achados sugestivos de pericardite.']],
       ['R', 'nova', ['com espessamento pericárdico (_ mm) e sinais de constrição: movimento respirofásico do septo interventricular (septal bounce) na cine em tempo real, ventrículos de aspecto tubular e veias cavas dilatadas, sugerindo pericardite constritiva.', 'full', 'Achados sugestivos de pericardite constritiva.']],
-      ['R', null, ['com redução do deslizamento das lâminas do pericárdio junto à parede [anterior/inferior/lateral/livre do ventrículo direito/_].', 'nenhuma', '']]],
-    valvulas: [['F', 0, 0], ['F', 0, ['Válvula mitral com regurgitação [leve/moderada/grave].', 'full', 'Válvula mitral com regurgitação [leve/moderada/grave].']],
-      ['F', 0, ['Válvula tricúspide com regurgitação [leve/moderada/grave].', 'full', 'Válvula tricúspide com regurgitação [leve/moderada/grave].']],
-      ['R', 0, ['Válvula aórtica com regurgitação [leve/moderada/grave].', 'full', 'Válvula aórtica com regurgitação [leve/moderada/grave].']],
+      ['R', 0, ['com redução do deslizamento das lâminas do pericárdio junto à parede [anterior/inferior/lateral/livre do ventrículo direito/_].', 'nenhuma', '']]],
+    valvulas: [['F', 0, 0], ['F', 0, ['Válvula mitral com regurgitação [leve/moderada/importante].', 'full', 'Válvula mitral com regurgitação [leve/moderada/importante].']],
+      ['F', 0, ['Válvula tricúspide com regurgitação [leve/moderada/importante].', 'full', 'Válvula tricúspide com regurgitação [leve/moderada/importante].']],
+      ['R', 0, ['Válvula aórtica com regurgitação [leve/moderada/importante].', 'full', 'Válvula aórtica com regurgitação [leve/moderada/importante].']],
       ['R', 0, ['Válvula aórtica bicúspide[, com abertura reduzida e provável estenose].', 'full', 'Válvula aórtica bicúspide[, com abertura reduzida e provável estenose].']],
       ['R', 0, ['Válvula mitral com movimento sistólico anterior do folheto anterior, [com/sem] contato septal, com fluxo turbulento na via de saída do ventrículo esquerdo, sugerindo obstrução dinâmica.', 'full', 'Movimento sistólico anterior da válvula mitral, sugerindo obstrução dinâmica da via de saída do ventrículo esquerdo.']],
-      ['R', 0, ['Regurgitação mitral [leve/moderada/grave] com jato posterolateral, secundária ao movimento sistólico anterior.', 'full', 'Regurgitação mitral [leve/moderada/grave] secundária ao movimento sistólico anterior.']]],
+      ['R', 0, ['Regurgitação mitral [leve/moderada/importante] com jato posterolateral, secundária ao movimento sistólico anterior.', 'full', 'Regurgitação mitral [leve/moderada/importante] secundária ao movimento sistólico anterior.']]],
     perfusao: [['F', 0, 0], ['R', 0, 1], ['R', null, 2], ['R', null, 7], ['R', null, 8], ['R', null, 3], ['R', null, 4], ['R', null, 5], ['R', null, 6]],
     realce: [['F', 0, 0], ['F', 1, 4], ['F', 1, 5], ['F', null, 6], ['F', null, 7], ['F', null, 8],
       ['R', 0, ['Realce tardio de aspecto não-isquêmico [mesocárdico/subepicárdico/meso-epicárdico/em placas] na parede _.', 'full', 'Realce tardio de aspecto não-isquêmico [mesocárdico/subepicárdico/meso-epicárdico/em placas] na parede _.']],
       ['R', 0, ['Realce tardio de aspecto isquêmico [subendocárdico/transmural] nos segmentos _ (_% da espessura parietal).', 'full', 'Realce tardio de aspecto isquêmico [subendocárdico/transmural] nos segmentos _.']],
-      ['R', null, 3], ['R', 0, ['Realce tardio mesocárdico nas junções de inserção do ventrículo direito.', 'full', 'Realce tardio mesocárdico nas junções de inserção do ventrículo direito.']],
-      ['R', null, ['Realce extenso (≥ 15% da massa do ventrículo esquerdo).', 'full', 'Realce extenso (≥ 15% da massa do ventrículo esquerdo).']], ['R', null, 9]]
+      ['R', 0, 3], ['R', 0, ['Realce tardio mesocárdico nas junções de inserção do ventrículo direito.', 'full', 'Realce tardio mesocárdico nas junções de inserção do ventrículo direito.']],
+      ['R', 0, ['Realce extenso (≥ 15% da massa do ventrículo esquerdo).', 'full', 'Realce extenso (≥ 15% da massa do ventrículo esquerdo).']], ['R', null, 9]]
   };
   ACHADOS.forEach(function(it){
     var spec = MENU[it.id]; if (!spec) return;
@@ -1223,7 +1239,8 @@ var SLOTS = {
       ['m-ve-vdf', 'Volume diastólico final', 'mL'], ['m-ve-vsf', 'Volume sistólico final', 'mL'], ['m-ve-vdfi', 'VDF indexado', 'mL/m²', 1], ['m-ve-ve', 'Volume ejetivo', 'mL', 1],
       ['m-ve-massa', 'Massa', 'g'], ['m-ve-massaindex', 'Massa indexada', 'g/m²', 1], ['m-ve-fe', 'Fração de ejeção', '%', 1]]],
     ['Ventrículo direito', [['m-vd-vdf', 'Volume diastólico final', 'mL'], ['m-vd-vsf', 'Volume sistólico final', 'mL'], ['m-vd-vdfi', 'VDF indexado', 'mL/m²', 1], ['m-vd-ve', 'Volume ejetivo', 'mL', 1], ['m-vd-fe', 'Fração de ejeção', '%', 1]]],
-    ['Átrios', [['m-ae-d3cam', 'AE diâmetro (3 câm)', 'mm'], ['m-ae-d4cam', 'AE diâmetro (4 câm)', 'mm'], ['m-ae-area', 'AE área', 'cm²'], ['m-ae-vol', 'Volume do AE', 'mL'], ['m-ae-voli', 'Volume do AE indexado', 'mL/m²', 1],
+    ['Átrios', [['m-ae-vol', 'Volume do AE', 'mL'], ['m-ae-voli', 'Volume do AE indexado', 'mL/m²', 1], ['m-ae-d3cam', 'AE diâmetro (3 câm)', 'mm'], ['m-ae-d4cam', 'AE diâmetro (4 câm)', 'mm'], ['m-ae-area', 'AE área', 'cm²'],   // 0.12.37 (item 167)
+     
       ['m-ad-d4cam', 'AD diâmetro', 'mm'], ['m-ad-area', 'AD área', 'cm²']]],
     ['Vasos torácicos', [['m-raizaorta', 'Raiz da aorta', 'mm'], ['m-aortaasc', 'Aorta ascendente', 'mm'], ['m-aortadesc', 'Aorta descendente', 'mm'], ['m-truncopulm', 'Tronco pulmonar', 'mm']]]
   ];
@@ -1348,7 +1365,7 @@ var SLOTS = {
   var im=document.querySelectorAll('img.mh-logo'); for(var i=0;i<im.length;i++){ im[i].src=LOGO; im[i].alt='CardioReporter'; }
   var porTxt=function(){ var sub=document.querySelectorAll('.mh-sub'); for(var j=0;j<sub.length;j++) sub[j].innerHTML='&copy;2026 Murilo Foppa · cardioreporter@gmail.com<br><span style="font-size:.88em;color:#6b7378">Versão em teste, não destinada a uso clínico · cópia, redistribuição ou modificação só com permissão do autor</span>';   /* 0.12.1: direitos provisórios (até a licença definitiva); 0.12.3: duas linhas, sem "uso pessoal autorizado" (ambíguo com a faixa de uso clínico) */ };
   // 0.12.25 (item 124): pílula "versão X" no canto direito do cabeçalho, como na página de rosto (só tela; no celular, centralizada embaixo)
-  var verPil=function(){ var V='0.12.35'; if(V.indexOf('@@')>=0){ var mv=/_v(\d+(?:\.\d+){0,2})/.exec(decodeURIComponent((location.pathname||'').split('/').pop()||'')); V=mv?mv[1]:''; } if(!V) return;
+  var verPil=function(){ var V='0.12.41'; if(V.indexOf('@@')>=0){ var mv=/_v(\d+(?:\.\d+){0,2})/.exec(decodeURIComponent((location.pathname||'').split('/').pop()||'')); V=mv?mv[1]:''; } if(!V) return;
     var ms=document.querySelectorAll('.masthead'); if(!ms.length || document.getElementById('cr-ver-pil')) return;
     var cs=document.createElement('style'); cs.id='cr-ver-css';
     cs.textContent='.cr-ver{position:absolute;top:8px;right:16px;font-size:12px;line-height:1.4;font-weight:400;color:#2f5d5a;border:1px solid #2f5d5a;border-radius:999px;padding:3px 10px;white-space:nowrap}'+

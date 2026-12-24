@@ -119,6 +119,11 @@ textarea{min-height:24px;line-height:1.35;padding:3px 6px}
     <textarea id="achados-cac" rows="2"></textarea>
     <div class="saiu" id="cor-nota">A frase acompanha o escore e o percentil; se você editar, fica como você escreveu (volta a acompanhar no Novo laudo).</div>
   </div></div>
+  <!-- 0.12.41 ("feche o ciclo", item 206-11): laudo de válvula aórtica aberto no light — a linha do escore valvar continua no texto -->
+  <div class="ach" id="vao-bloco" hidden><div class="t">Válvula aórtica</div><div class="c">
+    <textarea id="cacao-achado" rows="2"></textarea>
+    <div class="saiu">Veio do laudo completo (escore de cálcio da válvula aórtica). O light não calcula este escore; edite o texto se precisar.</div>
+  </div></div>
   <div class="ach"><div class="t">Outros achados</div><div class="c">
     <select id="outros-add" class="menu"></select>
     <textarea id="outros-achados" rows="2"></textarea>
@@ -154,7 +159,7 @@ textarea{min-height:24px;line-height:1.35;padding:3px 6px}
 // "laudo_cac_v0.1.0.html" → "v0.1.0"; "laudo_cac_v0.1.0 (1).html" → "v0.1.0"; nomes antigos: "laudo_cac_v19.html" → "v19"; "laudo_rmc_v22_1.html" → "v22.1".
 // 0.10.3: preenchida pelo montar.js; vale mesmo que o arquivo seja renomeado (ex.: rmc.html no GitHub Pages)
 function versaoDoArquivo(){
-  var CR_VERSAO = '0.12.35';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
+  var CR_VERSAO = '0.12.41';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
   if (CR_VERSAO.indexOf('@@') < 0) return 'v' + CR_VERSAO;
   try {
     var nome = (document.location.pathname || '').split('/').pop() || '';
@@ -168,15 +173,27 @@ function versaoDoArquivo(){
 // Uma frase "está presente" em um texto se alguma LINHA, normalizada (normLinha: espaços/pontuação final/caixa), for igual à frase normalizada.
 function frasePresente(texto, frase){
   var alvo = normLinha(frase); if (!alvo) return false;
-  return String(texto == null ? '' : texto).split('\n').some(function(l){ return normLinha(l) === alvo; });
+  // 0.12.41, 14ª rodada (item 182): também quando a frase é uma das sentenças de uma linha ("Volumes e espessuras normais. Função… preservadas.")
+  return String(texto == null ? '' : texto).split('\n').some(function(l){ return normLinha(l) === alvo || l.split(/(?<=[.!?])\s+/).some(function(x){ return normLinha(x) === alvo; }); });
 }
 // 0.12.27 (itens 122 e 123, Murilo 18/12): na saída (texto final, RTF, Copy&Paste e PDF) a frase não começa com "com" — o sujeito é o título da
 // estrutura, a frase começa com maiúscula ("…anel mitral. Regurgitação leve.") — e não há vírgula antes de "com" ("Volumes normais com disfunção…").
 // Também tira palavra repetida em sequência (item 129). Os campos da tela não mudam: os menus, Templates e regras continuam lendo as frases como estão.
+// 0.12.41 (item 206-17; planilha "Vírgulas antes de com", Murilo 23/12): a vírgula antes de "com" sai onde é dispensável e fica nestes trechos.
+var CR_VIRG_FICA = new RegExp([
+  'oclusão total no segmento [^,.\\n]*, com recanalização', '\\(lusória\\), com trajeto', 'curso normais, com placas',
+  'defeito de coaptação das cúspides, com regurgitação importante', 'bertura excêntrica, funcionalmente bicúspide, com fusão', ', com rafe',
+  '\\(mista\\), com espessamento', '\\(septal pouch\\), com largura', ', com morfologia septal convexa',
+  'ipertrofia [^,.\\n]*, com espessura máxima', '\\(≥ 15% da massa do ventrículo esquerdo\\), com achados',
+  'bicúspide, com abertura reduzida e provável estenose',
+  'contato septal, com fluxo turbulento', 'em relação ao anel, com risco aumentado'
+].join('|'), 'g');
 function crEstiloFrase(t){
   return String(t == null ? '' : t)
     .replace(/(^|[.!?][ \t]+)com[ \t]+(\S)/gm, function(m, a, c){ return a + c.toUpperCase(); })
+    .replace(CR_VIRG_FICA, function(m){ return m.replace(/,([ \t]+)com\b/g, ',\u0001com'); })   // 0.12.41 (item 206-17): vírgulas que ficam (lista aprovada pelo Murilo em 23/12)
     .replace(/,[ \t]+com\b/g, ' com')
+    .replace(/,\u0001com/g, ', com')
     .replace(/(^|[^\p{L}\d])(\p{L}{2,})[ \t]+\2(?![\p{L}\d])/gimu, '$1$2');   // 0.12.27 (item 129): palavra repetida em sequência ("deste deste", "ao ao"); números não
 }
 function crEstiloTexto(t){ return crEstiloFrase(t); }
@@ -234,6 +251,14 @@ function crEstiloTexto(t){ return crEstiloFrase(t); }
     return mesaEstimate(sexo, a, Number(escore));
   }
   if (typeof window !== "undefined") window.crMesaPercentil = crMesaPercentil;
+  // 0.12.41 (item 198, TAVI): fora de 45–84 anos devolve o percentil da idade-limite com outOfRange e jovem (true = abaixo de 45) — quem chama escreve "acima de" / "abaixo de"
+  function crMesaPercentilLim(sexo, idade, escore) {
+    var t = MESA_WHITE[sexo], a = Math.round(Number(idade));
+    if (!t || !a || escore == null || escore === "" || isNaN(Number(escore))) return null;
+    var r = mesaEstimate(sexo, a, Number(escore)); if (r) r.jovem = a < t.ageMin;
+    return r;
+  }
+  if (typeof window !== "undefined") window.crMesaPercentilLim = crMesaPercentilLim;
 /* ==/COMMON:mesa== */
 
 var AVISO_USO_HTML = '<b style="font-size:15px">Aviso de uso — CardioReporter</b>' +
@@ -376,12 +401,16 @@ var CRLight = (function(){
   function slug(t){ return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '').toUpperCase(); }
   function dataArq(){ var m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(val('h-data')); if (m) return m[3] + ('0' + m[2]).slice(-2) + ('0' + m[1]).slice(-2); var h = new Date(); return h.getFullYear() + ('0' + (h.getMonth() + 1)).slice(-2) + ('0' + h.getDate()).slice(-2); }
   function nomeArquivo(){ return [SG, dataArq(), slug(val('h-id')) || 'SEMID', slug(val('h-nome')) || 'SEMNOME', slug(val('h-sexo')) || 'S', slug(val('h-idade')) || 'SI'].concat(slug(val('h-med')) ? [slug(val('h-med'))] : []).join('_') + '.rtf'; }   // 0.12.34 (item 155): iniciais do médico no fim, se preenchidas
+  // 0.12.40 (item 190): REGRA ÚNICA de lacunas — a mesma expressão do COMMON:saida dos completos (mudar nos dois)
+  var LIGHT_GRAU = '(?:mínim[ao]s?|leves?|discret[ao]s?|moderad[ao]s?|graves?|importantes?|acentuad[ao]s?|muito grave)';
+  var LIGHT_LACUNA_RE = new RegExp('_{2,}|(^|[\\s(=\\/>])_(?=$|[\\s)%\\/.,;:])|\\bX{2,}\\b|\\bxxx\\b|\\[[^\\]\\n]*\\/[^\\]\\n]*\\]|[Ss]ubendocárd\\w*\\s*\\/\\s*transmural' +
+    '|(?:^|[\\s(])' + LIGHT_GRAU + '(?:-' + LIGHT_GRAU + ')?\\/' + LIGHT_GRAU + '|[Pp]érvi[ao]\\/(?:oclu|parcialmente)|fusiforme\\/sacular|biológica\\/mecânica|baixa\\/intermediária|Grau 1\\/2', 'm');
   function confere(){
     // 0.12.33 (item 141): identificação sem campos obrigatórios; o exame lista os que precisa (CAC: sexo e idade, pelo percentil MESA)
     var ROT = { 'h-id': 'ID', 'h-nome': 'iniciais', 'h-sexo': 'sexo', 'h-idade': 'idade' };
     var falta = (CFG.obrigatorios || []).filter(function(id){ return $(id) && !val(id); }).map(function(id){ return ROT[id] || id; });
     if (falta.length && !confirm('Falta ' + falta.join(' e ') + ' (necessário para este exame). Continuar assim mesmo?')) return false;
-    if (/\[[^\]\n]*\/[^\]\n]*\]|_\./.test(texto()) && !confirm('O laudo ainda tem lacunas para preencher ([opção/opção] ou "_"). Continuar assim mesmo?')) return false;
+    if (LIGHT_LACUNA_RE.test(texto()) && !confirm('O laudo ainda tem lacunas para preencher ([opção/opção], "_" ou alternativas como leve/moderada/grave). Continuar assim mesmo?')) return false;
     return true;
   }
   async function copiar(){
@@ -456,7 +485,7 @@ var CRLight = (function(){
     var op = window.opener, feito = false, n = 0;
     window.addEventListener('message', function(ev){ var m = ev.data; if (feito || ev.source !== op || !m || m.cr !== 'cr-ponte' || m.t !== 'laudo' || m.ex !== EX) return;
       feito = true; aplicar(m.dados); SUJO = true; try{ op.postMessage({ cr: 'cr-ponte', t: 'ok' }, '*'); }catch(e){}
-      toast('Laudo recebido do ' + SG + ' completo. No light, as ferramentas do completo ficam só como texto (voltam iguais se reabrir no completo).', 7000); });
+      toast('Laudo recebido do ' + SG + ' completo. No light fica só o texto: os desenhos e as ferramentas do completo não acompanham e não voltam.', 7000); });   // 0.12.40 (item 180c)
     (function pronto(){ if (feito || n++ > 30) return; try{ op.postMessage({ cr: 'cr-ponte', t: 'pronto' }, '*'); }catch(e){} setTimeout(pronto, 300); })();
   }
 
@@ -519,7 +548,8 @@ try{ window.CRLight = CRLight; }catch(e){}
     // Usa a string exatamente como digitada no campo (não reformata pra 1 casa decimal fixa) —
     // preserva o número de casas decimais que o médico realmente digitou.
     var massaTxt = massa ? "massa de " + numSaida(massa) + " mg e " : "";
-    var percentilTxt = percentil !== "" ? ", equivalente ao percentil " + numSaida(percentil) + (semMesa ? "" : " do estudo MESA") + "." : ".";
+    var qualP = typeof mesaCtx === "function" ? mesaCtx().qual : "";   // 0.12.40 (item 198): "percentil acima de 97" / "percentil abaixo de 23" fora de 45–84 anos (o light usa esta função sem mesaCtx)
+    var percentilTxt = percentil !== "" ? (qualP ? ", equivalente a percentil " + qualP : ", equivalente ao percentil ") + numSaida(percentil) + (semMesa ? "" : " do estudo MESA") + "." : ".";
     return "Calcificação arterial coronariana com " + massaTxt + "escore de Agatston de " + fmtInt(total) + percentilTxt;
   }
   var CONCL_CAC = {
@@ -535,7 +565,10 @@ try{ window.CRLight = CRLight; }catch(e){}
     if (total >= 300) return CONCL_CAC.extensa;
     if (total >= 100) return CONCL_CAC.moderada;
     if (percentil === "") return CONCL_CAC.discretaSemPerc;
-    return Number(percentil) >= 75 ? CONCL_CAC.discretaAlto : CONCL_CAC.discretaBaixo;
+    var qualP = typeof mesaCtx === "function" ? mesaCtx().qual : "", alto = Number(percentil) >= 75;   // 0.12.40 (item 198): com "acima de"/"abaixo de", só compara quando o sinal decide
+    if (qualP === "acima de " && !alto) return CONCL_CAC.discretaSemPerc;
+    if (qualP === "abaixo de " && alto) return CONCL_CAC.discretaSemPerc;
+    return alto ? CONCL_CAC.discretaAlto : CONCL_CAC.discretaBaixo;
   }
   var IMPRESSAO_OPCOES = [CONCL_CAC.zero, CONCL_CAC.discretaBaixo, CONCL_CAC.discretaAlto, CONCL_CAC.moderada, CONCL_CAC.extensa];
   var COMPLEMENTOS = ["Calcificação predominante na artéria [descendente anterior/circunflexa/coronária direita/tronco da coronária esquerda].", "Calcificação em [um/dois/três] territórios."];
@@ -543,7 +576,8 @@ try{ window.CRLight = CRLight; }catch(e){}
   var TIT1 = "TOMOGRAFIA COMPUTADORIZADA DE TÓRAX SEM CONTRASTE", TIT2 = "(ESCORE DE CÁLCIO)";
 
   var $ = function(id){ return document.getElementById(id); }, val = CRLight.val;
-  var corManual = false, percManual = false, percAuto = null, tplManual = false, conclDoTpl = null;
+  var corManual = false, percManual = false, percAuto = null, tplManual = false, conclDoTpl = null, percQual = '';
+  function mesaCtx(){ return { qual: percManual ? '' : percQual }; }   // as frases copiadas do completo consultam esta função
 
   // menus (value = índice: as frases têm quebra de linha)
   var CONCL_LISTA = IMPRESSAO_OPCOES.concat(IMPRESSAO_OPCOES.indexOf(CONCL_CAC.discretaSemPerc) < 0 ? [CONCL_CAC.discretaSemPerc] : []);
@@ -574,8 +608,10 @@ try{ window.CRLight = CRLight; }catch(e){}
   function calcular(){
     // percentil MESA (COMMON:mesa): idade 45–84, sexo e escore total; fora da faixa, sem percentil; digitado por cima vale
     var t = val('escore-total'), sx = val('h-sexo'), id = val('h-idade'), el = $('percentil');
-    var r = (t !== '' && (sx === 'M' || sx === 'F') && id) ? window.crMesaPercentil(sx, Number(id), Number(t)) : null;
+    var r = (t !== '' && (sx === 'M' || sx === 'F') && id) ? window.crMesaPercentilLim(sx, Number(id), Number(t)) : null;   // 0.12.41 (item 198): fora de 45–84 anos, "acima de" / "abaixo de" pelo último limiar
+    percQual = r && r.outOfRange ? (r.jovem ? 'acima de ' : 'abaixo de ') : '';
     percAuto = r ? String(r.percentile) : null;
+    $('vao-bloco').hidden = !val('cacao-achado');
     if (!percManual){ el.value = percAuto == null ? '' : percAuto; el.placeholder = (t !== '' && sx && id && !r) ? 'sem percentil' : ''; }
     el.classList.toggle('auto', !percManual); $('perc-rst').style.display = percManual && percAuto != null ? '' : 'none';
     if (!corManual) $('achados-cac').value = t === '' ? '' : buildAchados(Number(t), val('massa'), val('percentil'), false);
@@ -591,6 +627,7 @@ try{ window.CRLight = CRLight; }catch(e){}
     if (val('tecnica')) B.push(["TÉCNICA", val('tecnica').trim().split(/\s*\n\s*/).filter(Boolean).join(' ')]); // 0.12.34 (item 160): Técnica em parágrafo único
     var ach = ["ACHADOS"];
     if (val('achados-cac')) ach.push("Artérias coronárias", val('achados-cac'));
+    if (val('cacao-achado')) ach.push("Válvula aórtica", val('cacao-achado'));
     if (val('outros-achados')) ach.push("Outros achados", val('outros-achados'));
     if (ach.length > 1) B.push(ach);
     if (val('conclusion')) B.push(["CONCLUSÃO", val('conclusion')]);
@@ -600,8 +637,8 @@ try{ window.CRLight = CRLight; }catch(e){}
     ex: 'cac', nome: 'CAC',
     faixa: 'só escore total e percentil MESA; sem medidor de CAC no DICOM, vasos e válvula aórtica.',
     obrigatorios: ['h-sexo', 'h-idade'],   // 0.12.33 (item 141): percentil MESA
-    campos: ['h-data', 'h-id', 'h-nome', 'h-sexo', 'h-idade', 'h-info-clinicas', 'tecnica', 'escore-total', 'percentil', 'massa', 'achados-cac', 'outros-achados', 'conclusion'],
-    negrito: ["INFORMAÇÕES CLÍNICAS", "TÉCNICA", "ACHADOS", "Artérias coronárias", "Outros achados", "CONCLUSÃO"],
+    campos: ['h-data', 'h-id', 'h-nome', 'h-sexo', 'h-idade', 'h-info-clinicas', 'tecnica', 'escore-total', 'percentil', 'massa', 'achados-cac', 'cacao-achado', 'outros-achados', 'conclusion'],
+    negrito: ["INFORMAÇÕES CLÍNICAS", "TÉCNICA", "ACHADOS", "Artérias coronárias", "Válvula aórtica", "Outros achados", "CONCLUSÃO"],
     centro: [TIT1, TIT2],
     texto: texto, calcular: calcular,
     // flags do completo: frase dos achados e percentil editados à mão; Conclusão fica como está (fontes do motor soltas)
@@ -625,7 +662,7 @@ try{ window.CRLight = CRLight; }catch(e){}
   var im=document.querySelectorAll('img.mh-logo'); for(var i=0;i<im.length;i++){ im[i].src=LOGO; im[i].alt='CardioReporter'; }
   var porTxt=function(){ var sub=document.querySelectorAll('.mh-sub'); for(var j=0;j<sub.length;j++) sub[j].innerHTML='&copy;2026 Murilo Foppa · cardioreporter@gmail.com<br><span style="font-size:.88em;color:#6b7378">Versão em teste, não destinada a uso clínico · cópia, redistribuição ou modificação só com permissão do autor</span>';   /* 0.12.1: direitos provisórios (até a licença definitiva); 0.12.3: duas linhas, sem "uso pessoal autorizado" (ambíguo com a faixa de uso clínico) */ };
   // 0.12.25 (item 124): pílula "versão X" no canto direito do cabeçalho, como na página de rosto (só tela; no celular, centralizada embaixo)
-  var verPil=function(){ var V='0.12.35'; if(V.indexOf('@@')>=0){ var mv=/_v(\d+(?:\.\d+){0,2})/.exec(decodeURIComponent((location.pathname||'').split('/').pop()||'')); V=mv?mv[1]:''; } if(!V) return;
+  var verPil=function(){ var V='0.12.41'; if(V.indexOf('@@')>=0){ var mv=/_v(\d+(?:\.\d+){0,2})/.exec(decodeURIComponent((location.pathname||'').split('/').pop()||'')); V=mv?mv[1]:''; } if(!V) return;
     var ms=document.querySelectorAll('.masthead'); if(!ms.length || document.getElementById('cr-ver-pil')) return;
     var cs=document.createElement('style'); cs.id='cr-ver-css';
     cs.textContent='.cr-ver{position:absolute;top:8px;right:16px;font-size:12px;line-height:1.4;font-weight:400;color:#2f5d5a;border:1px solid #2f5d5a;border-radius:999px;padding:3px 10px;white-space:nowrap}'+

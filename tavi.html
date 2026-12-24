@@ -66,6 +66,47 @@ body.sem-ref .ref-pill, body.sem-ref .ref-inline{ display:none !important; }
 /* cabeçalho em linha única (ECO/STR): em tela estreita volta a quebrar linha */
 @media (max-width: 760px){ .row.cab-linha-unica{ flex-wrap:wrap !important; } .row.cab-linha-unica .field{ flex:1 1 140px !important; width:auto !important; } }
 
+  /* 0.12.38 (item 171): linhas da Conclusão com × */
+  .cl-lin{font-size:12px;margin-top:4px}
+  .cl-lin .cl-t{color:var(--ink-soft);font-size:11px;margin:2px 0}
+  .cl-lin .cl-i{display:flex;gap:6px;align-items:flex-start;padding:1px 0}
+  .cl-lin .cl-i span{flex:1;color:#46505a}
+  .cl-lin .cl-i button{border:0;background:none;color:var(--ink-soft);cursor:pointer;font-size:14px;line-height:1;padding:0 2px}
+  .cl-lin .cl-i button:hover{color:#a3402a}
+  .cl-lin .cl-r span{text-decoration:line-through;color:#8a8f93}
+  .cl-lin .cl-r button.dev{font-size:11px;color:var(--accent);border:1px solid var(--line);border-radius:5px;padding:0 6px}
+  /* 0.12.38 (item 171): desenho clicável */
+  .mk-dica{font-size:11px;color:var(--ink-soft);margin-bottom:4px}
+  [data-mk],[data-eixo]{cursor:pointer}
+  .mk-hit{fill:none;stroke:transparent;stroke-width:22;pointer-events:stroke}
+  .mk-hit:hover{stroke:rgba(47,93,90,.18)}
+  .mk-eixo{font-size:11px;font-weight:700;fill:var(--accent);text-decoration:underline}
+  .mk-lista{font-size:11.5px;margin-top:6px}
+  .mk-lista .mk-tit{color:var(--ink-soft);margin-bottom:2px}
+  .mk-lista .mk-it{display:flex;gap:6px;align-items:flex-start;padding:2px 0;border-bottom:1px dotted #e6e1d6}
+  .mk-lista .mk-it span:first-child{flex:1}
+  .mk-lista .mk-x{border:0;background:none;color:var(--ink-soft);cursor:pointer;font-size:14px;line-height:1}
+  .mk-ed{font-size:10.5px;background:#fdf1dc;color:#8a5a12;border-radius:8px;padding:0 6px;white-space:nowrap}
+  .mk-ed button{border:0;background:none;color:var(--accent);cursor:pointer;font-size:10.5px;font-weight:600;padding:0 0 0 4px}
+  .mk-pop{position:fixed;z-index:9000;display:none;width:260px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.15);padding:8px 10px;font-size:12.5px}
+  .mk-pop .mk-h{display:flex;justify-content:space-between;font-weight:700;margin-bottom:6px}
+  .mk-pop .mk-h button{border:0;background:none;cursor:pointer;font-size:15px;color:var(--ink-soft)}
+  .mk-pop .mk-g{margin-bottom:6px}.mk-pop .mk-gl{font-size:10.5px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.3px}
+  .mk-pop .mk-o{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+  .mk-pop .mk-o button{border:1px solid var(--line);background:#faf9f6;border-radius:12px;padding:1px 8px;font:12px/1.4 var(--sans);color:var(--ink);cursor:pointer;width:auto;height:auto;min-width:0;text-indent:0}
+  .mk-pop .mk-o button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  /* 0.12.37 (item 171): lembretes da Válvula e anel */
+  .lem{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:11.5px;color:var(--ink-soft);margin:4px 0 2px}
+  .lem:empty{display:none}
+  .lem .lb{position:relative}
+  .lem button.lm{border:1px dashed #b7791f;background:#fffaf0;color:#8a5a12;border-radius:10px;padding:1px 8px;font:11.5px inherit;cursor:pointer}
+  .lem button.lm.ok{border:1px solid #9cc7ab;background:#e3f1e8;color:#2f7a4d;cursor:default}
+  .lem .pop{display:none;position:absolute;left:0;top:100%;margin-top:3px;background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.12);padding:4px 0;z-index:20;min-width:320px}
+  .lem .pop.on{display:block}
+  .lem .pop div{padding:3px 12px;cursor:pointer;font-size:12.5px;color:var(--ink)}
+  .lem .pop div:hover{background:#f4efe4}
+  .lem-tot{font-size:11.5px;color:#8a5a12;margin:2px 0 4px}
+  .lem-tot:empty{display:none}
   *{ box-sizing: border-box; }
   body{ margin:0; background:var(--bg); color:var(--ink); font-family: var(--sans); font-size:14px; line-height:1.5; padding: 32px 16px 80px; }
   h1.title{ font-family: var(--serif); font-size: 20px; letter-spacing: .3px; text-align:center; margin: 0; color: var(--ink); }
@@ -341,6 +382,17 @@ body.sem-ref .ref-pill, body.sem-ref .ref-inline{ display:none !important; }
   #cb-fig .calc-head{ flex-wrap:wrap; gap:6px 10px; } #cb-fig .calc-head > span:last-child{ flex-wrap:wrap; }
   .grps > .grp{ display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:0 26px; align-items:start; margin-bottom:10px; }
   .grp-meas{ min-width:0; }
+  .tv-chaves{ display:flex; flex-wrap:wrap; gap:8px 18px; align-items:center; margin:4px 0 12px; padding:7px 10px; border:1px solid var(--line); border-radius:7px; background:#fdfcfa; font-size:12.5px; }
+  .tv-ch-g{ display:inline-flex; flex-wrap:wrap; gap:4px; align-items:center; }
+  .tv-ch-g b{ margin-right:4px; font-size:11.5px; letter-spacing:.04em; text-transform:uppercase; color:#7a6a45; }
+  .tv-chaves button{ font:600 12.5px var(--sans); color:#23282b; background:#fff; border:1px solid #cfc6ae; border-radius:14px; padding:3px 11px; cursor:pointer; }
+  .tv-chaves button.on{ background:#2e4a43; border-color:#2e4a43; color:#fff; }
+  .tv-chaves button:disabled{ opacity:.45; cursor:default; }
+  details.lc-at-det{ margin-top:10px; border-top:1px solid #9fbfb4; padding-top:6px; }
+  details.lc-at-det>summary{ cursor:pointer; font-size:12.5px; font-weight:700; color:#2e4a43; }
+  details.lc-at-det>summary span{ font-weight:400; color:#6b7275; margin-left:6px; }
+  details.lc-at-det .lc-sub-at{ border-top:0; padding-top:0; }
+  @media print{ .tv-chaves{ display:none!important; } }
   .grp-fig{ position:sticky; top:48px; min-width:0; border:1px solid var(--line); border-radius:7px; background:#fdfcfa; padding:8px 8px 6px; text-align:center; }
   .grp-fig svg{ width:100%; height:auto; display:block; }
   .grp-fig .cap{ font-size:10.5px; color:var(--ink-soft); line-height:1.35; padding:2px 4px 0; }
@@ -403,7 +455,7 @@ body.sem-ref .ref-pill, body.sem-ref .ref-inline{ display:none !important; }
   var im=document.querySelectorAll('img.mh-logo'); for(var i=0;i<im.length;i++){ im[i].src=LOGO; im[i].alt='CardioReporter'; }
   var porTxt=function(){ var sub=document.querySelectorAll('.mh-sub'); for(var j=0;j<sub.length;j++) sub[j].innerHTML='&copy;2026 Murilo Foppa · cardioreporter@gmail.com<br><span style="font-size:.88em;color:#6b7378">Versão em teste, não destinada a uso clínico · cópia, redistribuição ou modificação só com permissão do autor</span>';   /* 0.12.1: direitos provisórios (até a licença definitiva); 0.12.3: duas linhas, sem "uso pessoal autorizado" (ambíguo com a faixa de uso clínico) */ };
   // 0.12.25 (item 124): pílula "versão X" no canto direito do cabeçalho, como na página de rosto (só tela; no celular, centralizada embaixo)
-  var verPil=function(){ var V='0.12.35'; if(V.indexOf('@@')>=0){ var mv=/_v(\d+(?:\.\d+){0,2})/.exec(decodeURIComponent((location.pathname||'').split('/').pop()||'')); V=mv?mv[1]:''; } if(!V) return;
+  var verPil=function(){ var V='0.12.41'; if(V.indexOf('@@')>=0){ var mv=/_v(\d+(?:\.\d+){0,2})/.exec(decodeURIComponent((location.pathname||'').split('/').pop()||'')); V=mv?mv[1]:''; } if(!V) return;
     var ms=document.querySelectorAll('.masthead'); if(!ms.length || document.getElementById('cr-ver-pil')) return;
     var cs=document.createElement('style'); cs.id='cr-ver-css';
     cs.textContent='.cr-ver{position:absolute;top:8px;right:16px;font-size:12px;line-height:1.4;font-weight:400;color:#2f5d5a;border:1px solid #2f5d5a;border-radius:999px;padding:3px 10px;white-space:nowrap}'+
@@ -484,7 +536,7 @@ body.sem-ref .ref-pill, body.sem-ref .ref-inline{ display:none !important; }
     <div class="field" style="flex:1; min-width:260px;">
       <label for="h-info-clinicas">Indicação do exame</label>
       <select id="indicacao-add" class="mini-select" aria-label="Adicionar frase pronta"><option value="">+ Selecionar para adicionar...</option></select>
-      <input type="text" id="h-info-clinicas" value="Estenose aórtica grave. Avaliação para implante de TAVI.">
+      <input type="text" id="h-info-clinicas" value="Estenose aórtica importante. Avaliação para implante de TAVI.">
     </div>
   </div>
 
@@ -552,8 +604,9 @@ body.sem-ref .ref-pill, body.sem-ref .ref-inline{ display:none !important; }
       <span style="display:inline-flex;gap:10px;align-items:center;"><label class="fig-pdf" title="Inclui os diagramas no PDF"><input type="checkbox" id="fig-pdf" checked> Incluir no PDF</label>
       <button type="button" class="calc-btn on" data-calc="fig" aria-pressed="true" title="Mostrar / ocultar os diagramas na tela"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M7 8c0-3 10-3 10 0M9 21l-2-5M15 21l2-5"/></svg><span class="on-t">Diagrama visível</span><span class="off-t">Mostrar diagrama</span></button></span></div>
   </div>
-  <div class="leg-cor"><span class="dot"></span> número verde = medida (o mesmo verde no desenho e no formulário) &nbsp;·&nbsp; fonte <b class="fz w">laranja</b> = limítrofe &nbsp;·&nbsp; <b class="fz b">vermelha</b> = alto risco (laranja e vermelho só para valor alterado)</div>
+  <div class="leg-cor" style="font-size:11.5px;"><span title="Número verde = medida (o mesmo verde no desenho e no formulário) · fonte laranja = limítrofe · vermelha = alto risco (laranja e vermelho só para valor alterado)" style="cursor:help;">ⓘ legenda das cores</span></div>   <!-- 0.12.37 (item 171) -->
   <input type="hidden" id="atd-json" value="">
+  <input type="hidden" id="mk-json" value=""><!-- 0.12.38 (item 171): marcações do desenho -->
   <div class="grps">
   <section class="grp hide-pos" id="grp-raiz">
     <div class="grp-meas">
@@ -573,7 +626,7 @@ body.sem-ref .ref-pill, body.sem-ref .ref-inline{ display:none !important; }
           <select id="v-rafe-calc"><option value="">—</option><option>calcificada</option><option>não calcificada</option></select></div>
         <div class="field" style="width:130px;"><label for="v-icd" style="white-space:nowrap;">Dist. intercomissural</label><input type="number" id="v-icd" min="0" step="0.1" placeholder="mm"></div>
       </div>
-      <div class="row" style="margin-bottom:4px;">
+      <div class="row" style="display:none;"><!-- 0.12.37 (item 171): campos antigos, só para ler rascunho/RTF; viraram frases -->
         <div class="field" style="width:136px;"><label for="v-calc-vsve" style="white-space:nowrap;">Calcif. via de saída</label>
           <select id="v-calc-vsve"><option value="">ausente</option><option>leve</option><option>moderada</option><option>importante</option></select></div>
         <div class="field" style="flex:1; min-width:150px;"><label for="v-calc-loc">Localização</label>
@@ -589,37 +642,35 @@ body.sem-ref .ref-pill, body.sem-ref .ref-inline{ display:none !important; }
         <span class="mf"><span class="cap">máx</span><input type="number" min="0" step="0.1" id="an-dmax" aria-label="Anel valvar — diâmetro máximo (mm)"></span><span class="x">×</span>
         <span class="mf"><span class="cap">mín</span><input type="number" min="0" step="0.1" id="an-dmin" aria-label="Anel valvar — diâmetro mínimo (mm)"></span>
         <span class="mf"><span class="cap">médio</span><input type="text" id="an-dmed" class="calc-field der" inputmode="decimal" title="Calculado automaticamente — digite para usar outro valor; apague o campo para voltar ao cálculo." aria-label="Anel valvar — diâmetro médio"></span>
-        <span class="mf" title="Excentricidade = 1 − mín/máx"><span class="cap">exc.</span><input type="text" id="an-exc" class="calc-field der" inputmode="decimal" title="Calculado automaticamente — digite para usar outro valor; apague o campo para voltar ao cálculo." aria-label="Anel valvar — excentricidade"></span></div>
-      <div class="chip-line"><span class="chip" id="chip-exc"></span></div>
+        <span class="mf" title="Excentricidade = 1 − mín/máx"><span class="cap">exc.</span><input type="text" id="an-exc" class="calc-field der" inputmode="decimal" title="Calculado automaticamente — digite para usar outro valor; apague o campo para voltar ao cálculo." aria-label="Anel valvar — excentricidade"></span><span class="chip" id="chip-exc" style="margin-left:6px;"></span></div>
+      <!-- 0.12.37 (item 171): chip da excentricidade na linha dos diâmetros -->
       <div class="mrow" id="r-anel-p"><span class="lbl">Perím. · Área</span>
         <span class="mf"><span class="cap">perím. mm</span><input type="number" min="0" step="0.1" id="an-per" aria-label="Anel valvar — perímetro (mm)"></span>
         <span class="mf"><span class="cap">Ø deriv.</span><input type="text" id="an-perd" class="calc-field der" inputmode="decimal" title="Calculado automaticamente — digite para usar outro valor; apague o campo para voltar ao cálculo." aria-label="Anel valvar — Ø derivado do perímetro"></span>
         <span class="mf" id="r-anel-a" style="margin-left:8px;"><span class="cap">área mm²</span><input type="number" min="0" step="1" id="an-area" aria-label="Anel valvar — área (mm²)"></span>
         <span class="mf"><span class="cap">Ø deriv.</span><input type="text" id="an-aread" class="calc-field der" inputmode="decimal" title="Calculado automaticamente — digite para usar outro valor; apague o campo para voltar ao cálculo." aria-label="Anel valvar — Ø derivado da área"></span></div>
 
+      <div class="alert-line bad" id="an-aviso" style="display:none;"></div>
       <div class="mrow"><span class="lbl" style="font-weight:700;color:var(--accent);"><span class="num-badge" data-go="sv-d">2</span>Seios (mm)</span>
         <span class="mf"><span class="cap">D (RCC)</span><input type="number" min="0" step="0.1" id="sv-d" aria-label="Seio de Valsalva direito (RCC) (mm)"></span>
         <span class="mf"><span class="cap">E (LCC)</span><input type="number" min="0" step="0.1" id="sv-e" aria-label="Seio de Valsalva esquerdo (LCC) (mm)"></span>
         <span class="mf"><span class="cap">NC (NCC)</span><input type="number" min="0" step="0.1" id="sv-n" aria-label="Seio de Valsalva não coronariano (NCC) (mm)"></span>
-</div>
-
-      <div class="sub-title"><span class="num-badge" data-go="vs-dmax">3</span>Via de saída (VSVE) <small>(mm) — opcional</small></div>
-      <div class="mrow"><span class="lbl">Diâmetros</span>
-        <span class="mf"><span class="cap">máx</span><input type="number" min="0" step="0.1" id="vs-dmax" aria-label="Via de saída — diâmetro máximo (mm)"></span><span class="x">×</span>
+        </div>
+      <div class="mrow"><span class="lbl" style="font-weight:700;color:var(--accent);"><span class="num-badge" data-go="vs-dmax">3</span>VSVE (mm)</span><span class="mf"><span class="cap">máx</span><input type="number" min="0" step="0.1" id="vs-dmax" aria-label="Via de saída — diâmetro máximo (mm)"></span><span class="x">×</span>
         <span class="mf"><span class="cap">mín</span><input type="number" min="0" step="0.1" id="vs-dmin" aria-label="Via de saída — diâmetro mínimo (mm)"></span>
-        <span class="mf"><span class="cap">médio</span><input type="text" id="vs-dmed" class="calc-field der" inputmode="decimal" title="Calculado automaticamente — digite para usar outro valor; apague o campo para voltar ao cálculo." aria-label="Via de saída — diâmetro médio"></span></div>
-      <div class="mrow"><span class="lbl">Septo membranoso</span>
+        <span class="mf"><span class="cap">médio</span><input type="text" id="vs-dmed" class="calc-field der" inputmode="decimal" title="Calculado automaticamente — digite para usar outro valor; apague o campo para voltar ao cálculo." aria-label="Via de saída — diâmetro médio"></span></div>   <!-- 0.12.37 (item 171): VSVE sem subtítulo próprio -->
+
+      <div class="mrow" style="display:none;"><span class="lbl">Septo membranoso</span>
         <span class="mf"><span class="cap">comprimento mm</span><input type="number" min="0" step="0.1" id="sm-comp" aria-label="Comprimento do septo membranoso (mm)"></span></div><!-- 0.12.35 (item 150h) -->
 
       <div class="mrow" id="r-ho-e" style="margin-top:12px;"><span class="lbl" style="font-weight:700;color:var(--accent);">Alturas (mm)</span>
         <span class="mf" id="r-ho-d"><span class="cap"><span class="num-badge alt" data-go="ho-d">4</span>óstio D</span><input type="number" min="0" step="0.1" id="ho-d" aria-label="Altura do óstio coronariano direito (mm)"></span>
         <span class="mf" style="margin-left:8px;"><span class="cap"><span class="num-badge alt" data-go="ho-e">5</span>óstio E</span><input type="number" min="0" step="0.1" id="ho-e" aria-label="Altura do óstio coronariano esquerdo (mm)"></span>
-        <span class="mf" style="margin-left:8px;"><span class="cap"><span class="num-badge" data-go="ho-jst">6</span>JST</span><input type="number" min="0" step="0.1" id="ho-jst" aria-label="Altura da junção sinotubular (mm)"></span></div>
+        <span class="mf" style="margin-left:8px;"><span class="cap"><span class="num-badge" data-go="ho-jst">6</span>JST</span><input type="number" min="0" step="0.1" id="ho-jst" aria-label="Altura da junção sinotubular (mm)"></span>
+        <span class="mf" style="margin-left:14px;"><span class="cap">ângulo °</span><input type="number" min="0" step="1" id="ang" aria-label="Angulação do anel (°)"></span>
+        <span class="mf" style="margin-left:6px;"><span class="cap">projeção coplanar (opcional)</span><input type="text" id="proj" style="width:150px;" placeholder="ex.: RAO 3° / CAU 8°" aria-label="Projeção coplanar (opcional)"></span></div>
       <div class="chip-line"><span class="chip" id="chip-ho-d"></span><span class="chip" id="chip-ho-e"></span></div>
 
-      <div class="mrow"><span class="lbl" style="font-weight:700;color:var(--accent);">Angulação</span>
-        <span class="mf"><span class="cap">graus</span><input type="number" min="0" step="1" id="ang" aria-label="Angulação do anel (°)"></span>
-        <span class="mf" style="margin-left:6px;"><span class="cap">projeção coplanar (opcional)</span><input type="text" id="proj" style="width:150px;" placeholder="ex.: RAO 3° / CAU 8°" aria-label="Projeção coplanar (opcional)"></span></div>
     </div>
     <aside class="grp-fig"><div id="figRoot"></div><div class="cap">❶ anel ❷ seios ❸ VSVE ❹ altura óstio D ❺ altura óstio E ❻ altura JST ❼ Ø JST</div></aside>
   </section>
@@ -627,25 +678,25 @@ body.sem-ref .ref-pill, body.sem-ref .ref-inline{ display:none !important; }
     <div class="grp-meas">
     <div class="sub-title" style="margin-top:0;font-size:13.5px;">Eixo arterial — aorta e acessos</div>
       <div class="sub-title" style="margin-top:0;">Aorta <small>(diâmetros, mm)</small></div>
-      <div class="aorta2"><div><div class="mrow" style="margin-bottom:5px;"><span class="lbl" style="width:112px;"><span class="num-badge" data-go="ao-jst">7</span>Junção sinotub.</span><span class="mf"><input type="number" min="0" step="0.1" id="ao-jst" aria-label="Aorta — junção sinotubular (mm)"></span></div><div class="mrow" style="margin-bottom:5px;"><span class="lbl" style="width:112px;"><span class="num-badge" data-go="ao-asc">8</span>Ascendente</span><span class="mf"><input type="number" min="0" step="0.1" id="ao-asc" aria-label="Aorta ascendente (mm)"></span></div><div class="mrow" style="margin-bottom:5px;"><span class="lbl" style="width:112px;"><span class="num-badge" data-go="ao-trans">9</span>Transversa</span><span class="mf"><input type="number" min="0" step="0.1" id="ao-trans" aria-label="Aorta transversa (mm)"></span></div><div class="mrow" style="margin-bottom:5px;"><span class="lbl" style="width:112px;"><span class="num-badge" data-go="ao-desc">10</span>Descendente</span><span class="mf"><input type="number" min="0" step="0.1" id="ao-desc" aria-label="Aorta descendente (mm)"></span></div></div><div><div class="mrow" style="margin-bottom:5px;"><span class="lbl" style="width:112px;"><span class="num-badge" data-go="ao-supra">11</span>Supra-renal</span><span class="mf"><input type="number" min="0" step="0.1" id="ao-supra" aria-label="Aorta supra-renal (mm)"></span></div><div class="mrow" style="margin-bottom:5px;"><span class="lbl" style="width:112px;"><span class="num-badge" data-go="ao-infra">12</span>Infra-renal</span><span class="mf"><input type="number" min="0" step="0.1" id="ao-infra" aria-label="Aorta infra-renal (mm)"></span></div><div class="mrow" style="margin-bottom:5px;"><span class="lbl" style="width:112px;"><span class="num-badge" data-go="ao-pre">13</span>Pré-bifurcação</span><span class="mf"><input type="number" min="0" step="0.1" id="ao-pre" aria-label="Aorta pré-bifurcação (mm)"></span></div><div class="mrow" style="margin-bottom:5px;"><span class="lbl" style="width:112px;"><span class="num-badge" data-go="ao-subE">17</span>Subclávia esq.</span><span class="mf"><input type="number" min="0" step="0.1" id="ao-subE" aria-label="Aorta — artéria subclávia esquerda, calibre mínimo (mm)"></span></div></div></div>
+      <div class="aorta2"><div><div class="mrow" style="margin-bottom:5px;"><span class="lbl" style="width:112px;"><span class="num-badge" data-go="ao-jst">7</span>Junção sinotub.</span><span class="mf"><input type="number" min="0" step="0.1" id="ao-jst" aria-label="Aorta — junção sinotubular (mm)"></span></div><div class="mrow" style="margin-bottom:5px;"><span class="lbl" style="width:112px;"><span class="num-badge" data-go="ao-asc">8</span>Ascendente</span><span class="mf"><input type="number" min="0" step="0.1" id="ao-asc" aria-label="Aorta ascendente (mm)"></span></div><div class="mrow" style="margin-bottom:5px;"><span class="lbl" style="width:112px;"><span class="num-badge" data-go="ao-trans">9</span>Transversa</span><span class="mf"><input type="number" min="0" step="0.1" id="ao-trans" aria-label="Aorta transversa (mm)"></span></div><div class="mrow" style="margin-bottom:5px;"><span class="lbl" style="width:112px;"><span class="num-badge" data-go="ao-desc">10</span>Descendente</span><span class="mf"><input type="number" min="0" step="0.1" id="ao-desc" aria-label="Aorta descendente (mm)"></span></div></div><div><div class="mrow" style="margin-bottom:5px;"><span class="lbl" style="width:112px;"><span class="num-badge" data-go="ao-supra">11</span>Suprarrenal</span><span class="mf"><input type="number" min="0" step="0.1" id="ao-supra" aria-label="Aorta suprarrenal (mm)"></span></div><div class="mrow" style="margin-bottom:5px;"><span class="lbl" style="width:112px;"><span class="num-badge" data-go="ao-infra">12</span>Infrarrenal</span><span class="mf"><input type="number" min="0" step="0.1" id="ao-infra" aria-label="Aorta infrarrenal (mm)"></span></div><div class="mrow" style="margin-bottom:5px;"><span class="lbl" style="width:112px;"><span class="num-badge" data-go="ao-pre">13</span>Pré-bifurcação</span><span class="mf"><input type="number" min="0" step="0.1" id="ao-pre" aria-label="Aorta pré-bifurcação (mm)"></span></div><div class="mrow" style="margin-bottom:5px;"><span class="lbl" style="width:112px;"><span class="num-badge" data-go="ao-subE">17</span>Subclávia esq.</span><span class="mf"><input type="number" min="0" step="0.1" id="ao-subE" aria-label="Aorta — artéria subclávia esquerda, calibre mínimo (mm)"></span></div></div></div>
       <div class="sub-title">Vasos pélvicos <small>(diâmetro mínimo, mm)</small></div>
       <table class="ctab" id="tb-vasos">
         <thead><tr><th>Segmento</th><th>Dir.</th><th>Esq.</th></tr></thead>
         <tbody>
           <tr><td class="nm"><span class="num-badge" data-go="vp-ic-d">14</span> Ilíaca comum</td><td><input type="number" min="0" step="0.1" id="vp-ic-d" aria-label="Ilíaca comum direita (mm)"></td><td><input type="number" min="0" step="0.1" id="vp-ic-e" aria-label="Ilíaca comum esquerda (mm)"></td></tr><tr><td class="nm"><span class="num-badge" data-go="vp-ie-d">15</span> Ilíaca externa</td><td><input type="number" min="0" step="0.1" id="vp-ie-d" aria-label="Ilíaca externa direita (mm)"></td><td><input type="number" min="0" step="0.1" id="vp-ie-e" aria-label="Ilíaca externa esquerda (mm)"></td></tr><tr><td class="nm"><span class="num-badge" data-go="vp-fc-d">16</span> Femoral comum</td><td><input type="number" min="0" step="0.1" id="vp-fc-d" aria-label="Femoral comum direita (mm)"></td><td><input type="number" min="0" step="0.1" id="vp-fc-e" aria-label="Femoral comum esquerda (mm)"></td></tr>
-          <tr><td class="nm">Tortuosidade</td>
+          <tr style="display:none;"><td class="nm">Tortuosidade</td>
             <td><select id="vp-tort-d" aria-label="Tortuosidade — eixo ilíaco-femoral direito"><option value="">—</option><option value="leve">leve</option><option value="moderada">moder.</option><option value="importante">import.</option></select></td>
             <td><select id="vp-tort-e" aria-label="Tortuosidade — eixo ilíaco-femoral esquerdo"><option value="">—</option><option value="leve">leve</option><option value="moderada">moder.</option><option value="importante">import.</option></select></td></tr>
-          <tr><td class="nm">Ateromatose</td>
+          <tr style="display:none;"><td class="nm">Ateromatose</td>
             <td><select id="vp-atero-d" aria-label="Ateromatose — eixo ilíaco-femoral direito"><option value="">—</option><option value="leve">leve</option><option value="moderada">moder.</option><option value="extensa">extensa</option></select></td>
             <td><select id="vp-atero-e" aria-label="Ateromatose — eixo ilíaco-femoral esquerdo"><option value="">—</option><option value="leve">leve</option><option value="moderada">moder.</option><option value="extensa">extensa</option></select></td></tr>
-          <tr><td class="nm">Calcificação</td>
+          <tr style="display:none;"><td class="nm">Calcificação</td>
             <td><select id="vp-calc-d" aria-label="Calcificação — eixo ilíaco-femoral direito"><option value="">—</option><option value="leves">leves</option><option value="moderadas">moder.</option><option value="circunferenciais">circunf.</option></select></td>
             <td><select id="vp-calc-e" aria-label="Calcificação — eixo ilíaco-femoral esquerdo"><option value="">—</option><option value="leves">leves</option><option value="moderadas">moder.</option><option value="circunferenciais">circunf.</option></select></td></tr>
         </tbody>
       </table>
     </div>
-    <aside class="grp-fig"><div id="figAorta"></div><div class="cap">❽ ascendente ❾ transversa ❿ descendente ⓫ supra-renal ⓬ infra-renal ⓭ pré-bifurcação ⓮ ilíaca comum ⓯ ilíaca externa ⓰ femoral comum ⓱ subclávia esquerda<br><span class="cap-atd atd-leg"><b>C</b> calcificações (aorta) · <b>T</b> trombo / placa aterotrombótica · <b>A</b> aneurisma · <b>D</b> dissecção<br>(etiqueta vermelha no segmento marcado)</span></div></aside>
+    <aside class="grp-fig"><div class="mk-dica">Clique num segmento para marcar (calcificação, aneurisma, placa, dissecção, estenose) ou em "Eixo D/E".</div><div id="figAorta"></div><div id="mk-lista" class="mk-lista"></div><div class="cap">❽ ascendente ❾ transversa ❿ descendente ⓫ suprarrenal ⓬ infrarrenal ⓭ pré-bifurcação ⓮ ilíaca comum ⓯ ilíaca externa ⓰ femoral comum ⓱ subclávia esquerda<br><span class="cap-atd atd-leg"><b>C</b> calcificações (aorta) · <b>T</b> trombo / placa aterotrombótica · <b>A</b> aneurisma · <b>D</b> dissecção<br>(etiqueta vermelha no segmento marcado)</span></div></aside>
   </section>
   </div>
 
@@ -699,6 +750,7 @@ body.sem-ref .ref-pill, body.sem-ref .ref-inline{ display:none !important; }
     <div class="field" style="flex:1;">
       <select id="dd-valvula" class="mini-select" aria-label="Adicionar frase pronta"><option value="">+ Selecionar para adicionar...</option></select>
       <textarea id="t-valvula" class="autogrow" rows="3" aria-label="Achados da válvula e do anel"></textarea>
+      <div class="lem" id="lem-valva" aria-live="polite"></div><!-- 0.12.37 (item 171): lembretes -->
     </div>
   </div>
 
@@ -708,7 +760,7 @@ body.sem-ref .ref-pill, body.sem-ref .ref-inline{ display:none !important; }
   <div class="col-right">
 
   <h2 class="section">Aorta e Vasos Pélvicos <small style="text-transform:none; font-weight:400;">(achados)</small></h2>
-  <div class="gen-box" id="gen-aorta">
+  <div class="gen-box" id="gen-aorta" style="display:none;"><!-- 0.12.38 (item 171): frases vêm do desenho -->
     <div class="gen-t"><span>Frases geradas das medidas <small style="font-weight:400;color:var(--ink-soft);">— nada entra sozinho: clique em Inserir</small></span></div>
     <ul id="gen-list"></ul>
     <div class="atd-aviso" id="gen-aviso" style="display:none;"></div>
@@ -732,7 +784,7 @@ body.sem-ref .ref-pill, body.sem-ref .ref-inline{ display:none !important; }
     <div class="field" style="width:150px;"><label for="cor-dom">Dominância</label>
       <select id="cor-dom"><option>direita</option><option>esquerda</option><option>codominante</option></select></div>
   </div>
-  <label class="check-row" style="margin-top:0;"><input type="checkbox" id="cor-limit"> Avaliação luminal limitada por artefatos</label>
+  <!-- 0.12.37 (item 168): sem a caixa "Avaliação luminal limitada por artefatos" — a frase vem do menu "Frase geral das coronárias" -->
   <label class="check-row cen-only cen-viv hide-nativa hide-pos" style="margin-top:4px;"><input type="checkbox" id="cor-malha"> Óstios coronarianos entre a malha da prótese, com enchimento preservado</label>
 
   <div class="row" style="margin-top:8px;"><div class="field" style="flex:1;"><label for="t-cor-geral">Frase geral das coronárias</label><select id="dd-cor-geral" class="mini-select" aria-label="Adicionar frase pronta"><option value="">+ Selecionar para adicionar...</option></select><textarea id="t-cor-geral" class="autogrow" rows="2"></textarea></div></div>
@@ -782,14 +834,14 @@ body.sem-ref .ref-pill, body.sem-ref .ref-inline{ display:none !important; }
         <div class="vcard" id="vc-evo"><h4><span>Medtronic Evolut (FX / PRO+)</span><label><input type="checkbox" id="vi-evo" checked> Incluir</label></h4>
           <div class="sub" id="sp-evo">Aguardando dados…</div><div class="rec" id="rc-evo">—</div><div class="sub" id="ex-evo"></div><div class="sub" id="ac-evo" style="font-weight:600;color:#004085;"></div>
           <div class="acc"><span class="sub" style="margin:0;">Acesso:</span><span class="chip" id="ad-evo"></span><span class="chip" id="ae-evo"></span></div></div>
-        <div class="vcard" id="vc-myv"><h4><span>Meril Myval / Octave</span><label><input type="checkbox" id="vi-myv" checked> Incluir</label></h4>
-          <div class="sub" style="font-style:italic;color:#8a5a00;">referências não confirmadas</div><div class="sub" id="sp-myv">Aguardando dados…</div><div class="rec" id="rc-myv">—</div><div class="sub" id="ex-myv"></div><div class="sub" id="ac-myv" style="font-weight:600;color:#004085;"></div>
+        <div class="vcard" id="vc-myv"><h4><span>Meril Myval / Octacor</span><label><input type="checkbox" id="vi-myv" checked> Incluir</label></h4>
+          <div class="sub" id="sp-myv">Aguardando dados…</div><div class="rec" id="rc-myv">—</div><div class="sub" id="ex-myv"></div><div class="sub" id="ac-myv" style="font-weight:600;color:#004085;"></div>
           <div class="acc"><span class="sub" style="margin:0;">Acesso:</span><span class="chip" id="ad-myv"></span><span class="chip" id="ae-myv"></span></div></div>
       </div>
       <details class="refs"><summary>Referências e diretrizes técnicas (do tavicalc3)</summary><ul>
-        <li><b>Edwards SAPIEN 3 / Ultra / Resilia:</b> IFU e diretrizes de dimensionamento por TC (área/perímetro) e perfis de introdução (ESX/S3X).</li>
+        <li><b>Edwards SAPIEN 3 / Ultra / Resilia:</b> eIFU Edwards SAPIEN 3 and SAPIEN 3 Ultra Transcatheter Heart Valve System (DOC-0187159B) e FDA P140031/S162 e S182, Tabela 4 (Native Valve Annulus Size) — área do anel por tamanho (20: 273–345; 23: 338–430; 26: 430–546; 29: 540–683 mm²), eSheath 14 Fr (≥ 5,5 mm) e 16 Fr (≥ 6,0 mm, 29 mm).</li>
         <li><b>Medtronic Evolut (FX / PRO+):</b> IFU Medtronic Evolut PRO+ (FDA P130021S174D), Tab. 2 — perímetro do anel por tamanho (23: 56,5–62,8; 26: 62,8–72,3; 29: 72,3–81,7; 34: 81,7–94,2 mm), In-Line Sheath 14 Fr equivalente (≥ 5,0 mm) e 18 Fr equivalente (≥ 6,0 mm, 34 mm).</li>
-        <li><b>Meril Myval / Octave:</b> tabelas de dimensionamento (tamanhos tradicionais e intermediários, passos de 1,5 mm) e introdutores (Navigator) — <i>referências não confirmadas</i> (tabela oficial/IFU não localizada).</li>
+        <li><b>Meril Myval / Octacor:</b> Meril Life Sciences, Myval THV / Myval Octacor THV Product Brochure &amp; Sizing Matrix (2023) — faixa de área do anel por tamanho (20 a 32 mm, passos de 1,5 mm), introdutor Python 14 Fr em todos os tamanhos e artéria femoral comum ≥ 5,5 mm (20–24,5), ≥ 6,0 mm (26–29) e ≥ 6,5 mm (30,5–32).</li>
         <li><b>Parâmetros anatômicos:</b> SBHCI, PCR London Valves e diretrizes de imagem multimodal para TAVI (ESC/EACTS).</li></ul></details>
       <div class="field"><label for="ac-texto">Texto no laudo (editável)</label><textarea id="ac-texto" class="autogrow" rows="3"></textarea></div>
     </div>
@@ -813,7 +865,9 @@ body.sem-ref .ref-pill, body.sem-ref .ref-inline{ display:none !important; }
   <div class="row">
     <div class="field" style="flex:1;">
       <select id="dd-concl" class="mini-select" aria-label="Adicionar frase pronta"><option value="">+ Selecionar para adicionar...</option></select>
+      <div class="lem-tot" id="lem-tot"></div>
       <textarea id="conclusion" class="autogrow" rows="6" aria-label="Conclusão"></textarea>
+      <input type="hidden" id="concl-ret" value=""><div class="cl-lin" id="concl-lin"></div><!-- 0.12.38 (item 171): × por linha e "Retiradas" -->
       <div class="stale-box" id="concl-stale" style="display:none;">⚠ O Texto final foi editado à mão e <b>ainda não tem esta Conclusão</b> — ela não está no texto, no RTF nem no PDF. <button type="button" class="cbtn" id="btn-concl-atualizar">Atualizar Conclusão no texto final</button></div>
     </div>
   </div>
@@ -992,8 +1046,9 @@ window.SEGID_CFG = { exame:'TAVI', campos:{ nome:'h-nome', id:'h-id', hospital:'
     ov = document.createElement('div'); ov.className='segid-ov';
     ov.innerHTML =
       '<div class="segid-modal">'+
-      '<div class="segid-top"><div class="ic">🔒</div><h3>Conferência de identidade <span id="segid-alvo" style="font-size:12px;color:#1558a8;background:#eaf2fd;padding:2px 8px;border-radius:999px"></span></h3></div>'+
+      '<div class="segid-top"><div class="ic">🔒</div><h3><span id="segid-tit">Conferência de identidade</span> <span id="segid-alvo" style="font-size:12px;color:#1558a8;background:#eaf2fd;padding:2px 8px;border-radius:999px"></span></h3></div>'+
       '<div class="segid-bd">'+
+        '<div id="segid-pend"></div>'+
         '<div id="segid-ban"></div>'+
         '<div class="segid-id">'+
           '<div class="r"><span>Paciente</span><b id="segid-nome">—</b></div>'+
@@ -1011,6 +1066,8 @@ window.SEGID_CFG = { exame:'TAVI', campos:{ nome:'h-nome', id:'h-id', hospital:'
       '<div class="segid-ft"><button type="button" class="segid-btn" id="segid-cancel">Cancelar</button><button type="button" class="segid-btn prim" id="segid-lib" disabled>Confirmar ID</button></div>'+
       '</div>';
     document.body.appendChild(ov);
+    // 0.12.41, 15ª rodada (janela única ao exportar): blocos das pendências (COMMON:saida, crPendExport) acima da identificação
+    try { var stp = document.createElement('style'); stp.textContent = '.segid-pb{border:1px solid #ecd9a0;background:#fdf6e3;color:#5b4300;border-radius:6px;padding:8px 10px;margin:0 0 10px;font-size:12.5px;line-height:1.45}.segid-pb.grave{border-color:#e6a9a9;background:#fdecec;color:#7a1f1f}.segid-pb h4{margin:0 0 3px;font-size:13px}.segid-pb ul{margin:4px 0 0 18px;padding:0;max-height:130px;overflow:auto}.segid-pb .segid-pa{margin-top:7px;padding:3px 10px;font-size:12px}.segid-ov.so-pend .segid-id,.segid-ov.so-pend #segid-brancos,.segid-ov.so-pend .segid-hint,.segid-ov.so-pend .segid-ask,.segid-ov.so-pend #segid-st,.segid-ov.so-pend #segid-chkwrap,.segid-ov.so-pend #segid-ban{display:none!important}.segid-btn.amb{background:#c9861a!important;border-color:#c9861a!important;color:#fff!important}'; document.head.appendChild(stp); } catch (e) {}
     mNome=el('segid-nome'); mId=el('segid-id'); mHosp=el('segid-hosp'); mData=el('segid-data'); mAlvo=el('segid-alvo');
     inSexo=el('segid-sexo'); inIdade=el('segid-idade'); stTxt=el('segid-st'); banWrap=el('segid-ban');
     chkWrap=el('segid-chkwrap'); chk=el('segid-chk'); btnLib=el('segid-lib');
@@ -1051,7 +1108,24 @@ window.SEGID_CFG = { exame:'TAVI', campos:{ nome:'h-nome', id:'h-id', hospital:'
     return null;
   }
 
-  function abrirModal(alvoEl){
+  // 0.12.41, 15ª rodada: pendências da exportação (achados não gerados/desatualizados, lacunas) na mesma janela
+  var pendAtual = null, pendAceita = null, soPend = false;
+  function pegaPend(){ try{ return typeof window.crPendExport==='function' ? window.crPendExport() : null; }catch(e){ return null; } }
+  function renderPend(P, rot){
+    var w = el('segid-pend'); pendAtual = P || null; w.innerHTML = '';
+    el('segid-tit').textContent = soPend ? 'Antes de exportar' : 'Conferência de identidade';
+    btnLib.textContent = pendAtual ? ((rot || 'Exportar').replace(/^[^A-Za-zÀ-ú]+/, '') + ' assim mesmo') : 'Confirmar ID'; btnLib.classList.toggle('amb', !!pendAtual);
+    if(!pendAtual) return;
+    pendAtual.blocos.forEach(function(b, i){
+      var d = document.createElement('div'); d.className = 'segid-pb' + (b.grave ? ' grave' : ''); d.setAttribute('data-tipo', b.tipo);
+      var it = (b.itens || []).slice(0, 6).map(function(t){ return '<li>'+esc(t)+'</li>'; }).join('') + ((b.itens || []).length > 6 ? '<li>… e mais '+((b.itens || []).length - 6)+'</li>' : '');
+      d.innerHTML = '<h4>⚠ '+esc(b.titulo)+'</h4>' + (b.texto ? '<div>'+esc(b.texto)+'</div>' : '') + (it ? '<ul>'+it+'</ul>' : '') + (b.acao ? '<button type="button" class="segid-btn segid-pa" data-i="'+i+'">'+esc(b.acao.rotulo)+'</button>' : '');
+      w.appendChild(d);
+    });
+    Array.prototype.forEach.call(w.querySelectorAll('.segid-pa'), function(bt){ bt.addEventListener('click', function(){ var b = pendAtual && pendAtual.blocos[+bt.getAttribute('data-i')]; el('segid-cancel').click(); try{ if(b && b.acao) b.acao.fn(); }catch(e){} }); });
+  }
+  function abrirModal(alvoEl, so, P){
+    soPend = !!so; ov.classList.toggle('so-pend', soPend);
     pendingEl = alvoEl;
     mAlvo.textContent = alvoEl.getAttribute('data-segid-nome') || alvoEl.textContent.trim();
     mNome.textContent = v('nome')||'em branco'; mId.textContent = v('id')||'em branco'; mHosp.textContent = hospitalExibicao()||'em branco'; mData.textContent = v('data')||'em branco (usa a data de hoje no nome do arquivo)';
@@ -1067,8 +1141,9 @@ window.SEGID_CFG = { exame:'TAVI', campos:{ nome:'h-nome', id:'h-id', hospital:'
       el('segid-chktxt').textContent = 'Confirmo que conferi e os dados pertencem a este paciente.'; }
     else { banWrap.innerHTML=''; chkWrap.style.display='none'; }
     stTxt.textContent=''; stTxt.className='segid-st'; btnLib.disabled=true;
+    renderPend(P, alvoEl.getAttribute('data-segid-nome') || alvoEl.textContent.trim());
     valida();
-    var foco = !inIdade.disabled ? inIdade : !inSexo.disabled ? inSexo : !btnLib.disabled ? btnLib : (chkWrap.style.display!=='none' ? chk : el('segid-cancel'));
+    var foco = soPend ? el('segid-cancel') : !inIdade.disabled ? inIdade : !inSexo.disabled ? inSexo : !btnLib.disabled ? btnLib : (chkWrap.style.display!=='none' ? chk : el('segid-cancel'));
     CRModal.abrir(ov, { classe:'open', foco:foco, origem:(alvoEl && alvoEl.isConnected ? alvoEl : null), aoEsc:function(){ el('segid-cancel').click(); } });   // foco inicial + Tab preso + Esc + devolve o foco ao botão de origem
   }
   function valida(){
@@ -1087,12 +1162,15 @@ window.SEGID_CFG = { exame:'TAVI', campos:{ nome:'h-nome', id:'h-id', hospital:'
     else if(sexoOk&&idadeOk){ stTxt.className='segid-st bad'; stTxt.textContent=avisoVazio+(sexoVazio&&idadeVazia?'':' O outro campo confere.'); }
     else { stTxt.className='segid-st'; stTxt.textContent=avisoVazio; }
     var carryOk = !carry || !carry.bloqueia || chk.checked;
-    btnLib.disabled = !(sexoOk && idadeOk && carryOk);
+    btnLib.disabled = soPend ? false : !(sexoOk && idadeOk && carryOk);
   }
   function liberar(){
+    if(pendAtual){ pendAceita = pendAtual.sig; try{ if(window.crPendAceita) window.crPendAceita(pendAtual); }catch(e){} }   // "assim mesmo": não pergunta de novo enquanto nada mudar
+    if(!soPend){
     confirmedSig = sig();
     try{ document.dispatchEvent(new CustomEvent('cr-segid-confirmado')); }catch(e){}   // 0.2.0: tira a marca "a revisar" da identificação
     try{ sessionStorage.setItem(LAST_KEY, JSON.stringify({nome:v('nome'),id:v('id'),idade:v('idade'),sexo:v('sexo'),peso:v('peso'),altura:v('altura')})); }catch(e){}
+    }
     CRModal.fechar(ov);
     var alvo = pendingEl; pendingEl=null; pendingCancel=null;
     if(alvo){ allowOnce = alvo; alvo.click(); }
@@ -1101,9 +1179,10 @@ window.SEGID_CFG = { exame:'TAVI', campos:{ nome:'h-nome', id:'h-id', hospital:'
   function gate(ev){
     var alvo = ev.currentTarget;
     if(allowOnce===alvo){ allowOnce=null; return; }
-    if(confirmedSig!==null && confirmedSig===sig()) return;
+    var P = pegaPend(), idOk = confirmedSig!==null && confirmedSig===sig();
+    if(idOk && (!P || P.sig===pendAceita)) return;
     ev.preventDefault(); ev.stopImmediatePropagation();
-    abrirModal(alvo);
+    abrirModal(alvo, idOk, P && P.sig!==pendAceita ? P : null);
   }
   function liga(){
     (CFG.exportar||[]).forEach(function(sel){
@@ -1125,7 +1204,7 @@ window.SEGID_CFG = { exame:'TAVI', campos:{ nome:'h-nome', id:'h-id', hospital:'
         if(confirmedSig!==null && confirmedSig===sig()){ resolve(true); return; }
         var falso = { getAttribute:function(){ return rotulo||'Novo laudo'; }, textContent:rotulo||'', click:function(){ resolve(true); } };
         pendingCancel = function(){ resolve(false); };
-        abrirModal(falso);
+        abrirModal(falso, false, null);
       });
     },
     // Rascunho opt-in. opts = { chave (localStorage), aplicar(dados) (restaura o formulário), aoAtivar()
@@ -1438,7 +1517,12 @@ function abrirModalDesatualizado(ignoram){
 function fecharModalDesatualizado(){ CRModal.fechar(document.getElementById('modal-laudo-desatualizado')); }
 
 // --- lacunas de preenchimento (H3): ___, XX, xxx (UA), _ sozinho (ex.: "_ mm", "_%", "_/_ mmHg") ---
-var LACUNA_RE = /_{2,}|(^|[\s(=\/>])_(?=$|[\s)%\/.,;:])|\bX{2,}\b|\bxxx\b|leve\/moderada\/grave|[Ss]ubendocárd\w*\s*\/\s*transmural/;
+// 0.12.40 (itens 190 e 206-14): REGRA ÚNICA para completos e lights (a mesma expressão está no COMMON:light — mudar nos dois): qualquer colchete com
+// barra "[a/b]" e alternativas de grau ou de estado sem colchete ("moderada/grave", "pérvio/ocluído", "fusiforme/sacular", "biológica/mecânica").
+// Barras de unidade e de medida ("mL/m²", "máximo/médio", "E/e′", "e/ou", datas) não contam.
+var LACUNA_GRAU = '(?:mínim[ao]s?|leves?|discret[ao]s?|moderad[ao]s?|graves?|importantes?|acentuad[ao]s?|muito grave)';
+var LACUNA_RE = new RegExp('_{2,}|(^|[\\s(=\\/>])_(?=$|[\\s)%\\/.,;:])|\\bX{2,}\\b|\\bxxx\\b|\\[[^\\]\\n]*\\/[^\\]\\n]*\\]|[Ss]ubendocárd\\w*\\s*\\/\\s*transmural' +
+  '|(?:^|[\\s(])' + LACUNA_GRAU + '(?:-' + LACUNA_GRAU + ')?\\/' + LACUNA_GRAU + '|[Pp]érvi[ao]\\/(?:oclu|parcialmente)|fusiforme\\/sacular|biológica\\/mecânica|baixa\\/intermediária|Grau 1\\/2');
 var lacunasAceitas = null;   // assinatura das lacunas já aceitas em "Exportar mesmo assim" (não pergunta de novo enquanto forem as mesmas)
 function achaLacunas(texto){   // linhas do texto com lacuna por preencher (a linha "Arquivo:" fica de fora); cada linha leva o nome da SEÇÃO onde está
   var out = [], secao = '';
@@ -1460,13 +1544,44 @@ function modalLacunas(){
     '<button type="button" class="btn secondary" id="btn-lacunas-seguir">Exportar mesmo assim</button></div></div>';
   document.body.appendChild(m); return m;
 }
+/* 0.12.41, 15ª rodada (itens 178 e 194; Murilo 24/12, mockup da janela única): as pendências da exportação — achados nunca gerados, achados ou
+   Conclusão desatualizados e lacunas — aparecem JUNTAS na janela da conferência de identidade (COMMON:SEGID), em vez de uma janela depois da outra.
+   Cada exame informa o estado do ⟳ Gerar por window.crDesatInfo() → null | { nunca|desat: true, motivo, itens: [...], gerar: fn }.
+   Respondido "assim mesmo", não pergunta de novo enquanto nada mudar no laudo. */
+var crMudancas = 0;
+try { ['input', 'change'].forEach(function(ev){ document.addEventListener(ev, function(e){ if (e.target && e.target.closest && e.target.closest('.segid-ov')) return; crMudancas++; }, true); }); } catch (e) {}
+function crTextoSaidaAtual(){
+  try { if (typeof window.crTextoFinal === 'function') return window.crTextoFinal(); } catch (e) {}
+  var e = document.getElementById('finalText') || document.getElementById('final-text') || document.getElementById('texto-final') || document.getElementById('laudo-final');
+  return e ? e.value : '';
+}
+function crIrLacuna(){
+  var e = document.getElementById('finalText') || document.getElementById('final-text') || document.getElementById('texto-final') || document.getElementById('laudo-final'); if (!e) return;
+  try { e.scrollIntoView({ behavior: 'smooth', block: 'center' }); var m = LACUNA_RE.exec(e.value); if (m && e.setSelectionRange){ e.focus(); e.setSelectionRange(m.index, m.index + m[0].length); } } catch (x) {}
+}
+function crPendExport(){
+  var B = [], d = null; try { d = typeof window.crDesatInfo === 'function' ? window.crDesatInfo() : null; } catch (e) {}
+  if (d && d.nunca) B.push({ tipo: 'nunca', grave: true, titulo: 'Os achados ainda não foram gerados', texto: 'O texto do laudo ainda não reflete o que foi preenchido:', itens: d.itens || [], est: crMudancas,
+    acao: d.gerar ? { rotulo: '⟳ Gerar agora (achados e Conclusão)', fn: d.gerar } : null });
+  else if (d && d.desat) B.push({ tipo: 'desat', titulo: 'Achados ou Conclusão desatualizados', texto: (d.motivo || 'Algo mudou depois da última geração') + '.', itens: d.itens || [], est: crMudancas,
+    acao: d.gerar ? { rotulo: '⟳ Gerar de novo', fn: d.gerar } : null });
+  var L = []; try { L = achaLacunas(crTextoSaidaAtual()); } catch (e) {}
+  var sg = L.join('\n');
+  if (L.length && !(lacunasAceitas !== null && lacunasAceitas === sg)) B.push({ tipo: 'lac', titulo: 'Lacunas sem preencher (' + L.length + ')', texto: 'Sairiam assim no texto, no RTF e no PDF:', sigLac: sg,
+    itens: L.map(function(t){ return t.length > 150 ? t.slice(0, 147) + '…' : t; }), acao: { rotulo: 'Ir para a primeira lacuna', fn: crIrLacuna } });
+  if (!B.length) return null;
+  return { blocos: B, sig: B.map(function(b){ return b.tipo + ':' + (b.est == null ? '' : b.est) + ':' + (b.itens || []).join('|'); }).join('§') };
+}
+function crPendAceita(P){ ((P && P.blocos) || []).forEach(function(b){ if (b.tipo === 'lac') lacunasAceitas = b.sigLac; }); }
+try { window.crPendExport = crPendExport; window.crPendAceita = crPendAceita; } catch (e) {}
+
 // Último passo do portão: se o texto final tem lacunas, lista as linhas e pergunta; sem lacunas segue na hora (síncrono).
 // getTexto: fn()→texto que vai sair; prosseguir: fn(); aoCancelar: fn() opcional.
 function confirmarLacunas(getTexto, prosseguir, aoCancelar){
   var linhas = achaLacunas(getTexto()), sig = linhas.join('\n');
   if (!linhas.length || (lacunasAceitas !== null && lacunasAceitas === sig)){ prosseguir(); return; }
   var m = modalLacunas(), lista = document.getElementById('modal-lacunas-lista');
-  document.getElementById('modal-lacunas-texto').textContent = (linhas.length === 1 ? 'Há 1 linha com lacuna' : 'Há ' + linhas.length + ' linhas com lacuna') + ' (___, XX, xxx UA, _ mm, leve/moderada/grave) ainda sem preencher — ela sairia assim no texto, no RTF e no PDF:';
+  document.getElementById('modal-lacunas-texto').textContent = (linhas.length === 1 ? 'Há 1 linha com lacuna' : 'Há ' + linhas.length + ' linhas com lacuna') + ' (___, XX, _ mm, [opção/opção], leve/moderada/grave) ainda sem preencher — ela sairia assim no texto, no RTF e no PDF:';
   lista.innerHTML = '';
   linhas.slice(0, 8).forEach(function(t){ var li = document.createElement('li'); li.textContent = t.length > 150 ? t.slice(0, 147) + '…' : t; lista.appendChild(li); });
   if (linhas.length > 8){ var mais = document.createElement('li'); mais.textContent = '… e mais ' + (linhas.length - 8) + ' linha(s).'; lista.appendChild(mais); }
@@ -1502,15 +1617,27 @@ async function fluxoNovoLaudo(op){
 // Uma frase "está presente" em um texto se alguma LINHA, normalizada (normLinha: espaços/pontuação final/caixa), for igual à frase normalizada.
 function frasePresente(texto, frase){
   var alvo = normLinha(frase); if (!alvo) return false;
-  return String(texto == null ? '' : texto).split('\n').some(function(l){ return normLinha(l) === alvo; });
+  // 0.12.41, 14ª rodada (item 182): também quando a frase é uma das sentenças de uma linha ("Volumes e espessuras normais. Função… preservadas.")
+  return String(texto == null ? '' : texto).split('\n').some(function(l){ return normLinha(l) === alvo || l.split(/(?<=[.!?])\s+/).some(function(x){ return normLinha(x) === alvo; }); });
 }
 // 0.12.27 (itens 122 e 123, Murilo 18/12): na saída (texto final, RTF, Copy&Paste e PDF) a frase não começa com "com" — o sujeito é o título da
 // estrutura, a frase começa com maiúscula ("…anel mitral. Regurgitação leve.") — e não há vírgula antes de "com" ("Volumes normais com disfunção…").
 // Também tira palavra repetida em sequência (item 129). Os campos da tela não mudam: os menus, Templates e regras continuam lendo as frases como estão.
+// 0.12.41 (item 206-17; planilha "Vírgulas antes de com", Murilo 23/12): a vírgula antes de "com" sai onde é dispensável e fica nestes trechos.
+var CR_VIRG_FICA = new RegExp([
+  'oclusão total no segmento [^,.\\n]*, com recanalização', '\\(lusória\\), com trajeto', 'curso normais, com placas',
+  'defeito de coaptação das cúspides, com regurgitação importante', 'bertura excêntrica, funcionalmente bicúspide, com fusão', ', com rafe',
+  '\\(mista\\), com espessamento', '\\(septal pouch\\), com largura', ', com morfologia septal convexa',
+  'ipertrofia [^,.\\n]*, com espessura máxima', '\\(≥ 15% da massa do ventrículo esquerdo\\), com achados',
+  'bicúspide, com abertura reduzida e provável estenose',
+  'contato septal, com fluxo turbulento', 'em relação ao anel, com risco aumentado'
+].join('|'), 'g');
 function crEstiloFrase(t){
   return String(t == null ? '' : t)
     .replace(/(^|[.!?][ \t]+)com[ \t]+(\S)/gm, function(m, a, c){ return a + c.toUpperCase(); })
+    .replace(CR_VIRG_FICA, function(m){ return m.replace(/,([ \t]+)com\b/g, ',\u0001com'); })   // 0.12.41 (item 206-17): vírgulas que ficam (lista aprovada pelo Murilo em 23/12)
     .replace(/,[ \t]+com\b/g, ' com')
+    .replace(/,\u0001com/g, ', com')
     .replace(/(^|[^\p{L}\d])(\p{L}{2,})[ \t]+\2(?![\p{L}\d])/gimu, '$1$2');   // 0.12.27 (item 129): palavra repetida em sequência ("deste deste", "ao ao"); números não
 }
 function crEstiloTexto(t){ return crEstiloFrase(t); }
@@ -2111,7 +2238,7 @@ function motorImporta(obj, cvAntigo){
     if (!inp || inp.dataset.crLista || !inp.getAttribute('list')) return;
     inp.dataset.crLista = inp.getAttribute('list'); inp.removeAttribute('list');
     inp.setAttribute('role', 'combobox'); inp.setAttribute('aria-autocomplete', 'list'); inp.setAttribute('aria-expanded', 'false');
-    inp.addEventListener('focus', function(){ setTimeout(function(){ if (document.activeElement === inp) abreLista(inp, false); }, 0); });
+    // 0.12.40 (item 194): a lista não abre só por receber o foco (Tab); abre com clique/toque, ao digitar ou com a seta para baixo
     inp.addEventListener('mousedown', function(){ if (atual === inp) fechaLista(); else setTimeout(function(){ abreLista(inp, false); }, 0); });
     inp.addEventListener('input', function(e){ if (!e.isTrusted) return; var tl = inp.value.trim().toLowerCase(); if (tl && opcoesDe(inp).some(function(o){ return o.toLowerCase() === tl; })){ fechaLista(); return; } abreLista(inp, true); });   // texto idêntico a uma opção = escolhido: fecha
     inp.addEventListener('keydown', function(e){
@@ -2765,7 +2892,9 @@ var SESSAO = (function(){
         if (ex !== exame()){
           fora++; verOutros = true; verSalvosOutros = true;
           err.push('⚠ <b>' + esc(f.name) + '</b> é um laudo de <b>' + esc(ex.toUpperCase()) + '</b> (' + esc(NOMES_EX[ex] || ex) + ') e não abre na página de ' + esc(sigla()) + '.<br>Ele foi guardado na lista do ' + esc(ex.toUpperCase()) + ': aparece em <b>Outros exames</b> abaixo e, na página do ' + esc(ex.toUpperCase()) + ', pronto para Retomar.');
-        } else { aqui++; rtfAqui.push(it.id); }
+        } else { aqui++; rtfAqui.push(it.id);
+          // 0.12.40 (item 180b): RTF salvo no light — os desenhos e as ferramentas não estão nele
+          try{ if (est.dados.flags && est.dados.flags.light && LIGHT_EX[ex]) err.push('⚠ <b>' + esc(f.name) + '</b> foi salvo no ' + esc(ex.toUpperCase()) + ' light: os desenhos e as ferramentas (bullseyes, mapas, fluxos) não vieram com ele. Confira antes de gerar de novo.'); }catch(e){} }
       } else {
         var plano = /^\s*\{\\rtf/.test(txt) ? rtfParaTexto(txt) : txt;
         var r = await receberTexto(plano, f.name, k);
@@ -2990,6 +3119,7 @@ var SESSAO = (function(){
     if (id === SID){ avisa('Este laudo já está aberto nesta aba.'); refaz(); return; }
     if (outraAba(id)){ avisa('Este laudo está aberto em outra aba: continue nela.'); refaz(); return; }
     var extra = (it.origem === 'texto' && !it.dados) ? '<br><span style="color:#8a5a00">Veio de <b>texto comum</b>: os campos são interpretados e abrem em âmbar — confira tudo.</span>' : '';
+    try{ if (it.dados && it.dados.flags && it.dados.flags.light) extra += '<br><span style="color:#8a5a00">Salvo no <b>light</b>: os desenhos e as ferramentas (bullseyes, mapas, fluxos) não vieram com ele — confira antes de gerar de novo.</span>'; }catch(e){}   // 0.12.40 (item 180b)
     pend = { ok: 'Retomar', msg: 'Retomar o laudo de <b>' + nomeDe(it) + '</b> nesta aba?<br>O laudo aberto agora continua guardado na lista (não é apagado).' + extra, fn: function(){
       gravar(false);
       try{ sessionStorage.setItem(BASE + ':sid', id); sessionStorage.setItem(BASE + ':retomar', '1'); }catch(e){}
@@ -3171,14 +3301,25 @@ var SESSAO = (function(){
     setTimeout(function(){ if (ok) return; window.removeEventListener('message', ouve); try{ w.close(); }catch(e){}
       alert('Versão light não encontrada nesta pasta. O laudo continua aqui; salve o RTF para abrir no ' + E + ' light.'); }, 4000);
   }
+  var FER_INI = null;   // 0.12.40 (item 180): valores com que as ferramentas abrem (ex.: aliasing 40 cm/s) — não contam como "preenchida"
+  function ferIni(){ var o = {}; try{ [].forEach.call(document.querySelectorAll('.cr-tb[data-cartao]'), function(b){ var c = document.getElementById(b.dataset.cartao); if (c) [].forEach.call(c.querySelectorAll('input[type=number],input[type=text]'), function(i){ if (i.id && !(i.id in o)) o[i.id] = i.value; }); }); }catch(e){} return o; }
   function botaoVersao(){
     if (!LIGHT_EX[exame()] || document.getElementById('cr-vsw')) return;
+    if (!FER_INI && !RECEBE) setTimeout(function(){ if (!FER_INI) FER_INI = ferIni(); }, 600);
     var barra = document.querySelector('.cr-barra-topo'); if (!barra) return;
     var tit = barra.querySelector('.gr-ct'), w = document.createElement('span'); w.className = 'vsw'; w.id = 'cr-vsw';
-    w.innerHTML = '<span class="lb">Versão</span><span class="sg"><span class="c at">Completa</span><a href="#" class="l" title="Leva este laudo para o ' + exame().toUpperCase() + ' light (arquivo da mesma pasta), sem gravar no navegador. No light, as ferramentas ficam só como texto e voltam iguais se reabrir aqui.">Light ↙</a></span>';
+    w.innerHTML = '<span class="lb">Versão</span><span class="sg"><span class="c at">Completa</span><a href="#" class="l" title="Leva este laudo para o ' + exame().toUpperCase() + ' light (arquivo da mesma pasta), sem gravar no navegador. No light fica só o texto do laudo: os desenhos e as ferramentas não acompanham e não voltam.">Light ↙</a></span>';
     if (tit){ var nota = tit.querySelector('span'); tit.style.display = 'flex'; tit.style.alignItems = 'center'; if (nota){ tit.insertBefore(w, nota); nota.style.marginLeft = 'auto'; } else tit.appendChild(w); }
     else { w.style.marginLeft = 'auto'; barra.appendChild(w); }
-    w.querySelector('a').addEventListener('click', function(ev){ ev.preventDefault(); irParaLight(); });
+    w.querySelector('a').addEventListener('click', function(ev){ ev.preventDefault();
+      // 0.12.40 (item 180, Murilo 22/12): é troca, não ida e volta — com ferramenta preenchida, confirma antes; o exame pode somar linhas (CFG.avisoLight; CTC: aorta, item 202)
+      var fer = false, extra = [];
+      try{ fer = (window.__crBsAlgum || []).some(function(f){ return f(); }); }catch(e){}
+      try{ if (!fer) fer = [].some.call(document.querySelectorAll('.cr-tb[data-cartao]'), function(b){ var c = document.getElementById(b.dataset.cartao); return !!c && [].some.call(c.querySelectorAll('input[type=number],input[type=text]'), function(i){ return i.value && i.value !== (i.id && FER_INI ? (FER_INI[i.id] || '') : i.defaultValue) && !i.readOnly && !i.disabled; }); }); }catch(e){}
+      try{ if (CFG.ferramentasLight && CFG.ferramentasLight()) fer = true; }catch(e){}
+      try{ if (CFG.avisoLight) extra = CFG.avisoLight() || []; }catch(e){ extra = []; }
+      if ((fer || extra.length) && !confirm((fer ? 'No light fica só o texto do laudo. Os desenhos e as ferramentas (bullseyes, mapas, fluxos) não acompanham e não voltam se você retornar ao completo.' : 'No light fica só o texto do laudo.') + (extra.length ? '\n\n' + extra.join('\n') : '') + '\n\nContinuar?')) return;
+      irParaLight(); });
   }
   function recebeDoLight(){
     if (!RECEBE || !window.opener) return;
@@ -3186,7 +3327,7 @@ var SESSAO = (function(){
     window.addEventListener('message', function(ev){ var m = ev.data; if (feito || ev.source !== op || !m || m.cr !== 'cr-ponte' || m.t !== 'laudo' || m.ex !== exame()) return;
       feito = true;
       var ap = function(){ CFG.aplicar(m.dados, null); CFG.aoAtivar(null); gravar(false); atualiza(); try{ op.postMessage({ cr: 'cr-ponte', t: 'ok' }, '*'); }catch(e){}
-        avisa('Laudo recebido do ' + exame().toUpperCase() + ' light (modo sem rastro). Confira a identificação.'); };
+        avisa('Laudo recebido do ' + exame().toUpperCase() + ' light (modo sem rastro): os desenhos e as ferramentas não vieram com ele. Confira a identificação.'); };   // 0.12.40 (item 180b)
       if (document.readyState === 'complete') setTimeout(ap, 400); else window.addEventListener('load', function(){ setTimeout(ap, 400); }); });
     (function pronto(){ if (feito || n++ > 40) return; try{ op.postMessage({ cr: 'cr-ponte', t: 'pronto' }, '*'); }catch(e){} setTimeout(pronto, 300); })();
   }
@@ -3264,6 +3405,11 @@ var SESSAO = (function(){
   };
 })();
 try{ window.SESSAO = SESSAO; }catch(e){}   // 0.3.1: também como global (em exames cujo script é fechado numa função, os testes alcançam o motor)
+// 0.12.41, 14ª rodada (item 197, celular): em tela estreita a barra de identificação ocupa 2–3 linhas e o botão "↑ Voltar ao início" ficava por cima do
+// nome do paciente — ele sobe para cima da barra. Em tela larga nada muda.
+(function(){ function aj(){ var b = document.getElementById('btnVoltarInicioFlutuante'), bar = document.getElementById('barra-identificacao'); if (!b || !bar) return;
+    var h = bar.offsetHeight; b.style.bottom = (window.innerWidth <= 760 && h) ? (h + 6) + 'px' : ''; }
+  try { window.addEventListener('resize', aj); window.addEventListener('scroll', aj, { passive: true }); ['input', 'change'].forEach(function(ev){ document.addEventListener(ev, function(){ setTimeout(aj, 300); }); }); setTimeout(aj, 900); } catch (e) {} })();
 /* ==/COMMON:sessao== */
 
 /* ==COMMON:versao== (idêntico nos 6; H42; 0.0.1: aceita X.Y.Z; 0.10.3: versão gravada no arquivo) */
@@ -3271,7 +3417,7 @@ try{ window.SESSAO = SESSAO; }catch(e){}   // 0.3.1: também como global (em exa
 // "laudo_cac_v0.1.0.html" → "v0.1.0"; "laudo_cac_v0.1.0 (1).html" → "v0.1.0"; nomes antigos: "laudo_cac_v19.html" → "v19"; "laudo_rmc_v22_1.html" → "v22.1".
 // 0.10.3: preenchida pelo montar.js; vale mesmo que o arquivo seja renomeado (ex.: rmc.html no GitHub Pages)
 function versaoDoArquivo(){
-  var CR_VERSAO = '0.12.35';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
+  var CR_VERSAO = '0.12.41';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
   if (CR_VERSAO.indexOf('@@') < 0) return 'v' + CR_VERSAO;
   try {
     var nome = (document.location.pathname || '').split('/').pop() || '';
@@ -3481,7 +3627,7 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ fc:'tec-fc', id2:null, kv:'tec-
             var cab = '';
             if (l.sec && l.sec !== ult){ cab = '<tr class="cr-conf-sec"><td colspan="5">' + esc(l.sec) + '<button type="button" class="cr-conf-tog" data-sec="' + esc(l.sec) + '">marcar/desmarcar</button></td></tr>'; }
             ult = l.sec || ult;
-            var marcado = l.fixa || o.marcarTudo || !l.igual, trava = o.bloquear || l.fixa;
+            var marcado = l.fixa || o.marcarTudo || (!l.igual && !l.fora), trava = o.bloquear || l.fixa;   // 0.12.40 (item 193): linha "fora do limite" vem desmarcada
             return cab + '<tr><td><input type="checkbox" class="cr-conf-chk" data-i="' + i + '" data-sec="' + esc(l.sec || '') + '"' + (marcado && !o.bloquear ? ' checked' : '') + (trava ? ' disabled' : '') + ' aria-label="Aplicar ' + esc(l.rot) + '"></td>' +
               '<td>' + esc(l.rot) + '</td><td class="v">' + esc(l.mostra != null ? l.mostra : l.val) + (l.q ? '<div class="cr-conf-q">' + esc(l.q) + '</div>' : '') + '</td>' +
               '<td class="old">' + (l.atual ? esc(l.atual) : '<span class="cr-conf-vazio">vazio</span>') + '</td><td>' +
@@ -3840,8 +3986,12 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ fc:'tec-fc', id2:null, kv:'tec-
     if (conflito) ban.push({ tipo: 'err', txt: 'O DICOM é de OUTRO paciente: ID ' + r.pid + ' (laudo aberto: ID ' + idAtual + '). ' +
       (medidor ? 'O escore NÃO será aplicado a este laudo. Para laudar esse paciente, use "Novo laudo" e meça de novo.'
                : 'Ao trocar, o laudo atual é encerrado pelo caminho do "Novo laudo" (salvar, rascunho, conferência) e a tela recomeça em branco com os dados deste DICOM.') });
+    if (!conflito && r.pid && idAtual){   // 0.12.40 (item 193): mesmo ID com sexo ou data de nascimento diferentes do laudo aberto → faixa de alerta
+      var dif = r.linhas.filter(function(l){ if (l.id !== C.sexo && l.id !== C.nasc) return false; var c = el(l.id); return !!(c && textoAtual(c) && !iguais(c, l.val)); }).map(function(l){ return l.rot.toLowerCase(); });
+      if (dif.length) ban.push({ tipo: 'err', txt: 'Mesmo ID, mas ' + dif.join(' e ') + ' do arquivo ' + (dif.length > 1 ? 'diferem' : 'difere') + ' do laudo aberto: confira se é o mesmo paciente antes de aplicar.' });
+    }
     if (r.anon) ban.push({ tipo: 'warn', txt: 'Este arquivo parece anonimizado: ID e nome não serão preenchidos.' });
-    if (r.modalidade && cfg.modalidade && r.modalidade !== cfg.modalidade && !(med && r.modalidade === 'SR'))
+    if (r.modalidade && cfg.modalidade && r.modalidade !== cfg.modalidade && !(med && r.modalidade === 'SR') && !(r.modalidade === 'SR' && cfg.modalidade === 'US'))   // 0.12.40 (item 193): o SR do próprio eco não é "exame errado" (ETE lê só a identificação)
       ban.push({ tipo: 'warn', txt: 'Este arquivo é de ' + (NOME_MOD[r.modalidade] || r.modalidade) + ', não de ' + (NOME_MOD[cfg.modalidade] || cfg.modalidade) + ': confira se escolheu o exame certo.' });
     var sub = [opts.origem || '', r.instituicao, r.modalidade ? (NOME_MOD[r.modalidade] || r.modalidade) : '', r.descricao, r.equipamento].filter(Boolean).join(' · ');
     var nota = [r.faltam.length ? 'Não informado no arquivo: ' + r.faltam.join(', ') + '.' : ''].concat(r.notas).filter(Boolean).join(' ');
@@ -4848,6 +4998,14 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ fc:'tec-fc', id2:null, kv:'tec-
     return mesaEstimate(sexo, a, Number(escore));
   }
   if (typeof window !== "undefined") window.crMesaPercentil = crMesaPercentil;
+  // 0.12.41 (item 198, TAVI): fora de 45–84 anos devolve o percentil da idade-limite com outOfRange e jovem (true = abaixo de 45) — quem chama escreve "acima de" / "abaixo de"
+  function crMesaPercentilLim(sexo, idade, escore) {
+    var t = MESA_WHITE[sexo], a = Math.round(Number(idade));
+    if (!t || !a || escore == null || escore === "" || isNaN(Number(escore))) return null;
+    var r = mesaEstimate(sexo, a, Number(escore)); if (r) r.jovem = a < t.ageMin;
+    return r;
+  }
+  if (typeof window !== "undefined") window.crMesaPercentilLim = crMesaPercentilLim;
 /* ==/COMMON:mesa== */
 
 /* ==COMMON:gerar-ct== (0.12.16 — fluxo "Gerar" das tomografias TAVI e CTC; o CAC tem a versão própria da 0.12.15, mesmas regras e mesma tela)
@@ -4971,7 +5129,7 @@ function crGerarCt(cfg){
   const box = document.getElementById('gr-box-ach');
   if (box){
     const b = document.createElement('button'); b.type = 'button'; b.className = 'gr-big'; b.id = 'gr-btn-ach'; b.textContent = '⟳ ' + (cfg.rotuloAch || 'GERAR ACHADOS A PARTIR DAS MEDIDAS');
-    b.title = 'Escreve nos achados o que as medidas e as ferramentas indicam (mesmas regras de sempre). Nada muda sozinho depois.';
+    b.title = cfg.dicaAch || 'Escreve nos achados o que as medidas e as ferramentas indicam (mesmas regras de sempre). Nada muda sozinho depois.';
     const bar = document.createElement('div'); bar.className = 'gr-bar'; bar.id = 'gr-bar-ach'; bar.textContent = '⚠ ' + (cfg.barAch || 'Medidas ou ferramentas mudaram e ainda não estão nos achados — gere de novo.');
     const inf = document.createElement('span'); inf.className = 'gr-info'; inf.id = 'gr-info-ach';
     const ref = box.querySelector('.lc-sub-at');
@@ -5006,10 +5164,8 @@ function crGerarCt(cfg){
     GRC.lib = true; setTimeout(() => { GRC.lib = false; if (antes) GRC.conclUltimo = grcVal(cfg.conclId); grcUI(); }, 0);
   }, true);
   // D5: Copy&Paste / PDF com algo desatualizado → aviso leve (não bloqueia)
-  document.addEventListener('click', e => {
-    const b = e.target.closest && e.target.closest('#btnCopiar,#btnPdf,#btnPDF'); if (!b || !grcDesatualizado()) return;
-    if (!confirm('Há achados ou Conclusão desatualizados (medidas, diagrama ou ferramentas mudaram depois da última geração).\n\nOK = continuar assim · Cancelar = voltar para gerar de novo')){ e.preventDefault(); e.stopImmediatePropagation(); }
-  }, true);
+  // 0.12.41, 15ª rodada: o aviso entra na janela única da exportação (COMMON:saida / COMMON:SEGID)
+  window.crDesatInfo = () => grcDesatualizado() ? { desat: true, motivo: 'Medidas, diagrama ou ferramentas mudaram depois da última geração', gerar: () => { const g = document.getElementById('gr-btn-con'); if (g) g.click(); } } : null;
   ['input', 'change', 'click'].forEach(ev => document.addEventListener(ev, grcAgenda));
   if (!GRC.importado) grcPadrao(); else grcUI();
 }
@@ -5018,59 +5174,81 @@ function crGerarCt(cfg){
 
 
 /* ---- limiares (propostas — configuráveis) ---- */
-const LIM = { ostioAlto:10, ostioLimit:12, acessoRuim:5.5, acessoLimit:6.0, vtcBaixo:4, vtcLimit:6, vtstjBaixo:2, vtsBaixo:2, excentr:0.25, cacGraveM:2000, cacGraveF:1200 };
+const LIM = { ostioAlto:10, ostioLimit:12,   /* 0.12.41 (planilha de decisões, Murilo 23/12: "menor que 12 mm como limítrofe"): < 10 baixo · 10 a < 12 limítrofe · ≥ 12 seguro (selo, alerta e frase pela mesma regra) */  acessoRuim:5.5, acessoLimit:6.0, vtcBaixo:4, vtcLimit:6, vtstjBaixo:2, vtsBaixo:2, excentr:0.25, cacGraveM:2000, cacGraveF:1200 };
 
 /* ---- dicionários (a partir do modelo HCPA anexado) ---- */
 const DICT = {
-  indicacao: ['Estenose aórtica grave. Avaliação para implante de TAVI.','Disfunção de bioprótese aórtica. Avaliação para implante valve-in-valve.','Estenose aórtica em prótese valvar transcateter (valve-in-valve). Avaliação de calibre efetivo.'],
-  valvula: ['Válvula aórtica tricúspide com redução da abertura e calcificada (escore de cálcio da válvula de xxx UA).','Anel aórtico e Seios de Valsalva simétricos.','Via de saída elíptica com calcificação leve/moderada na região subvalvar septal.','Calcificação leve na via de saída e trígono fibroso.'],
+  indicacao: ['Estenose aórtica importante. Avaliação para implante de TAVI.','Disfunção de bioprótese aórtica. Avaliação para implante valve-in-valve.','Estenose aórtica em prótese valvar transcateter (valve-in-valve). Avaliação de calibre efetivo.'],
+  // 0.12.37 (item 171, dicionário v2): via de saída e septo membranoso como frases (com lembrete); lacunas "__"
+  valvula: ['Válvula aórtica tricúspide com redução da abertura e calcificada (escore de cálcio da válvula de __ UA).','Válvula aórtica bicúspide com redução da abertura e calcificada (escore de cálcio da válvula de __ UA).','Anel aórtico e seios de Valsalva simétricos.',
+    'Sem calcificação significativa na via de saída.','Calcificação leve na via de saída.','Calcificação moderada na via de saída.','Calcificação importante na via de saída.','Calcificação importante na via de saída e trígono fibroso.','Calcificação __ na região subvalvar septal.','Via de saída elíptica.',
+    'Septo membranoso com comprimento de __ mm.',
+    'Óstio da coronária esquerda com implantação baixa (__ mm do plano do anel).','Óstio da coronária direita com implantação baixa (__ mm do plano do anel).'],
   protese: ['Prótese biológica com óstios coronarianos abaixo dos pilares.','Prótese biológica com redução da abertura e espessamento das lacínias com material de densidade baixa, sugestiva de material trombótico (90-120 HU).','Artérias coronárias com óstios entre a malha da prótese com enchimento preservado e sem lesões significativas nas porções proximais.'],
   aorta: [
-    'Aorta ascendente levemente dilatada e calibre normal nos demais segmentos.',
-    'Aneurisma sacular/fusiforme na aorta com diâmetro de xx e comprimento de xx.',
-    'Placa aterotrombótica no segmento__.',
-    'Dissecção da aorta com origem em __ e falsa luz até ___.',
-    'Aorta com calibre normal e aterosclerose moderada com calcificações difusamente distribuídas.',
-    'Aorta com calibre usual e ateromatose difusa com calcificações moderadas no arco e no segmento infrarenal.',
-    'Placas calcificadas com redução do calibre na aorta infra-renal.',
+    'Aorta com calibre usual.',
+    'Aorta com calibre usual e ateromatose difusa.',
+    'Aorta com calibre usual e calcificações difusas.',
+    'Aorta com calibre usual e ateromatose moderada com calcificações difusas.',
+    'Aorta ascendente levemente dilatada; demais segmentos com calibre usual.',
+    'Placas calcificadas com redução do calibre na aorta infrarrenal.',
+    'Aneurisma sacular/fusiforme na aorta com diâmetro de __ e comprimento de __.',
+    'Placa aterotrombótica no segmento __.',
+    'Dissecção da aorta com origem em __ e falsa luz até __.',
     'Vasos supra-aórticos com conformação e calibre usuais.',
-    'Artérias viscerais sem lesões significativas nos seus segmentos proximais.',
-    'Artéria renal esquerda com estenose ostial (70%). Tronco celíaco e artérias mesentéricas sem estenoses proximais significativas.',
-    'Artéria renal esquerda com estenose ostial moderada.',
+    'Vasos supra-aórticos com conformação usual, ateromatose moderada e estenose leve (__ mm) no óstio da subclávia esquerda.',
+    'Artérias viscerais com calibre preservado nos segmentos proximais.',
+    'Artéria renal __ com estenose ostial __.',
+    'Tronco celíaco e artérias mesentéricas sem estenoses proximais significativas.',
+    'Artérias ilíacas e femorais com calibre usual e calcificações __.',
+    'Calcificações principalmente junto à bifurcação da aorta.',
     'Tortuosidade proeminente nos segmentos ilíacos.',
-    'Artérias ilíacas e femorais com calibre usual e calcificações moderadas, principalmente junto à bifurcação da aorta.',
-    'Artérias ilíacas e femorais com tortuosidade moderada, calibre usual e calcificações moderadas, principalmente junto à bifurcação da aorta.',
-    'Bifurcação das artérias femorais comuns no terço superior/inferior da cabeça do fêmur.',
-    'Artéria ilíaca comum esquerda com tortuosidade proeminente e calcificações circunferenciais na femoral esquerda.',
+    'Calcificação circunferencial na femoral comum __.',
+    'Bifurcação das artérias femorais comuns no terço __ da cabeça do fêmur.',
+    'Demais segmentos arteriais pélvicos com calibre usual e calcificações leves.'],
+  cor_geral: ['Artérias coronárias com origem usual.','Artérias coronárias com origem usual e calcificações __, sem estenoses significativas nos segmentos proximais.','Artérias coronárias calcificadas com possíveis estenoses significativas nos segmentos proximais.','Avaliação luminal das artérias coronárias limitada por artefatos.','Avaliação luminal das artérias coronárias limitada por artefatos de calcificação e movimento.','Avaliação luminal das artérias coronárias limitada por artefatos de calcificação e movimento, com possíveis estenoses significativas nos segmentos proximais.'],
+  cor_tce: ['com origem no seio de Valsalva esquerdo, ramifica-se na artéria descendente anterior esquerda e na artéria circunflexa. Não há evidência de placa ou de estenose.','Placas calcificadas sem estenose luminal significativa.'],
+  cor_da: ['com trajeto epicárdico usual. Não há evidência de placa aterosclerótica ou de estenose.','Segmento proximal sem estenoses significativas.','Segmento médio sem estenoses significativas.','Segmento distal sem estenoses significativas.','Ramo diagonal sem estenoses significativas.','Ramos diagonais sem estenoses significativas.','calcificada com possíveis estenoses significativas no segmento proximal.'],
+  cor_cx: ['com trajeto epicárdico usual, sem placas ateroscleróticas ou estenoses significativas.','Segmento proximal sem estenoses significativas.','Segmento distal sem estenoses significativas.','Ramo marginal sem estenoses significativas.','Ramos marginais sem estenoses significativas.'],
+  cor_cd: ['com origem e curso usuais. Não há evidência de placa aterosclerótica ou de estenose.','Segmento proximal sem estenoses significativas.','Segmento médio sem estenoses significativas.','Segmento distal sem estenoses significativas.','Ramo descendente posterior sem estenoses significativas.','Ramo ventricular posterior sem estenoses significativas.','com origem anômala no seio de Valsalva esquerdo, óstio independente em posição anterior ao óstio esquerdo, curso inicial intramural e formato em fenda com estenose moderada. Calcificações nos segmentos proximal e médio com prováveis estenoses moderadas.'],
+  coracao: ['Câmaras cardíacas com conformação usual.','Ventrículo esquerdo de dimensões normais e hipertrófico.','Dilatação atrial esquerda.','Câmaras cardíacas esquerdas dilatadas.','Câmaras cardíacas direitas dilatadas.','Calcificação __ do anel mitral.','Calcificação importante do anel mitral e folhetos, envolvendo a janela mitro-aórtica.','Cabos de marcapasso em câmaras direitas.'],
+  outros: [],
+  tec: ['Estudo comparado com o exame anterior de _: _.'],   // 0.12.35 (item 150a)
+  concl: ['Válvula aórtica tricúspide com redução da abertura e calcificada.','Válvula aórtica bicúspide com redução da abertura e calcificada.','Calcificação subvalvar aórtica moderada.','Calcificação subvalvar aórtica importante.','Implantação baixa do óstio da coronária esquerda.',
+    'Artérias coronárias com origem usual, sem lesões ateroscleróticas significativas.','Artérias coronárias com origem usual, sem estenoses significativas nos segmentos proximais (avaliação luminal limitada por artefatos).',
+    'Avaliação luminal das artérias coronárias limitada por artefatos de calcificação e movimento.','Artéria descendente anterior esquerda calcificada com possíveis estenoses significativas no segmento proximal.',
+    'Artéria coronária direita com origem anômala no seio de Valsalva esquerdo, curso inicial intramural.',
+    'Aorta com calibre usual.','Aorta com calibre usual e ateromatose difusa.','Aorta com calibre usual e calcificações difusas.','Eixo arterial aorto-ilíaco com ateromatose moderada e calibre reduzido.',
+    'Calcificação mitral importante.','Ventrículo esquerdo hipertrófico.','Dilatação atrial esquerda.','Cabos de marcapasso em câmaras direitas.',
+    'Prótese valvar aórtica autoexpansível normoposicionada em prótese biológica prévia, com diâmetro efetivo reduzido.','Não foram identificados trombos ostensivos na prótese.',
+    'Medidas específicas dos calibres dos vasos acima e nas imagens disponíveis no PACS.']
+};
+/* 0.12.37 (item 171, dicionário v2): frases que saíram do menu — continuam reconhecidas (rascunho/RTF antigo, "frase conhecida" da Conclusão) */
+const LEGADO = {
+  valvula: ['Válvula aórtica tricúspide com redução da abertura e calcificada (escore de cálcio da válvula de xxx UA).','Anel aórtico e Seios de Valsalva simétricos.','Via de saída elíptica com calcificação leve/moderada na região subvalvar septal.','Calcificação leve na via de saída e trígono fibroso.'],
+  aorta: ['Aorta ascendente levemente dilatada e calibre normal nos demais segmentos.','Aneurisma sacular/fusiforme na aorta com diâmetro de xx e comprimento de xx.','Placa aterotrombótica no segmento__.','Dissecção da aorta com origem em __ e falsa luz até ___.',
+    'Aorta com calibre normal e aterosclerose moderada com calcificações difusamente distribuídas.','Aorta com calibre usual e ateromatose difusa com calcificações moderadas no arco e no segmento infrarrenal.',
+    'Artérias viscerais sem lesões significativas nos seus segmentos proximais.','Artéria renal esquerda com estenose ostial (70%). Tronco celíaco e artérias mesentéricas sem estenoses proximais significativas.','Artéria renal esquerda com estenose ostial moderada.',
+    'Artérias ilíacas e femorais com calibre usual e calcificações moderadas, principalmente junto à bifurcação da aorta.','Artérias ilíacas e femorais com tortuosidade moderada, calibre usual e calcificações moderadas, principalmente junto à bifurcação da aorta.',
+    'Bifurcação das artérias femorais comuns no terço superior/inferior da cabeça do fêmur.','Artéria ilíaca comum esquerda com tortuosidade proeminente e calcificações circunferenciais na femoral esquerda.',
     'Artéria ilíaca direita com calcificações moderadas. Femoral direita com calcificação circunferencial e leve redução do calibre.',
     'Artéria ilíaca comum direita com calibre limítrofe e calcificação circunferencial. Calcificação moderada nos demais segmentos arteriais distais, incluindo a femoral comum.',
     'Calcificações nas artérias ilíacas comuns e nas artérias femorais. Tortuosidade significativa da ilíaca externa direita, com menor calibre de 05 mm, sem calcificações significativas neste segmento.',
     'Artéria ilíaca externa esquerda com estenose leve (calibre mínimo: 4,8 mm), demais segmentos arteriais da pelve com calibre normal e aterosclerose leve.',
-    'Calibre normal nos demais segmentos arteriais com calcificação leve.',
-    'Demais segmentos arteriais pélvicos com calibre limítrofe e calcificações leves sem tortuosidades significativas.',
-     'Aorta com calibre usual e ateromatose difusa.',
-     'Vasos supra-aórticos com conformação usual, ateromatose moderada e estenose leve (x,x mm) no óstio da subclávia esquerda.',
-     'Artérias viscerais com calibre preservado nos segmentos proximais.'],
-  cor_geral: ['Artérias coronárias com origem usual.','Artérias coronárias com origem usual e calcificações moderadas. Não foram identificadas estenoses significativas nos segmentos proximais visualizados das artérias coronárias.','Artérias coronárias calcificadas sem estenoses significativas nos segmentos proximais.','Artérias coronárias calcificadas com possíveis estenoses significativas nos segmentos proximais.','Avaliação luminal das artérias coronárias limitada por artefatos.','Avaliação luminal das artérias coronárias limitada por artefatos de calcificação e movimento.'],
-  cor_tce: ['com origem no seio de Valsalva esquerdo, ramifica-se na artéria descendente anterior esquerda e na artéria circunflexa. Não há evidência de placa ou de estenose.','Placas calcificadas sem estenose luminal significativa.'],
-  cor_da: ['com trajeto epicárdico usual. Não há evidência de placa aterosclerótica ou de estenose.','Segmento proximal sem lesões significativas.','Segmento médio sem lesões significativas.','Segmento distal sem lesões significativas.','Ramo diagonal sem lesões obstrutivas.','Ramos diagonais sem lesões obstrutivas.','Primeiro ramo diagonal sem estenose significativa.','Segundo ramo diagonal sem estenose significativa.','calcificada com possíveis estenoses significativas no segmento proximal.'],
-  cor_cx: ['com trajeto epicárdico usual, sem placas ateroscleróticas ou estenoses significativas.','Segmento proximal sem estenoses significativas.','Segmento distal sem estenoses significativas.','Ramo marginal sem lesões obstrutivas.','Ramos marginais sem lesões obstrutivas.','Primeiro ramo marginal sem estenose significativa.','Segundo ramo marginal sem estenose significativa.'],
-  cor_cd: ['com origem e curso usuais. Não há evidência de placa aterosclerótica ou de estenose.','Segmento proximal sem lesões significativas.','Segmento médio sem lesões significativas.','Segmento distal sem lesões significativas.','Ramo descendente posterior sem estenoses significativas.','Ramo ventricular posterior sem estenoses significativas.','com origem anômala no seio coronariano esquerdo, com óstio independente em posição anterior ao óstio esquerdo, curso inicial intramural e formato em fenda com estenose moderada. Calcificações nos segmentos proximal e médio com prováveis estenoses moderadas.'],
-  coracao: ['Câmaras cardíacas com conformação usual.','Ventrículo esquerdo de dimensões normais e hipertrófico.','Dilatação atrial esquerda.','Câmaras cardíacas esquerdas dilatadas.','Câmaras cardíacas direitas dilatadas.','Calcificação moderada do anel mitral póstero-lateral.','Marcapasso em câmaras direitas.'],
-  outros: [],
-  tec: ['Estudo comparado com o exame anterior de _: _.'],   // 0.12.35 (item 150a)
-  concl: ['Válvula aórtica com redução da abertura e calcificada.','Artérias coronárias com origem usual, sem lesões ateroscleróticas significativas.','Artérias coronárias com origem usual, sem estenoses significativas nos segmentos proximais (avaliação luminal limitada por artefatos).','Aorta com calibre normal e aterosclerose leve com calcificações parietais na aorta infra-renal.','Vasos supra-aórticos com conformação e calibre usuais.','Artéria ilíaca externa esquerda com estenose leve, demais segmentos arteriais da pelve com calibre normal e aterosclerose leve.','Ventrículo esquerdo hipertrófico, dilatação atrial esquerda. Cabos de marcapasso em cavidades direitas.','Medidas específicas dos calibres dos vasos acima e nas imagens disponíveis no PACS.','Prótese valvar aórtica autoexpansível normoposicionada em prótese biológica prévia, com diâmetro efetivo reduzido.','Não foram identificados trombos ostensivos na prótese.',
-    'Válvula aórtica tricúspide com redução da abertura e calcificada.','Aorta com calibre usual.','Aorta com calibre usual e ateromatose difusa.',
-    'Avaliação luminal das artérias coronárias limitada por artefatos de calcificação e movimento.',
-    'Artéria coronária direita com origem anômala no seio coronariano esquerdo com curso inicial intramural e estenoses ateroscleróticas nos segmentos proximal e médio.',
-    'Artéria descendente anterior esquerda calcificada com possíveis estenoses significativas no segmento proximal.',
-    'Eixo arterial aorto-ilíaco com ateromatose moderada e calibre reduzido.']
+    'Calibre normal nos demais segmentos arteriais com calcificação leve.','Demais segmentos arteriais pélvicos com calibre limítrofe e calcificações leves sem tortuosidades significativas.'],
+  cor_geral: ['Artérias coronárias com origem usual e calcificações moderadas. Não foram identificadas estenoses significativas nos segmentos proximais visualizados das artérias coronárias.','Artérias coronárias calcificadas sem estenoses significativas nos segmentos proximais.'],
+  cor_da: ['Segmento proximal sem estenoses significativas.','Segmento médio sem estenoses significativas.','Segmento distal sem estenoses significativas.','Ramo diagonal sem estenoses significativas.','Ramos diagonais sem estenoses significativas.','Primeiro ramo diagonal sem estenose significativa.','Segundo ramo diagonal sem estenose significativa.'],
+  cor_cx: ['Ramo marginal sem estenoses significativas.','Ramos marginais sem estenoses significativas.','Primeiro ramo marginal sem estenose significativa.','Segundo ramo marginal sem estenose significativa.'],
+  cor_cd: ['Segmento proximal sem estenoses significativas.','Segmento médio sem estenoses significativas.','Segmento distal sem estenoses significativas.'],
+  coracao: ['Calcificação moderada do anel mitral póstero-lateral.','Marcapasso em câmaras direitas.'],
+  concl: ['Válvula aórtica com redução da abertura e calcificada.','Aorta com calibre normal e aterosclerose leve com calcificações parietais na aorta infrarrenal.','Vasos supra-aórticos com conformação e calibre usuais.',
+    'Artéria ilíaca externa esquerda com estenose leve, demais segmentos arteriais da pelve com calibre normal e aterosclerose leve.','Ventrículo esquerdo hipertrófico, dilatação atrial esquerda. Cabos de marcapasso em cavidades direitas.']
 };
 /* Troca do pré-preenchido (COMMON:troca-preenchido): frase ALTERADA do menu entra NO LUGAR da frase normal que o campo traz pronta (só se ainda intacta; com Desfazer) */
 const TROCA_DD = {
-  'dd-aorta':[ [/^(Aorta ascendente levemente dilatada|Aneurisma sacular|Aorta com calibre normal e aterosclerose|Aorta com calibre usual e ateromatose)/, ['Aorta com calibre usual.']],
+  'dd-aorta':[ [/^(Aorta ascendente levemente dilatada|Aneurisma sacular|Aorta com calibre normal e aterosclerose|Aorta com calibre usual e (ateromatose|calcificações))/, ['Aorta com calibre usual.']],
                [/^Vasos supra-aórticos com conformação usual, ateromatose/, ['Vasos supra-aórticos com conformação e calibre usuais.']],
-               [/^(Artérias viscerais sem lesões|Artéria renal esquerda)/, ['Artérias viscerais com calibre preservado nos segmentos proximais.']] ],
+               [/^(Artérias viscerais sem lesões|Artéria renal)/, ['Artérias viscerais com calibre preservado nos segmentos proximais.']] ],
   'dd-coracao':[ [/^(Ventrículo esquerdo de dimensões normais e hipertrófico|Dilatação atrial esquerda|Câmaras cardíacas (esquerdas|direitas) dilatadas)/, ['Câmaras cardíacas com conformação usual.']] ],
   'dd-cor-tce':[ [/^Placas calcificadas sem estenose/, ['Não há evidência de placa ou de estenose.']] ],
   'dd-cor-da':[ [/^calcificada com possíveis estenoses/, ['Não há evidência de placa aterosclerótica ou de estenose.']] ],
@@ -5168,8 +5346,8 @@ const FAIXAS = Object.assign({}, FAIXAS_COMUNS, {
   'ao-trans': { label: 'Aorta transversa', unit: 'mm', limMin: 10, limMax: 90 },
   'ao-subE': { label: 'Artéria subclávia esquerda — calibre mínimo', unit: 'mm', limMin: 2, limMax: 20 },
   'ao-desc': { label: 'Aorta descendente', unit: 'mm', limMin: 10, limMax: 90 },
-  'ao-supra': { label: 'Aorta supra-renal', unit: 'mm', limMin: 10, limMax: 90 },
-  'ao-infra': { label: 'Aorta infra-renal', unit: 'mm', limMin: 10, limMax: 90 },
+  'ao-supra': { label: 'Aorta suprarrenal', unit: 'mm', limMin: 10, limMax: 90 },
+  'ao-infra': { label: 'Aorta infrarrenal', unit: 'mm', limMin: 10, limMax: 90 },
   'ao-pre': { label: 'Aorta pré-bifurcação', unit: 'mm', limMin: 10, limMax: 90 },
   'vp-ic-d': { label: 'Ilíaca comum direita', unit: 'mm', limMin: 1.5, limMax: 15 },
   'vp-ic-e': { label: 'Ilíaca comum esquerda', unit: 'mm', limMin: 1.5, limMax: 15 },
@@ -5193,14 +5371,14 @@ const tomoTxt = () => val('tec-tomo')==='__outro__' ? val('tec-tomo-outro') : va
 function badge(n,x,y,alt,go){ return `<g class="rs-badge${alt?' alt':''}" ${go?`data-go="${go}"`:''}><circle cx="${x}" cy="${y}" r="10"/><text x="${x}" y="${y}">${n}</text></g>`; }
 const ATD={};   // id da medida -> Set('A'|'T'|'D')
 const ATD_ORDEM=['C','T','A','D'];      // aorta: C (calcificações) · T · A · D
-const ATD_ORDEM_VP=['A','T','D'];       // ílio-femorais: A · T · D (a calcificação tem campo próprio na tabela)
+const ATD_ORDEM_VP=['C','A','T','D','E'];   // 0.12.38: ílio-femorais com calcificação e estenose (E) — marcadas no desenho
 const atdOrdem=id=>/^vp-/.test(id)?ATD_ORDEM_VP:ATD_ORDEM;
 const atdLetras=id=>{ const f=ATD[id]; return f ? atdOrdem(id).filter(k=>f.has(k)).join('') : ''; };
 const ATD_POS={'ao-jst':'r','ao-trans':'r','ao-subE':'b'};
 function atdTag(id,x,y){ const t=atdLetras(id); if(!t) return ''; const w=8+t.length*7, p=ATD_POS[id]||'t'; let bx=x-w/2, by=y-27; if(p==='r'){ bx=x+12; by=y-6.5; } else if(p==='b'){ by=y+12; } return `<g class="rs-atd"><rect x="${bx}" y="${by}" width="${w}" height="13" rx="3"/><text x="${bx+w/2}" y="${by+6.5}">${t}</text></g>`; }
 /* estado C/T/A/D (C só na aorta): guardado no campo oculto #atd-json (assim o rascunho, o "limpar" da importação e o snapshot já o enxergam) */
-const ATD_TIT={C:'Calcificações',A:'Aneurisma',T:'Trombo / placa aterotrombótica',D:'Dissecção'};
-const ATD_AO=[['ao-jst','a junção sinotubular'],['ao-asc','a aorta ascendente'],['ao-trans','o arco aórtico'],['ao-desc','a aorta descendente'],['ao-supra','a aorta supra-renal'],['ao-infra','a aorta infra-renal'],['ao-pre','a aorta pré-bifurcação'],['ao-subE','a artéria subclávia esquerda']];
+const ATD_TIT={C:'Calcificações',A:'Aneurisma',T:'Trombo / placa aterotrombótica',D:'Dissecção',E:'Estenose'};
+const ATD_AO=[['ao-jst','a junção sinotubular'],['ao-asc','a aorta ascendente'],['ao-trans','o arco aórtico'],['ao-desc','a aorta descendente'],['ao-supra','a aorta suprarrenal'],['ao-infra','a aorta infrarrenal'],['ao-pre','a aorta pré-bifurcação'],['ao-subE','a artéria subclávia esquerda']];
 const ATD_VP_NOME={ic:'a ilíaca comum',ie:'a ilíaca externa',fc:'a femoral comum'};
 const atdIds=()=>[...ATD_AO.map(a=>a[0]), ...['ic','ie','fc'].flatMap(s=>['d','e'].map(l=>`vp-${s}-${l}`))];
 function atdNome(id){ const a=ATD_AO.find(x=>x[0]===id); if(a) return a[1]; const m=id.match(/^vp-(ic|ie|fc)-([de])$/); return m? ATD_VP_NOME[m[1]]+' '+(m[2]==='d'?'direita':'esquerda') : id; }
@@ -5210,13 +5388,164 @@ function atdLoad(){ Object.keys(ATD).forEach(k=>delete ATD[k]); let o={}; try{ o
   const ok=new Set(atdIds()); Object.entries(o).forEach(([id,t])=>{ if(ok.has(id) && typeof t==='string'){ const f=new Set(t.split('').filter(c=>atdOrdem(id).includes(c))); if(f.size) ATD[id]=f; } }); atdBotoes(); }
 function atdToggle(id,k){ const f=ATD[id]||(ATD[id]=new Set()); if(f.has(k)) f.delete(k); else f.add(k); if(!f.size) delete ATD[id];
   atdBotoes(); atdSalva(); desenhaFigs(); $('atd-json').dispatchEvent(new Event('input',{bubbles:true})); }
-function atdInjeta(){
-  atdIds().forEach(id=>{ const inp=$(id); if(!inp) return; const w=document.createElement('span'); w.className='atd'; w.dataset.atd=id;
-    const rot=inp.getAttribute('aria-label')||id;
-    w.innerHTML=atdOrdem(id).map(k=>`<button type="button" data-k="${k}" tabindex="-1" title="${ATD_TIT[k]}" aria-label="${ATD_TIT[k]} — ${escapeHtml(rot)}" aria-pressed="false">${k}</button>`).join('');
-    const host=inp.closest('.mf'); (host||inp).insertAdjacentElement('afterend',w); });
-  document.addEventListener('click',e=>{ const b=e.target.closest('.atd button'); if(!b) return; atdToggle(b.parentElement.dataset.atd,b.dataset.k); });
+/* ==== 0.12.38 (item 171): desenho clicável da aorta e dos eixos ilíaco-femorais ====
+   Marcações só no desenho (clique no segmento; "Eixo D/E" para ateromatose e tortuosidade). Estado em #mk-json; as letras do PDF (#atd-json) continuam
+   derivadas daqui. As frases da aorta e dos eixos entram em "Aorta e vasos pélvicos" e acompanham o desenho até serem editadas ("frase editada · ↺ refazer"). */
+const MK_GC=['','leve','moderada','importante','circunferencial'], MK_GCP=['','leves','moderadas','importantes','circunferenciais'];
+const MK_AO=[['ao-asc','ascendente'],['ao-trans','transversa'],['ao-desc','descendente'],['ao-supra','suprarrenal'],['ao-infra','infrarrenal'],['ao-pre','pré-bifurcação'],['ao-subE','subclávia esquerda']];
+const MK_DIL={'ao-asc':40,'ao-trans':38,'ao-desc':35,'ao-supra':30,'ao-infra':30,'ao-pre':30};   // mm — limites de dilatação (decisão do serviço; Murilo, 22/12: "ok" — item 205-6)
+const MK_VP=[['ic','ilíaca comum'],['ie','ilíaca externa'],['fc','femoral comum']];
+let MK={ seg:{}, eixo:{}, last:{}, solta:{} };
+function mkSalva(){
+  const j=JSON.stringify(MK), e=$('mk-json'); if(e && e.value!==j) e.value=j;
+  // letras para o PDF/desenho (C, T, A, D; nos pélvicos também E = estenose)
+  Object.keys(ATD).forEach(k=>delete ATD[k]);
+  Object.entries(MK.seg).forEach(([id,m])=>{ const f=new Set(); if(m.c) f.add('C'); if(m.t) f.add('T'); if(m.a) f.add('A'); if(m.di) f.add('D'); if(m.es) f.add('E'); if(f.size) ATD[id]=f; });
+  atdSalva();
 }
+function mkLoad(){
+  let o=null; try{ o=JSON.parse(($('mk-json')||{}).value||'null'); }catch(e){ o=null; }
+  if(o && o.seg){ MK={ seg:o.seg||{}, eixo:o.eixo||{}, last:o.last||{}, solta:o.solta||{} }; }
+  else {   // rascunho/RTF até a 0.12.37: letras C/T/A/D e calcificação por lado → marcações (C sem grau = "x")
+    MK={ seg:{}, eixo:{}, last:{}, solta:{} };
+    Object.entries(ATD).forEach(([id,f])=>{ const m={}; if(f.has('C')) m.c='x'; if(f.has('T')) m.t=1; if(f.has('A')) m.a='x'; if(f.has('D')) m.di=1; MK.seg[id]=m; });
+    ['d','e'].forEach(l=>{ const c=val('vp-calc-'+l), g={leves:1,moderadas:2,circunferenciais:4}[c]; if(g) MK_VP.forEach(([s])=>{ const id=`vp-${s}-${l}`; (MK.seg[id]=MK.seg[id]||{}).c=g; }); });
+    if(linhasTxt(($('t-aorta')||{}).value||'').length>3 || Object.keys(MK.seg).length) Object.keys(mkFrases()).forEach(k=>{ MK.solta[k]=1; });   // laudo antigo: o desenho não reescreve o texto (↺ refazer na lista)
+  }
+  mkSalva();
+}
+const mkAoNome=ks=>{ const ab=['ao-supra','ao-infra','ao-pre']; let n=ks.filter(k=>!ab.includes(k)&&k!=='ao-subE').map(k=>MK_AO.find(x=>x[0]===k)[1]);
+  const a=ks.filter(k=>ab.includes(k)); if(a.length===3) n.push('abdominal'); else n=n.concat(a.map(k=>MK_AO.find(x=>x[0]===k)[1]));
+  const lista=x=>x.length<2?x.join(''):x.slice(0,-1).join(', ')+' e '+x[x.length-1];
+  const sub=ks.includes('ao-subE'); if(!n.length && sub) return 'na artéria subclávia esquerda'; return 'na aorta '+lista(n)+(sub?' e na artéria subclávia esquerda':''); };
+const mkLista=x=>x.length<2?x.join(''):x.slice(0,-1).join(', ')+' e '+x[x.length-1];
+/* frases do desenho: { chave: frase } na ordem do laudo */
+function mkFrases(){
+  const G={}, seg=MK.seg, aoK=MK_AO.map(x=>x[0]).filter(k=>k!=='ao-subE');
+  MK_AO.forEach(([id,nm])=>{ const m=seg[id]||{}; if(m.a){ const v=num(id); G['ao-a-'+id]=`Aneurisma ${m.a==='x'?'sacular/fusiforme':m.a} ${mkAoNome([id])}${has(v)?` (diâmetro de ${fmt(v,1)} mm)`:''}.`; } });
+  const di=MK_AO.map(x=>x[0]).filter(id=>(seg[id]||{}).di); if(di.length) G['ao-di']=`Dissecção ${mkAoNome(di)}, com origem em __ e falsa luz até __.`;
+  const tt=MK_AO.map(x=>x[0]).filter(id=>(seg[id]||{}).t); if(tt.length) G['ao-t']=`Placa aterotrombótica ${mkAoNome(tt)}.`;
+  const temA=MK_AO.some(([id])=>(seg[id]||{}).a);
+  const dil=aoK.filter(id=>!(seg[id]||{}).a && has(num(id)) && num(id)>MK_DIL[id]);
+  const cal=dil.length ? dil.map(id=>`Aorta ${MK_AO.find(x=>x[0]===id)[1]} dilatada (${fmt(num(id),1)} mm)`).join('; ')+(dil.length<aoK.length?'; demais segmentos com calibre usual':'') : (temA?'Demais segmentos da aorta com calibre usual':'Aorta com calibre usual');
+  const byG={}; MK_AO.forEach(([id])=>{ const c=(seg[id]||{}).c; if(c) (byG[c]=byG[c]||[]).push(id); });
+  const gs=Object.keys(byG).sort((a,b)=>(b==='x'?0:+b)-(a==='x'?0:+a)), gp=g=>g==='x'?'':MK_GCP[g]+' ';
+  const temAlgo=Object.keys(G).length||gs.length;
+  if(!temAlgo && !dil.length) G['ao-cal']=cal+', sem alterações parietais significativas.';
+  else if(gs.length===1 && aoK.filter(k=>byG[gs[0]].includes(k)).length>=5) G['ao-cal']=`${cal} e calcificações ${gp(gs[0])}difusas.`;
+  else { G['ao-cal']=cal+'.'; if(gs.length) G['ao-c']='Calcificações '+gs.map(g=>gp(g)+mkAoNome(byG[g])).join('; ')+'.'; }
+  ['d','e'].forEach(l=>{
+    const vs=MK_VP.map(([s,nm])=>({s,nm,v:num(`vp-${s}-${l}`)})).filter(x=>has(x.v));
+    const mf=[], at=val('vp-atero-'+l), to=val('vp-tort-'+l);
+    if(at) mf.push('ateromatose '+at);
+    const cs={}; MK_VP.forEach(([s,nm])=>{ const c=(seg[`vp-${s}-${l}`]||{}).c; if(c) (cs[c]=cs[c]||[]).push(nm); });
+    const cg=Object.keys(cs).sort((a,b)=>(b==='x'?0:+b)-(a==='x'?0:+a));
+    if(cg.length===1 && cs[cg[0]].length===3) mf.push(cg[0]==4?'calcificação circunferencial':'calcificações'+(cg[0]==='x'?'':' '+MK_GCP[cg[0]]));
+    else cg.forEach(g=>mf.push((g==4?'calcificação circunferencial':'calcificações'+(g==='x'?'':' '+MK_GCP[g]))+' na '+mkLista(cs[g])));
+    MK_VP.forEach(([s,nm])=>{ const m=seg[`vp-${s}-${l}`]||{}; if(m.es) mf.push(`estenose ${m.es} na ${nm}`); if(m.t) mf.push(`placa aterotrombótica na ${nm}`); if(m.a) mf.push(`aneurisma na ${nm}`); if(m.di) mf.push(`dissecção na ${nm}`); });
+    if(to) mf.push('tortuosidade '+to);
+    if(!mf.length) return;   // item 169: a linha do eixo entra quando há marcação (ateromatose, calcificação, estenose…); o calibre sozinho fica nas medidas e na Conclusão
+    let t=`Eixo ilíaco-femoral ${l==='d'?'direito':'esquerdo'}`;
+    if(vs.length){ const mn=vs.reduce((a,b)=>b.v<a.v?b:a), cm=`calibre mínimo de ${fmt(mn.v,1)} mm na ${mn.nm}`; t+= mn.v<5 ? ` de pequeno calibre (${cm})` : mn.v<=6 ? ` com diâmetro limítrofe (${cm})` : ` com ${cm}`; }
+    if(mf.length) t+=(vs.length?'; ':' com ')+mkLista(mf);
+    G['eixo-'+l]=t+'.';
+  });
+  return G;
+}
+/* liga frases ↔ desenho: linha ainda igual à última gerada → troca no lugar; editada/apagada → solta (fica como o médico deixou) */
+function mkSincroniza(){
+  if(cen()==='pos') return; const ta=$('t-aorta'); if(!ta) return;
+  const G=mkFrases(), ORD=Object.keys(G); let L=linhasTxt(ta.value); const antes=L.join('\n');
+  Object.keys(MK.last).forEach(k=>{ if(MK.solta[k]) return; const i=L.indexOf(MK.last[k]); if(i<0){ MK.solta[k]=1; return; } if(G[k]) L[i]=G[k]; else L.splice(i,1); });
+  // frase normal pré-preenchida "Aorta com calibre usual." sai quando o desenho escreve a frase da aorta
+  if(G['ao-cal'] && !MK.solta['ao-cal']){ const i=L.indexOf('Aorta com calibre usual.'); if(i>=0 && G['ao-cal']!=='Aorta com calibre usual.' && !Object.values(MK.last).includes('Aorta com calibre usual.')) L.splice(i,1); }
+  ORD.forEach((k,j)=>{ if(MK.solta[k] || L.includes(G[k])) return;
+    const ant=ORD.slice(0,j).reverse().map(x=>G[x]).find(t=>L.includes(t)), prox=ORD.slice(j+1).map(x=>G[x]).find(t=>L.includes(t));
+    let i; if(k.startsWith('eixo-')) i= ant&&ORD.slice(0,j).some(x=>x.startsWith('eixo-')) ? L.indexOf(ant)+1 : L.length;
+    else i= ant ? L.indexOf(ant)+1 : (prox ? L.indexOf(prox) : 0);
+    L.splice(i,0,G[k]); });
+  MK.last={}; ORD.forEach(k=>{ if(!MK.solta[k]) MK.last[k]=G[k]; });
+  const novo=L.join('\n'); if(novo!==antes){ ta.value=novo; if(typeof autoGrowTextarea==='function') autoGrowTextarea(ta); ta.dispatchEvent(new Event('change',{bubbles:true})); if(typeof conclSegue==='function') conclSegue(); }
+  mkSalva(); mkLista_ui();
+}
+/* 0.12.38 (item 171, fluxo 3/4): a Conclusão acompanha os achados (sem aviso); linhas tiradas com × ficam em "Retiradas" e não voltam */
+function conclRet(){ try{ return JSON.parse(val('concl-ret')||'[]'); }catch(e){ return []; } }
+function conclRetSalva(a){ setVal('concl-ret', a.length?JSON.stringify(a):''); agendarRascunho(); }
+function conclFiltra(){ const R=conclRet().map(normLinha); if(!R.length) return; const c=$('conclusion'), L=c.value.split('\n'), F=L.filter(l=>!R.includes(normLinha(l)));
+  if(F.length!==L.length){ const igual=GRC.conclUltimo===c.value; c.value=F.join('\n'); if(igual) GRC.conclUltimo=c.value; if(typeof autoGrowTextarea==='function') autoGrowTextarea(c); } }
+let _segT=null;
+function conclSegue(ja){
+  if(!ja && !GRC.conclGerada) return;
+  clearTimeout(_segT); _segT=setTimeout(()=>{ const sv=avisoDesfazer; avisoDesfazer=function(){}; try{ grcConclusao(true); } finally { avisoDesfazer=sv; } conclFiltra(); conclLista(); }, ja?0:350);
+}
+function conclLista(){
+  const box=$('concl-lin'); if(!box) return; const L=linhasTxt($('conclusion').value), R=conclRet();
+  box.innerHTML=(L.length?'<div class="cl-t">× tira a linha da Conclusão (ela não volta ao gerar de novo).</div>'+L.map((l,i)=>`<div class="cl-i"><span>${escapeHtml(l)}</span><button type="button" data-cl-tira="${i}" title="Tirar da Conclusão">×</button></div>`).join(''):'')
+    +(R.length?'<div class="cl-t">Retiradas:</div>'+R.map((l,i)=>`<div class="cl-i cl-r"><span>${escapeHtml(l)}</span><button type="button" class="dev" data-cl-dev="${i}">devolver</button></div>`).join(''):'');
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest && e.target.closest('[data-cl-tira]');
+  if(t){ const c=$('conclusion'), L=linhasTxt(c.value), l=L[+t.dataset.clTira]; if(l===undefined) return; const R=conclRet(); if(!R.includes(l)) R.push(l); conclRetSalva(R);
+    const igual=GRC.conclUltimo===c.value; c.value=L.filter((x,i)=>i!==+t.dataset.clTira).join('\n'); c.dispatchEvent(new Event('input',{bubbles:true})); if(igual) GRC.conclUltimo=c.value; grcUI(); conclLista(); return; }
+  const d=e.target.closest && e.target.closest('[data-cl-dev]');
+  if(d){ const R=conclRet(); R.splice(+d.dataset.clDev,1); conclRetSalva(R); conclSegue(true); }
+});
+function mkRefaz(k){ delete MK.solta[k]; delete MK.last[k]; mkSincroniza(); refresh(); }
+/* lista de marcações embaixo do desenho */
+function mkLista_ui(){
+  const box=$('mk-lista'); if(!box) return; const it=[], vis=new Set(), seg=MK.seg;
+  const tp=id=>/^vp-/.test(id)?'eixo-'+id.slice(-1):((seg[id]||{}).a?'ao-a-'+id:'ao-c');
+  MK_AO.forEach(([id,nm])=>{ const m=seg[id]||{}, p=[]; if(m.c) p.push('calc. '+(m.c==='x'?'(sem grau)':MK_GC[m.c])); if(m.a) p.push('aneurisma '+(m.a==='x'?'':m.a)); if(m.t) p.push('placa/trombo'); if(m.di) p.push('dissecção'); if(p.length) it.push({id,t:nm.charAt(0).toUpperCase()+nm.slice(1)+': '+p.join(', '),k:tp(id)}); });
+  ['d','e'].forEach(l=>{ MK_VP.forEach(([s,nm])=>{ const id=`vp-${s}-${l}`, m=seg[id]||{}, p=[]; if(m.c) p.push('calc. '+(m.c==='x'?'(sem grau)':MK_GC[m.c])); if(m.es) p.push('estenose '+m.es); if(m.t) p.push('placa/trombo'); if(m.a) p.push('aneurisma'); if(m.di) p.push('dissecção'); if(p.length) it.push({id,t:`${nm.charAt(0).toUpperCase()+nm.slice(1)} ${l.toUpperCase()}: ${p.join(', ')}`,k:'eixo-'+l}); });
+    const e=[]; if(val('vp-atero-'+l)) e.push('ateromatose '+val('vp-atero-'+l)); if(val('vp-tort-'+l)) e.push('tortuosidade '+val('vp-tort-'+l)); if(e.length) it.push({id:'eixo-'+l,t:`Eixo ${l.toUpperCase()}: ${e.join(', ')}`,k:'eixo-'+l}); });
+  box.innerHTML = it.length ? '<div class="mk-tit">Marcações</div>'+it.map(x=>`<div class="mk-it"><span>${escapeHtml(x.t)}</span>${MK.solta[x.k]&&!vis.has(x.k)&&vis.add(x.k)?`<span class="mk-ed">frase editada<button type="button" data-refaz="${x.k}">↺ refazer</button></span>`:''}<button type="button" class="mk-x" data-tira="${x.id}" title="Tirar esta marcação">×</button></div>`).join('')
+    : '<div class="mk-tit">Marcações: clique num segmento do desenho (ou em "Eixo D/E").</div>';
+}
+/* popover */
+function mkPop(html,ev){ let p=$('mk-pop'); if(!p){ p=document.createElement('div'); p.id='mk-pop'; p.className='mk-pop'; document.body.appendChild(p); }
+  p.innerHTML=html; p.style.display='block'; const w=260, x=Math.min(ev.clientX+8, window.innerWidth-w-8), y=Math.min(ev.clientY+8, window.innerHeight-p.offsetHeight-8); p.style.left=x+'px'; p.style.top=Math.max(8,y)+'px'; }
+function mkFecha(){ const p=$('mk-pop'); if(p) p.style.display='none'; }
+const mkGrp=(lbl,opts,cur,f)=>`<div class="mk-g"><div class="mk-gl">${lbl}</div><div class="mk-o">${opts.map(([v,t])=>`<button type="button" data-f="${f}" data-v="${v}" class="${String(cur)===String(v)?'on':''}">${t}</button>`).join('')}</div></div>`;
+function mkAbre(id,ev){
+  const m=MK.seg[id]||{}, ao=!/^vp-/.test(id);
+  const nome=ao ? 'Aorta — '+MK_AO.find(x=>x[0]===id)[1] : MK_VP.find(x=>x[0]===id.split('-')[1])[1]+(id.endsWith('-d')?' direita':' esquerda');
+  let h=`<div class="mk-h">${escapeHtml(nome)}<button type="button" data-fecha="1">×</button></div>`;
+  h+=mkGrp('Calcificação',(ao?[0,1,2,3]:[0,1,2,3,4]).map(i=>[i,i?MK_GC[i]:'—']),m.c||0,'c');
+  if(ao) h+=mkGrp('Aneurisma',[['','—'],['sacular','sacular'],['fusiforme','fusiforme']],m.a||'','a');
+  else h+=mkGrp('Estenose',[['','—'],['leve','leve'],['moderada','moderada'],['importante','importante']],m.es||'','es');
+  h+=mkGrp('Outros',[['t',(m.t?'✓ ':'')+'placa/trombo'],['di',(m.di?'✓ ':'')+'dissecção']].concat(ao?[]:[['a',(m.a?'✓ ':'')+'aneurisma']]),'','tog');
+  mkPop(h,ev); $('mk-pop').dataset.alvo=id; $('mk-pop').dataset.ev=JSON.stringify({clientX:ev.clientX,clientY:ev.clientY});
+}
+function mkAbreEixo(l,ev){
+  let h=`<div class="mk-h">Eixo ilíaco-femoral ${l==='d'?'direito':'esquerdo'}<button type="button" data-fecha="1">×</button></div>`;
+  h+=mkGrp('Ateromatose',[['','—'],['leve','leve'],['moderada','moderada'],['extensa','extensa']],val('vp-atero-'+l),'at');
+  h+=mkGrp('Tortuosidade',[['','—'],['leve','leve'],['moderada','moderada'],['importante','importante']],val('vp-tort-'+l),'to');
+  mkPop(h,ev); $('mk-pop').dataset.alvo='eixo-'+l; $('mk-pop').dataset.ev=JSON.stringify({clientX:ev.clientX,clientY:ev.clientY});
+}
+function mkMudou(){ mkSalva(); desenhaFigs(); mkSincroniza(); refresh(); agendarRascunho(); }
+function mkInit(){
+  document.addEventListener('click',e=>{
+    const p=$('mk-pop');
+    const s=e.target.closest && e.target.closest('[data-mk]'); if(s){ mkAbre(s.dataset.mk,e); return; }
+    const x=e.target.closest && e.target.closest('[data-eixo]'); if(x){ mkAbreEixo(x.dataset.eixo,e); return; }
+    const r=e.target.closest && e.target.closest('[data-refaz]'); if(r){ mkRefaz(r.dataset.refaz); return; }
+    const t=e.target.closest && e.target.closest('[data-tira]'); if(t){ const id=t.dataset.tira; if(/^eixo-/.test(id)){ setVal('vp-atero-'+id.slice(-1),''); setVal('vp-tort-'+id.slice(-1),''); } else delete MK.seg[id]; mkMudou(); return; }
+    if(p && p.style.display==='block'){
+      if(e.target.closest('[data-fecha]')){ mkFecha(); return; }
+      const b=e.target.closest('#mk-pop button[data-f]'); if(b){ const alvo=p.dataset.alvo, f=b.dataset.f, v=b.dataset.v, ev=JSON.parse(p.dataset.ev||'{}');
+        if(/^eixo-/.test(alvo)){ const l=alvo.slice(-1); setVal((f==='at'?'vp-atero-':'vp-tort-')+l, v); mkMudou(); mkAbreEixo(l,ev); return; }
+        const m=MK.seg[alvo]||(MK.seg[alvo]={});
+        if(f==='c') m.c=+v||0; else if(f==='a') m.a=v; else if(f==='es') m.es=v; else if(f==='tog') m[v]=m[v]?0:1;
+        Object.keys(m).forEach(k=>{ if(!m[k]) delete m[k]; }); if(!Object.keys(m).length) delete MK.seg[alvo];
+        mkMudou(); mkAbre(alvo,ev); return; }
+      if(!e.target.closest('#mk-pop')) mkFecha();
+    }
+  });
+  ['input','change'].forEach(ev=>document.addEventListener(ev,e=>{ const id=e.target&&e.target.id||''; if(/^(ao-|vp-(ic|ie|fc)-)/.test(id)){ clearTimeout(mkInit._t); mkInit._t=setTimeout(mkSincroniza,300); } }));
+  $('t-aorta').addEventListener('input',()=>{ const L=linhasTxt($('t-aorta').value); Object.keys(MK.last).forEach(k=>{ if(!L.includes(MK.last[k])){ MK.solta[k]=1; delete MK.last[k]; } }); mkSalva(); mkLista_ui(); });
+  mkLista_ui();
+}
+
 function rootSvg(interactive){
   const B=(n,x,y,alt,go)=>badge(n,x,y,alt,interactive?go:'')+(go==='ao-asc'?'':atdTag(go,x,y));
   const V=(k,x,y,anchor)=>`<text class="rs-val" data-v="${k}" x="${x}" y="${y}" text-anchor="${anchor||'middle'}"></text>`;
@@ -5262,7 +5591,14 @@ function aortaSvg(interactive){
   ${V('a_asc',50,114,'end')}<g class="sub-el">${V('a_subE',204,16,'start')}<text class="rs-lab" x="150" y="12" text-anchor="middle">subcl. E</text></g>${V('a_trans',110,22,'middle')}${V('a_desc',172,154,'start')}${V('a_sup',172,200,'start')}${V('a_inf',172,260,'start')}${V('a_pre',172,292,'start')}
   ${V('ic_d',118,322,'end')}${V('ic_e',182,322,'start')}${V('ie_d',92,382,'end')}${V('ie_e',208,382,'start')}${V('fc_d',80,436,'end')}${V('fc_e',220,436,'start')}
   <text class="rs-lab" x="92" y="474" text-anchor="middle">D</text><text class="rs-lab" x="208" y="474" text-anchor="middle">E</text>
+  ${interactive?mkHits():''}
   </svg>`;
+}
+function mkHits(){   // 0.12.38: áreas clicáveis por segmento + "Eixo D/E"
+  const H=[['ao-asc','M70,150 L70,78'],['ao-trans','M70,78 C70,30 150,30 150,78'],['ao-desc','M150,78 L150,196'],['ao-supra','M150,196 L150,256'],['ao-infra','M150,256 L150,288'],['ao-pre','M150,288 L150,300'],['ao-subE','M141,50 L178,16'],
+    ['vp-ic-d','M150,300 L114,348'],['vp-ie-d','M114,348 L98,408'],['vp-fc-d','M98,408 L92,458'],['vp-ic-e','M150,300 L186,348'],['vp-ie-e','M186,348 L202,408'],['vp-fc-e','M202,408 L208,458']];
+  return H.map(([id,d])=>`<path class="mk-hit" data-mk="${id}" d="${d}"><title>Marcar: ${id.startsWith('vp-')?MK_VP.find(x=>x[0]===id.split('-')[1])[1]+(id.endsWith('-d')?' direita':' esquerda'):'aorta '+MK_AO.find(x=>x[0]===id)[1]}</title></path>`).join('')
+    +`<text class="mk-eixo" data-eixo="d" x="60" y="474" text-anchor="middle">Eixo D</text><text class="mk-eixo" data-eixo="e" x="240" y="474" text-anchor="middle">Eixo E</text>`;
 }
 const inner=s=>s.replace(/^\s*<svg[^>]*>/,'').replace(/<\/svg>\s*$/,'');
 function rootFig(){
@@ -5293,10 +5629,24 @@ function refreshSvgVals(force){
 
 /* ---- chips / cálculos ---- */
 function chip(id,cls,txt){ const e=$(id); if(!e) return; e.className='chip'+(cls?' '+cls:''); e.textContent=txt||''; }
-function ostioChip(id,v){ if(!has(v)) return chip(id,'',''); if(v<LIM.ostioAlto) chip(id,'bad','< 10 mm · risco alto'); else if(v<=LIM.ostioLimit) chip(id,'warn','10–12 mm · limítrofe'); else chip(id,'ok','> 12 mm'); }
-const ostCls=v=>!has(v)?'':v<LIM.ostioAlto?'bad':v<=LIM.ostioLimit?'warn':'';
+function ostioChip(id,v){ if(!has(v)) return chip(id,'',''); if(v<LIM.ostioAlto) chip(id,'bad','< 10 mm · risco alto'); else if(v<LIM.ostioLimit) chip(id,'warn','10–12 mm · limítrofe'); else chip(id,'ok','≥ 12 mm'); }
+const ostCls=v=>!has(v)?'':v<LIM.ostioAlto?'bad':v<LIM.ostioLimit?'warn':'';
 function lvl(id,cls){ const e=$(id); if(!e) return; e.classList.toggle('lvl-bad',cls==='bad'); e.classList.toggle('lvl-warn',cls==='warn'); }
+/* 0.12.40 (item 206-15): valores impossíveis nas medidas do anel e das alturas — só aviso na tela (não bloqueia, não vai ao laudo) */
+function taviImpossiveis(){
+  const m=[], dmin=num('an-dmin'), dmax=num('an-dmax'), p=num('an-per'), a=num('an-area'), v1=num('vs-dmin'), v2=num('vs-dmax');
+  if(has(dmin)&&has(dmax)&&dmin>dmax) m.push('anel: diâmetro mínimo ('+fmt(dmin,1)+' mm) maior que o máximo ('+fmt(dmax,1)+' mm)');
+  if(has(v1)&&has(v2)&&v1>v2) m.push('via de saída: diâmetro mínimo maior que o máximo');
+  if(has(p)&&has(a)&&p>0&&a>p*p/(4*Math.PI)*1.03) m.push('anel: área de '+fmt(a,0)+' mm² não cabe num perímetro de '+fmt(p,1)+' mm (máximo possível: '+fmt(p*p/(4*Math.PI),0)+' mm²)');
+  if(has(dmin)&&has(dmax)&&has(a)&&dmin>0&&dmax>0){ const ae=Math.PI/4*dmin*dmax; if(a>ae*1.3||a<ae*0.7) m.push('anel: área de '+fmt(a,0)+' mm² não combina com os diâmetros (elipse de '+fmt(dmax,1)+' × '+fmt(dmin,1)+' mm = '+fmt(ae,0)+' mm²)'); }
+  if(has(dmin)&&has(dmax)&&has(p)&&dmin>0&&dmax>0){ const pe=Math.PI*(dmin+dmax)/2; if(p>pe*1.2||p<pe*0.85) m.push('anel: perímetro de '+fmt(p,1)+' mm não combina com os diâmetros (esperado cerca de '+fmt(pe,1)+' mm)'); }
+  [['ho-d','óstio direito'],['ho-e','óstio esquerdo'],['ho-jst','junção sinotubular'],['pr-alt-d','óstio direito (prótese)'],['pr-alt-e','óstio esquerdo (prótese)']].forEach(x=>{ const v=num(x[0]); if(has(v)&&v<0) m.push('altura negativa: '+x[1]); });
+  const di=num('pr-di'), de=num('pr-de'); if(has(di)&&has(de)&&di>de) m.push('prótese: diâmetro interno maior que o externo');
+  const b=$('an-aviso'); if(b){ b.style.display=m.length?'':'none'; b.textContent=m.length?'⚠ Confira as medidas — '+m.join('; ')+'.':''; }
+  return m;
+}
 function calcAll(){
+  taviImpossiveis();
   const dmin=num('an-dmin'), dmax=num('an-dmax');
   const der=(id,v)=>{ if(!MAN.has(id)) $(id).value=v; };   // derivada digitada à mão não é sobrescrita
   der('an-dmed', has(dmin)&&has(dmax)? fmt((dmin+dmax)/2,1):'');
@@ -5318,7 +5668,7 @@ function calcAll(){
     chip('chip-sq-'+l, q.some(x=>x[0]==='bad')?'bad':q.length?'warn':'', q.map(x=>x[1]).join(' · '));
     lvl('pr-vtstj-'+l, has(sj)&&sj<LIM.vtstjBaixo ? (pil&&pil!=='abaixo'?'bad':!pil?'warn':'') : ''); lvl('pr-vts-'+l, has(vs)&&vs<LIM.vtsBaixo?'warn':''); });
   const cac=num('v-cac'), sx=val('h-sexo');
-  if(!has(cac)) chip('chip-vcac','',''); else if(!sx) chip('chip-vcac','','informe o sexo'); else { const lim= sx==='M'?LIM.cacGraveM:LIM.cacGraveF; chip('chip-vcac', cac>=lim?'ok':'warn', cac>=lim?'≥ limiar de EA grave ('+lim+')':'abaixo do limiar de EA grave ('+lim+')'); }
+  if(!has(cac)) chip('chip-vcac','',''); else if(!sx) chip('chip-vcac','','informe o sexo'); else { const c=taviVcacCat(); chip('chip-vcac', c==='muitoProvavel'||c==='provavel'?'ok':'warn', VCAC_SELO[c]); }   // 0.12.41 (item 212): 4 faixas por sexo, as do CAC
   { const bic=val('v-morf')==='bicúspide', t=val('v-siev'); $('bic-row').style.display = bic ? '' : 'none'; $('v-rafe-ori-f').style.display = t==='1' ? '' : 'none'; $('v-rafe-calc-f').style.display = (t==='1'||t==='2') ? '' : 'none'; }   // 0.12.35 (item 150e)
   $('pp-box').style.display = $('pp-ativo').checked ? '' : 'none'; $('pp-hu-f').style.display = val('pp-trombo')==='1' ? '' : 'none';
   eixos();
@@ -5327,16 +5677,16 @@ function calcAll(){
 /* ---- eixo ilíaco-femoral D/E ---- */
 const SEG={ic:'ilíaca comum', ie:'ilíaca externa', fc:'femoral comum'};
 function sideMin(l){ const v=['ic','ie','fc'].map(s=>num(`vp-${s}-${l}`)).filter(has); return v.length? Math.min(...v):NaN; }
-function eixoInfo(l){
+function eixoInfo(l){   // 0.12.37 (dicionário v2): calibre mínimo primeiro, depois a morfologia
   const vals=['ic','ie','fc'].map(s=>({s,v:num(`vp-${s}-${l}`)})).filter(o=>has(o.v));
   const min=vals.length? vals.reduce((a,b)=>b.v<a.v?b:a):null;
   const calc=val('vp-calc-'+l), tort=val('vp-tort-'+l), atero=val('vp-atero-'+l);
-  const parts=[]; if(tort) parts.push('tortuosidade '+tort); if(atero) parts.push('ateromatose '+atero); if(calc) parts.push('calcificações '+calc);
+  const parts=[]; if(atero) parts.push('ateromatose '+atero); if(calc) parts.push(calc==='circunferenciais'?'calcificação circunferencial':'calcificações '+calc); if(tort) parts.push('tortuosidade '+tort);
   let t='';
   if(parts.length || min){
     t=`Eixo ilíaco-femoral ${l==='d'?'direito':'esquerdo'}`;
-    if(parts.length) t+=' com '+(parts.length>1? parts.slice(0,-1).join(', ')+' e '+parts[parts.length-1] : parts[0]);
-    if(min) t+=(parts.length?'; menor calibre':' com menor calibre')+` no segmento da ${SEG[min.s]} (calibre mínimo: ${fmt(min.v,1)} mm)`;
+    if(min){ const cm=`calibre mínimo de ${fmt(min.v,1)} mm na ${SEG[min.s]}`; t+= min.v<5 ? ` de pequeno calibre (${cm})` : min.v<=6 ? ` com diâmetro limítrofe (${cm})` : ` com ${cm}`; }
+    if(parts.length){ const j=parts.length>1? parts.slice(0,-1).join(', ')+' e '+parts[parts.length-1] : parts[0]; t+= min ? '; '+j : ' com '+j; }
     t+='.';
   }
   return {text:t, min:min?min.v:NaN, calc, tort, atero};
@@ -5389,10 +5739,10 @@ function sizing(){
   const g=geom(); if(!g) return null; const A=g.area, P=g.per; const r={g};
   const pct=x=>(x>=0?'+':'')+fmt(x,1)+'%';
   // SAPIEN (área) — faixas de área por TC conforme a bula do fabricante; sobredimensionamento = área nominal da prótese ÷ área do anel − 1
-  { const TS=[{size:20,lo:273,hi:345,rd:10,min:5.5,sh:'Esfera 14 Fr (acesso mín. 5,5 mm)'},
-              {size:23,lo:338,hi:430,rd:11.5,min:5.5,sh:'Esfera 14 Fr / S3X 14 Fr (acesso mín. 5,5 mm)'},
-              {size:26,lo:430,hi:546,rd:13,min:5.5,sh:'Esfera 14 Fr / S3X 14 Fr (acesso mín. 5,5 mm)'},
-              {size:29,lo:540,hi:683,rd:14.5,min:6.0,sh:'Esfera 16 Fr (acesso mín. 6,0 mm)'}];
+  { const TS=[{size:20,lo:273,hi:345,rd:10,min:5.5,sh:'eSheath 14 Fr (acesso mín. 5,5 mm)'},
+              {size:23,lo:338,hi:430,rd:11.5,min:5.5,sh:'eSheath 14 Fr (acesso mín. 5,5 mm)'},
+              {size:26,lo:430,hi:546,rd:13,min:5.5,sh:'eSheath 14 Fr (acesso mín. 5,5 mm)'},
+              {size:29,lo:540,hi:683,rd:14.5,min:6.0,sh:'eSheath 16 Fr (acesso mín. 6,0 mm)'}];
     const dentro=(t,i)=> A>=t.lo && (i===TS.length-1 ? A<=t.hi : (A<t.hi && !(i===1 && A>=430)));   // 23 mm vale até 430 (exclusive): 430 já é 26 mm
     let cand=TS.filter(dentro); const fora=!cand.length;
     if(fora) cand=[A<TS[0].lo?TS[0]:TS[TS.length-1]];
@@ -5402,7 +5752,7 @@ function sizing(){
     if(fora) exp=`área fora da faixa da bula (273–683 mm²); referência: ${cand[0].size} mm, ${exp}`;
     const maior=cand[cand.length-1], min=Math.max(...cand.map(t=>t.min));
     const rec='Edwards SAPIEN '+cand.map(t=>t.size).join(' ou ')+' mm';
-    r.sap={name:'Edwards SAPIEN 3 / Ultra / Resilia', rec, exp, sheath:'Introdutor (ESX): '+maior.sh, min, spec:`Área ref: ${fmt(A,1)} mm²<br>Perímetro ref: ${fmt(P,1)} mm`}; }
+    r.sap={name:'Edwards SAPIEN 3 / Ultra / Resilia', rec, exp, sheath:'Introdutor: '+maior.sh, min, spec:`Área ref: ${fmt(A,1)} mm²<br>Perímetro ref: ${fmt(P,1)} mm`}; }
   // Evolut (perímetro) — faixas de perímetro conforme a bula (PRO+, Tab. 2); sobredimensionamento = perímetro da prótese ÷ perímetro do anel − 1
   { const TE=[{size:23,lo:56.5,hi:62.8,min:5.0,sh:'In-Line Sheath: 14 Fr equivalente (acesso mín. 5,0 mm)'},
               {size:26,lo:62.8,hi:72.3,min:5.0,sh:'In-Line Sheath: 14 Fr equivalente (acesso mín. 5,0 mm)'},
@@ -5414,17 +5764,23 @@ function sizing(){
     let exp= orr<10? `subdimensionada (sobredimensionamento de perímetro de ${pct(o)}; risco de vazamento paravalvar)` : orr<=30? `sobredimensionamento de perímetro de ${pct(o)} (faixa da bula)` : `sobredimensionamento de perímetro de ${pct(o)} (fora da faixa da bula)`;
     if(fora) exp=`perímetro fora da faixa da bula (56,5–94,2 mm); referência: ${t.size} mm, ${exp}`;
     r.evo={name:'Medtronic Evolut (FX / PRO+)', rec:'Medtronic Evolut '+t.size+' mm', exp, sheath:t.sh, min:t.min, spec:`Perímetro ref: ${fmt(P,1)} mm<br>Ø médio: ${fmt(g.dm,1)} mm<br><span style="font-size:10px;">Ref.: IFU Medtronic Evolut PRO+ (FDA P130021S174D), Tab. 2</span>`}; }
-  // Myval (área, tamanhos intermediários)
-  { const T=[[314,'Myval 20 mm','5 Fr / 6 Fr (compatível com 5,0 mm)',5.0],[360,'Myval 21,5 mm (intermediário)','6 Fr (compatível com 5,5 mm)',5.5],[410,'Myval 23 mm','6 Fr (compatível com 5,5 mm)',5.5],[460,'Myval 24,5 mm (intermediário)','6 Fr / 7 Fr (compatível com 5,5 - 6,0 mm)',5.5],[510,'Myval 26 mm','7 Fr (compatível com 6,0 mm)',6.0],[570,'Myval 27,5 mm (intermediário)','7 Fr (compatível com 6,0 mm)',6.0],[700,'Myval 29 mm','7 Fr / 8 Fr (compatível com 6,5 mm)',6.5],[1e9,'Myval 30,5 / 32 mm (XL)','8 Fr (compatível com 7,0 mm)',7.0]];
-    const t=T.find(x=>A<x[0]);
-    r.myv={name:'Meril Myval / Octave', rec:t[1], exp:/\(intermediário\)/.test(t[1])?'sistema com tamanhos intermediários (passos de 1,5 mm), reduz escolhas limítrofes':'tamanho tradicional do sistema (passos de 1,5 mm disponíveis)', sheath:'Navigator/Introdutor: '+t[2], min:t[3], spec:`Área ref: ${fmt(A,1)} mm²<br>Passos de 1,5 mm`}; }
+  // Myval / Octacor (área) — 0.12.41: matriz de dimensionamento do fabricante (Meril, Product Brochure & Sizing Matrix 2023), enviada pelo Murilo em 23/12; faixas que se sobrepõem dão 2 tamanhos; introdutor Python 14 Fr em todos
+  { const TM=[[20,314,270,330,5.5],[21.5,363,314,380,5.5],[23,415,360,440,5.5],[24.5,471,410,500,5.5],[26,531,460,560,6.0],[27.5,594,510,630,6.0],[29,661,570,700,6.0],[30.5,731,630,770,6.5],[32,804,700,840,6.5]].map(x=>({size:x[0],nom:x[1],lo:x[2],hi:x[3],min:x[4]}));
+    const sz=t=>String(t.size).replace('.',',');
+    let cand=TM.filter(t=>A>=t.lo&&A<=t.hi); const fora=!cand.length;
+    if(fora) cand=[A<TM[0].lo?TM[0]:TM[TM.length-1]];
+    let exp=cand.map(t=>(cand.length>1?`${sz(t)} mm: `:'')+`sobredimensionamento de ${pct((t.nom/A-1)*100)}`).join('; ');
+    if(cand.length>1) exp+='; área em faixa de sobreposição entre dois tamanhos: a escolha considera calcificação, seios de Valsalva, altura coronariana e o sobredimensionamento desejado';
+    if(fora) exp=`área fora da faixa da matriz (270–840 mm²); referência: ${sz(cand[0])} mm, ${exp}`;
+    const min=Math.max(...cand.map(t=>t.min));
+    r.myv={name:'Meril Myval / Octacor', rec:'Myval '+cand.map(sz).join(' ou ')+' mm', exp, sheath:'Introdutor: Python 14 Fr expansível (acesso mín. '+fmt(min,1)+' mm)', min, spec:`Área ref: ${fmt(A,1)} mm²<br>Passos de 1,5 mm`}; }
   return r;
 }
 function coroAlert(){
   const tce=num('ho-e'), cdd=num('ho-d'), stj=num('ho-jst'); const m=[]; let cls='ok';
   const up=c=>{ if(c==='bad') cls='bad'; else if(c==='warn' && cls!=='bad') cls='warn'; };
-  if(has(tce)){ if(tce<LIM.ostioAlto){ m.push('altura do óstio da coronária esquerda baixa (< 10 mm): alto risco de oclusão coronariana esquerda'); up('bad'); } else if(tce<LIM.ostioLimit){ m.push('altura do óstio da coronária esquerda limítrofe (10-12 mm)'); up('warn'); } }
-  if(has(cdd)){ if(cdd<LIM.ostioAlto){ m.push('altura do óstio da coronária direita baixa (< 10 mm): alto risco de oclusão coronariana direita'); up('bad'); } else if(cdd<LIM.ostioLimit){ m.push('altura do óstio da coronária direita limítrofe (10-12 mm)'); up('warn'); } }
+  if(has(tce)){ if(tce<LIM.ostioAlto){ m.push('altura do óstio da coronária esquerda baixa (< 10 mm): alto risco de oclusão coronariana esquerda'); up('bad'); } else if(tce<LIM.ostioLimit){ m.push('altura do óstio da coronária esquerda limítrofe (10 a < 12 mm)'); up('warn'); } }
+  if(has(cdd)){ if(cdd<LIM.ostioAlto){ m.push('altura do óstio da coronária direita baixa (< 10 mm): alto risco de oclusão coronariana direita'); up('bad'); } else if(cdd<LIM.ostioLimit){ m.push('altura do óstio da coronária direita limítrofe (10 a < 12 mm)'); up('warn'); } }
   if(has(stj) && stj<12){ m.push('junção sinotubular baixa (< 12 mm): risco de acomodação inadequada da prótese ou de impedimento de expansão'); up('warn'); }
   return {cls,m,any:has(tce)||has(cdd)||has(stj)};
 }
@@ -5497,12 +5853,21 @@ function bicFrase(){
   const o=RAFE_ORI[val('v-rafe-ori')];
   return 'Bicúspide tipo 1 de Sievers'+(o?', com rafe '+o:'')+(c?(o?', ':', rafe ')+c:'')+'.';
 }
+/* 0.12.37 (item 171): linhas automáticas da válvula + as frases que o médico pôs (menu, lembrete ou digitadas) — o automático refaz só as suas */
+const VALVA_AUTO_RE=/^Válvula aórtica .{1,40}? com redução da abertura e calcificada \(escore|^Óstio da coronária (?:direita|esquerda) com implantação baixa \(\d|^Bicúspide tipo \d de Sievers/;
+function valvaComExtras(){
+  const g=valvaAuto(); if(!g) return g; const gl=linhasTxt(g);
+  const ext=linhasTxt($('t-valvula').value).filter(l=>!gl.includes(l) && !VALVA_AUTO_RE.test(l));
+  return gl.concat(ext).join('\n');
+}
 function valvaAuto(){
   if(cen()!=='nativa') return '';
   const cac=num('v-cac');
   let s=`Válvula aórtica ${val('v-morf')} com redução da abertura e calcificada`+(has(cac)?` (escore de cálcio da válvula de ${cac.toLocaleString('pt-BR')} UA).`:' (escore de cálcio da válvula de xxx UA).');
   const bic=bicFrase(); if(bic) s+='\n'+bic;   // 0.12.35 (item 150e)
-  const lc=val('v-calc-vsve'); if(lc) s+=`\nCalcificação ${lc} ${val('v-calc-loc')}.`;
+  // 0.12.37 (item 171): a calcificação da via de saída deixou de ser campo — vem do menu de frases (com lembrete)
+  // 0.12.37 (item 169): óstio coronariano com altura < 10 mm → linha própria (direito antes do esquerdo, como na tela)
+  ['d','e'].forEach(l=>{ const v=num('ho-'+l); if(has(v) && v<LIM.ostioAlto) s+=`\nÓstio da coronária ${l==='d'?'direita':'esquerda'} com implantação baixa (${fmt(v,1)} mm do plano do anel).`; });
   return s;
 }
 // 0.12.35 (item 150i): faixa do VTC — vale só com óstios abaixo ou na altura dos pilares (acima dos pilares a prótese não chega ao óstio)
@@ -5570,14 +5935,14 @@ const LBL = {
   mhAnelAnt:'ANEL VALVAR (mm)', blkAortaAnt:'AORTA (diâmetros - mm)', blkVasosAnt:'VASOS PÉLVICOS (diâmetros mínimos; mm)',   // rótulos até a 0.12.33 (leitura de textos antigos)
   indic:'Indicação do exame:', setor:'Setor:', idade:'Idade:', anos:'anos', sexo:'Sexo:',
   diam:'Diâmetros:', dmed:'Ø médio:', per:'Perímetro:', perd:'(Ø derivado:', area:'Área:',
-  alt:[['ho-e','Altura óstio coronariano esquerdo - anel inferior'],['ho-d','Altura óstio coronariano direito - anel inferior'],['ho-jst','Altura junção sinotubular - anel inferior']],
-  sv:'Seios de Valsalva:', svN:[['esquerdo','sv-e'],['direito','sv-d'],['não coronariano','sv-n']],
+  alt:[['ho-d','Altura óstio coronariano direito - anel inferior'],['ho-e','Altura óstio coronariano esquerdo - anel inferior'],['ho-jst','Altura junção sinotubular - anel inferior']],
+  sv:'Seios de Valsalva:', svN:[['direito','sv-d'],['esquerdo','sv-e'],['não coronariano','sv-n']],
   vsaida:'Via de saída:', icd:'Distância intercomissural:', sm:'Septo membranoso:', ang:'Angulação do anel:', proj:'projeção coplanar sugerida:',
   di:'Diâmetro interno:', de:'Diâmetro externo:', ostio:l=>'Óstio coronariano '+(l==='e'?'esquerdo':'direito')+':',
   ostCamp:[['alt','altura'],['vtc','VTC'],['vts','VTS'],['vtstj','VTSTJ']], pil:'Pilares × JST',
   aoSeg:[['ao-jst','Junção sinotubular'],['ao-asc','Ascendente'],['ao-trans','Transversa'],['ao-subE','Subclávia esquerda'],['ao-desc','Descendente'],['ao-supra','Supra renal'],['ao-infra','Infra renal'],['ao-pre','Pré-bifurcação']],
   vaSeg:[['ic','Ilíaca comum'],['ie','Ilíaca externa'],['fc','Femoral comum']], dir:'direita:', esq:'esquerda:',
-  agat0:'Ausência de calcificações coronarianas com escore de Agatston de ZERO.', agatA:'Calcificação coronariana com escore de Agatston de ', agatB:', equivalente ao percentil ',
+  agat0:'Ausência de calcificações coronarianas (escore de Agatston zero).', agatA:'Calcificação coronariana com escore de Agatston de ', agatB:', equivalente ao percentil ',
   limit:'Avaliação luminal das artérias coronárias limitada por artefatos.',
   malha:'Artérias coronárias com óstios entre a malha da prótese com enchimento preservado e sem lesões significativas nas porções proximais.',
   art:[['TRONCO DA CORONÁRIA ESQUERDA','t-cor-tce'],['ARTÉRIA DESCENDENTE ANTERIOR ESQUERDA','t-cor-da'],['ARTÉRIA CIRCUNFLEXA','t-cor-cx','esquerda'],['ARTÉRIA CORONÁRIA DIREITA','t-cor-cd','direita']], dominante:' dominante'
@@ -5642,7 +6007,6 @@ function compose(){
     if(sv.length) L.push(LBL.sv+' '+sv.join('; '));
     if(has(num('vs-dmin'))||has(num('vs-dmax'))) L.push(LBL.vsaida+' '+`${fmt(num('vs-dmax'),1)||'—'} x ${fmt(num('vs-dmin'),1)||'—'} mm`+(val('vs-dmed')?` (Ø médio ${val('vs-dmed')} mm)`:''));
     if(val('v-morf')==='bicúspide' && has(num('v-icd'))) L.push(`${LBL.icd} ${fmt(num('v-icd'),1)} mm`);   // 0.12.35 (item 150e)
-    if(has(num('sm-comp'))) L.push(`${LBL.sm} ${fmt(num('sm-comp'),1)} mm`);   // 0.12.35 (item 150h)
     if(has(num('ang'))) L.push(`${LBL.ang} ${fmt(num('ang'),0)}°`+(val('proj')?` — ${LBL.proj} ${val('proj')}`:''));
     valv.meas=L; valv.mh=LBL.mhAnel;
   }
@@ -5653,17 +6017,17 @@ function compose(){
     S.push({h:LBL.sec.viv, text:lt('viv-texto'), meas:L, mh:'', keepMeasHead:true});
   }
   const av={h:LBL.sec.aorta, text:lt('t-aorta'), meas:[], mh:'', blocks:[]};
-  // 0.12.34 (item 159): 2 colunas por tabulação, como na tela — esquerda 7–10 (JST → descendente), direita 11–13 e 17 (supra-renal → subclávia)
+  // 0.12.34 (item 159): 2 colunas por tabulação, como na tela — esquerda 7–10 (JST → descendente), direita 11–13 e 17 (suprarrenal → subclávia)
   const aoL=id=>{ const s=LBL.aoSeg.find(x=>x[0]===id); return s?mmLine(s[1],num(id)):''; };
   const colE=['ao-jst','ao-asc','ao-trans','ao-desc'].map(aoL).filter(Boolean), colD=['ao-supra','ao-infra','ao-pre','ao-subE'].map(aoL).filter(Boolean);
   const A=[]; for(let i=0;i<Math.max(colE.length,colD.length);i++) A.push([colE[i]||'',colD[i]||''].filter(Boolean).join('\t'));
   if(A.length) av.blocks.push({t:LBL.blkAorta, l:A});
-  const V=[]; LBL.vaSeg.forEach(([s,n])=>{ const d=num(`vp-${s}-d`), e=num(`vp-${s}-e`); const p=[]; if(has(d)) p.push(`${n} ${LBL.dir} ${fmt(d,1)} mm`); if(has(e)) p.push(`${n} ${LBL.esq} ${fmt(e,1)} mm`); if(p.length) V.push(p.join('\t')); });
+  // 0.12.37 (item 170, "curto"): uma linha por segmento, como na tela/PDF — "Ilíaca comum: D 11,5 mm · E 12,2 mm"
+  const V=[]; LBL.vaSeg.forEach(([s,n])=>{ const d=num(`vp-${s}-d`), e=num(`vp-${s}-e`); const p=[]; if(has(d)) p.push(`D ${fmt(d,1)} mm`); if(has(e)) p.push(`E ${fmt(e,1)} mm`); if(p.length) V.push(`${n}: ${p.join(' · ')}`); });
   if(V.length) av.blocks.push({t:LBL.blkVasos, l:V});
   S.push(av);
   const dom=val('cor-dom'); const C=[]; const ag=num('cor-agat');
   if(val('t-cor-geral')) C.push(...lt('t-cor-geral'));
-  if($('cor-limit').checked) C.push(LBL.limit);
   if(k==='viv' && $('cor-malha').checked) C.push(LBL.malha);
   const art=(nome,id)=>{ const t=cfLimpaMarcas(val(id)).trim(); if(t) C.push(`${nome} ${t}`); };
   if(COR==='com') LBL.art.forEach(([nome,id,domv])=>art(nome+(domv&&dom===domv?LBL.dominante:''),id));
@@ -5699,9 +6063,18 @@ function buildTxt(){
 /* ---- Conclusão automática ---- */
 /* ---- CONCLUSÃO (v17): templates por cenário + linhas vinculadas ao campo de origem (R1–R8, T1–T3, D1–D4 do documento de ajuste do TAVI) ---- */
 const PACS_LINHA='Medidas específicas dos calibres dos vasos acima e nas imagens disponíveis no PACS.';
+const TPL_AORTA_CALC='Aorta com calibre usual e calcificações difusas; vasos supra-aórticos com conformação e calibre usuais.';   // 0.12.37 (item 169)
+function aortaCalcificada(){ const nC=atdIds().filter(id=>/^ao-/.test(id) && ATD[id] && ATD[id].has('C')).length; return nC>=3 || linhasTxt($('t-aorta').value).some(l=>regiaoLinha(l)==='ao' && /^Aorta\b.*(calcifica|ateromatose|aterosclerose)/i.test(l)); }
+/* 0.12.40 (item 203): com alteração no território, as linhas de modelo "calibre usual"/"calibre preservado" não entram.
+   Aorta: dilatação, aneurisma, dissecção, trombo ou redução de calibre (desenho ou texto) → o modelo cita só os vasos supra-aórticos.
+   Pelve: eixo de pequeno calibre ou limítrofe (≤ 6,0 mm), ou estenose/oclusão/aneurisma/dissecção/calibre reduzido no texto → sem "Artérias pélvicas com calibre preservado." */
+const RE_AO_ALT=/dilatad|dilata[çc][ãa]o|aneurisma|dissec|trombo|tromb[óo]tic|redu[çc][ãa]o d[oe] calibre|calibre reduzido|estenose|oclus/i;
+function aortaAlterada(){ return linhasTxt($('t-aorta').value).some(l=>regiaoLinha(l)==='ao' && !/^(?:Vasos supra|Artérias? (?:viscera|rena))/i.test(l.trim()) && RE_AO_ALT.test(l)); }
+function pelveAlterada(){ return ['d','e'].some(l=>{ const v=sideMin(l); return has(v) && v<=6.0; }) || linhasTxt($('t-aorta').value).some(l=>regiaoLinha(l)==='vp' && /pequeno calibre|calibre (?:reduzido|lim[ií]trofe)|di[âa]metro lim[ií]trofe|redu[çc][ãa]o d[oe] calibre|estenose|oclus|aneurisma|dissec/i.test(l)); }
+const TPL_SUPRA='Vasos supra-aórticos com conformação e calibre usuais.', TPL_SUPRA_CALC='Aorta com calcificações difusas; vasos supra-aórticos com conformação e calibre usuais.';
 const TPL_AORTA='Aorta e vasos supra-aórticos com conformação e calibre usuais.', TPL_PELVE='Artérias pélvicas com calibre preservado.', TPL_CORON='Artérias coronárias com origem usual, sem lesões ateroscleróticas significativas.';
 /* ordem da Conclusão = ordem do laudo (T1); a Aorta e os Vasos pélvicos são duas "partes" do mesmo campo, para as frases C/T/A/D e do eixo ficarem logo depois do respectivo vaso (T2) */
-const RANK={ 't-valvula':1, 'viv-texto':1, 't-cor-geral':3, 't-cor-tce':3.1, 't-cor-da':3.2, 't-cor-cx':3.3, 't-cor-cd':3.4, 't-aorta#ao':4.6, 't-aorta#vp':6.6, 't-coracao':7, 't-outros':8 };
+const RANK={ 't-valvula':1, 'viv-texto':1, 't-cor-geral':3, 't-cor-tce':3.1, 't-cor-da':3.2, 't-cor-cx':3.3, 't-cor-cd':3.4, 't-aorta#ao':4.6, 't-aorta#vp':6.6, 't-coracao':2.5, 't-outros':8 };
 const TIT_COR={ 't-cor-tce':'Tronco da coronária esquerda', 't-cor-da':'Artéria descendente anterior esquerda', 't-cor-cx':'Artéria circunflexa', 't-cor-cd':'Artéria coronária direita' };
 const regiaoLinha=l=>/il[ií]ac|femora|p[ée]lvic|pelve/i.test(l)?'vp':'ao';
 const regiaoGerada=x=>/^(eixo-|[ATD]:vp-)/.test(x.k)?'vp':'ao';
@@ -5709,7 +6082,7 @@ const regiaoGerada=x=>/^(eixo-|[ATD]:vp-)/.test(x.k)?'vp':'ao';
 const GERADA_RE=[ /^Aneurisma sacular\/fusiforme n[ao]s? .+? com diâmetro de (?:[\d.,]+|XX|xx) (?:mm )?e comprimento de (?:XX|xx)(?: mm)?\.$/, /^Placa aterotrombótica n[ao]s? [^()]+?(?: \(calibre de [\d.,]+ mm\))?\.$/, /^Eixo ilíaco-femoral (?:direito|esquerdo)\b/ ];
 let _conhec=null;
 function conhecidas(id){
-  if(!_conhec){ _conhec={}; Object.values(DD).forEach(([key,ta,isInput])=>{ if(isInput||ta==='conclusion') return; (_conhec[ta]=_conhec[ta]||new Set()); DICT[key].forEach(t=>_conhec[ta].add(normLinha(t))); }); }
+  if(!_conhec){ _conhec={}; Object.values(DD).forEach(([key,ta,isInput])=>{ if(isInput||ta==='conclusion') return; (_conhec[ta]=_conhec[ta]||new Set()); DICT[key].concat(LEGADO[key]||[]).forEach(t=>_conhec[ta].add(normLinha(t))); }); }   // 0.12.37: + LEGADO
   return _conhec[id]||new Set();
 }
 function semValoresTavi(l){
@@ -5719,8 +6092,34 @@ function semValoresTavi(l){
     .replace(/,\s*com calibre interno efetivo mínimo de[^.]*?(?=\.(?:\s|$))/,'');                                              // prótese (pós): sem calibre/área
   return cfSemValores(t);
 }
+/* 0.12.37 (itens 169/171, dicionário v2): forma curta na Conclusão — [regex do achado, frase da Conclusão | null = não vai] */
+const CONC_CURTA=[
+  [/^Óstio da coronária (?:esquerda|direita) com implantação baixa\b/, null],   // a Conclusão já leva a frase crítica (altura < 10 mm)
+  [/^Calcificação importante na (?:via de saída|região subvalvar)/, 'Calcificação subvalvar aórtica importante.'],
+  [/^Calcificação moderada na (?:via de saída|região subvalvar)/, 'Calcificação subvalvar aórtica moderada.'],
+  [/^(?:Calcificação leve na (?:via de saída|região subvalvar)|Sem calcificação significativa na via de saída)/, null],
+  [/^Septo membranoso com comprimento\b/, null],
+  [/^Via de saída elíptica\.?$/, null],
+  [/^Calcificação (?:marcada|importante) do anel mitral\b/, 'Calcificação mitral importante.'],
+  [/^Aorta com calibre (?:usual|normal) e (?:ateromatose|aterosclerose) moderada com calcificações difus/, 'Aorta com calibre usual e calcificações difusas.'],
+  [/^Artérias viscerais com calibre preservado\b/, null],
+  [/^Câmaras cardíacas com conformação usual\.$/, null],
+  [/^(?:Aorta com calibre usual\.|Vasos supra-aórticos com conformação e calibre usuais\.)$/, null],   // o modelo da aorta já diz
+  [/^Artérias coronárias com origem usual\.$/, null],
+  [/^Avaliação luminal das artérias coronárias limitada por artefatos/, null],   // item 169: limitação não vai à Conclusão por padrão
+  [/^(?:com |Segmento |Ramos? |Primeiro |Segundo |Placas calcificadas |Não há )/, (m,l)=> (/sem (?:placas|estenoses?|lesões)|Não há evidência de placa/i.test(l) && !/\b(?:com estenose|estenoses? (?:leve|moderada|importante|grave)|possíve|prováve|oclus|anômal|intramural|fenda)/i.test(l)) ? null : undefined],   // artéria normal não vai à Conclusão
+  // 0.12.38 (desenho clicável): frases geradas da aorta e dos eixos
+  [/^Aorta com calibre usual, sem alterações parietais significativas\.$/, null],   // 0.12.40 (item 203d): o modelo da aorta já diz
+  [/^(?:Aorta com calibre usual|Demais segmentos da aorta com calibre usual) e calcificações (?:\S+ )?difusas\.$/, null],   // o modelo da aorta já leva "calcificações difusas"
+  [/^Calcificações\b.* na aorta\b/, null],
+  [/^Aneurisma (sacular|fusiforme|sacular\/fusiforme) na aorta (.+?)(?: \(diâmetro de [\d.,]+ mm\))?\.$/, m=>`Aneurisma ${m[1]} da aorta ${m[2]}.`],
+  [/^Aorta (ascendente|transversa|descendente|suprarrenal|infrarrenal|pré-bifurcação) dilatada \(/, (m,l)=>{ const sg=[]; l.replace(/Aorta (ascendente|transversa|descendente|suprarrenal|infrarrenal|pré-bifurcação) dilatada \(/g,(x,n)=>{ sg.push(n); return x; }); return sg.length>1 ? `Aorta ${mkLista(sg)} dilatadas.` : `Aorta ${m[1]} dilatada.`; }],   // 0.12.40 (item 203a): todos os segmentos dilatados, numa linha
+  [/^Eixo ilíaco-femoral (?:direito|esquerdo) (?:com calibre mínimo|com diâmetro limítrofe|de pequeno calibre)\b/, null]
+];
+function concCurta(l){ const r=CONC_CURTA.find(x=>x[0].test(l)); return r ? (typeof r[1]==='function' ? r[1](l.match(r[0]),l) : r[1]) : undefined; }
 function linhaConcl(id,l0){
   if(cfSoAchado(l0)) return '';                                           // R8: "~ " = só nos achados
+  { const cc=concCurta(cfLimpaMarcas(l0).trim()); if(cc!==undefined) return cc||''; }   // 0.12.37: forma curta
   const st=AT[id], viv=id==='viv-texto'&&/^Distância válvula-coronária/.test(l0);   // VTC com risco de obstrução: mantida como está (decisão pendente)
   const conhecida=!viv && ((st && !st.edited) || conhecidas(id).has(normLinha(l0)) || (id==='t-aorta' && GERADA_RE.some(r=>r.test(l0))));
   let c = conhecida ? semValoresTavi(l0) : cfLimpaMarcas(l0).replace(/\s*\([^()]*\bxxx\b[^()]*\)/i,'');   // o marcador "xxx UA" nunca vai à Conclusão
@@ -5740,7 +6139,7 @@ __CV_RANK = RANK;   // posições do laudo (COMMON:conclusao-vinculada)
 cvRankLinha = function(t){   // linhas sem vínculo: PACS (sempre por último), linhas do Template e medidas do anel
   const n=normLinha(t);
   if(n===normLinha(PACS_LINHA)) return 100;
-  if(n===normLinha(TPL_CORON)) return 3; if(n===normLinha(TPL_AORTA)) return 4; if(n===normLinha(TPL_PELVE)) return 6;
+  if(n===normLinha(TPL_CORON)) return 3; if(n===normLinha(TPL_AORTA)||n===normLinha(TPL_AORTA_CALC)) return 4; if(n===normLinha(TPL_PELVE)) return 6;
   if(/^(Anel aórtico:|Altura dos óstios coronarianos:)/.test(t)) return 2;
   return null;
 };
@@ -5809,26 +6208,44 @@ function taviFrasesCriticas(){
     const sj=num('pr-vtstj-'+l);
     // VTC < 4 mm: a linha "Distância válvula-coronária (VTC): … (risco de obstrução coronariana)" do texto do valve-in-valve já leva o risco à Conclusão
     const pil=val('pr-pil-'+l);
-    if(has(sj) && sj<LIM.vtstjBaixo && (pil==='na altura' || pil==='acima')) L.push('VTSTJ '+(l==='e'?'esquerdo':'direito')+' inferior a 2 mm com pilares '+pil+' da junção sinotubular, com risco de sequestro do seio coronariano '+(l==='e'?'esquerdo':'direito')+'.');
+    if(has(sj) && sj<LIM.vtstjBaixo && (pil==='na altura' || pil==='acima')) L.push('VTSTJ '+(l==='e'?'esquerdo':'direito')+' inferior a 2 mm com pilares '+pil+' da junção sinotubular, com risco de sequestro do seio de Valsalva '+(l==='e'?'esquerdo':'direito')+'.');
   });
   return L;
 }
 const TAVI_TITULOS={ 't-valvula':'Válvula aórtica', 'viv-texto':'Prótese', 't-aorta#ao':'Aorta', 't-aorta#vp':'Vasos pélvicos', 't-cor-geral':'Coronárias', 't-cor-tce':'Tronco da coronária esquerda', 't-cor-da':'Descendente anterior', 't-cor-cx':'Circunflexa', 't-cor-cd':'Coronária direita', 't-coracao':'Coração', 't-outros':'Outros achados' };
+/* 0.12.41 (item 212; Murilo 24/12: "melhor usar improvável, usar categoria intermediária tbm"; frases iguais às do CAC): escore de cálcio da válvula aórtica
+   por sexo (ESC/EACTS 2025, §8.2.1) — mulher 800 / 1200 / 1600 UA; homem 1600 / 2000 / 3000 UA. */
+const VCAC_LIM = { F:{ improvavel:800, provavel:1200, muitoProvavel:1600 }, M:{ improvavel:1600, provavel:2000, muitoProvavel:3000 } };
+const VCAC_SELO = { zero:'sem calcificação', improvavel:'EA importante improvável', indeterminada:'faixa indeterminada para EA importante', provavel:'EA importante provável', muitoProvavel:'EA importante muito provável' };
+const VCAC_FRASES = {
+  zero:'Ausência de calcificação da válvula aórtica.',
+  improvavel:'Calcificação da válvula aórtica, com escore compatível com estenose aórtica importante improvável; correlacionar com demais exames e informações clínicas.',
+  indeterminada:'Calcificação da válvula aórtica, com escore em faixa indeterminada para estenose aórtica importante; correlacionar com demais exames e informações clínicas.',
+  provavel:'Calcificação importante da válvula aórtica, com escore compatível com estenose aórtica importante provável; correlacionar com demais exames e informações clínicas.',
+  muitoProvavel:'Calcificação acentuada da válvula aórtica, com escore compatível com estenose aórtica importante muito provável; correlacionar com demais exames e informações clínicas.' };
+function taviVcacCat(){ const c=num('v-cac'), L=VCAC_LIM[val('h-sexo')]; if(!has(c) || !L) return '';
+  return c<=0?'zero' : c>=L.muitoProvavel?'muitoProvavel' : c>=L.provavel?'provavel' : c>=L.improvavel?'indeterminada' : 'improvavel'; }
 function taviFontes(){
   const k=cen(), fs=[];
   const campo=(id,key,manual)=>fs.push({ id:key, rank:RANK[key], manual:manual, titulo:TAVI_TITULOS[key], linha:function(){ const p=partesDe(id).filter(x=>x.key===key)[0]; return p ? (key==='viv-texto' ? p.linhas.map(t=>t.replace(/ \(risco limítrofe\)/g,'')) : p.linhas) : []; } });   // 0.12.35 (item 150i): o "(risco limítrofe)" do VTC fica só no achado
   campo('t-valvula','t-valvula', k!=='nativa');
   campo('viv-texto','viv-texto', !CALC.viv);
+  fs.push({ id:'vcac', rank:(RANK['t-valvula']||1)+0.05, titulo:'Escore de cálcio da válvula', linha:function(){ const c=k==='nativa'?taviVcacCat():''; return c ? [VCAC_FRASES[c]] : []; } });   // 0.12.41 (item 212)
   fs.push({ id:'resumo-anel', rank:2, titulo:'Resumo do anel', linha:taviResumoAnel });
   fs.push({ id:'resumo-ostios', rank:2.1, titulo:'Alturas dos óstios', linha:taviResumoOstios });
   fs.push({ id:'criticos', rank:2.2, titulo:'Pontos críticos (medidas)', linha:taviFrasesCriticas });   // 0.11.13
-  fs.push({ id:'tpl-cor', rank:3, titulo:'Modelo de coronárias', linha:function(){ return k==='viv' ? [TPL_CORON] : []; } });
-  fs.push({ id:'tpl-aorta', rank:4, titulo:'Modelo de aorta', linha:function(){ return k!=='pos' ? [TPL_AORTA] : []; } });
-  fs.push({ id:'tpl-pelve', rank:6, titulo:'Modelo de pelve', linha:function(){ return k!=='pos' ? [TPL_PELVE] : []; } });
+  // 0.12.38: a calcificação mitral vem do próprio campo Coração (fonte automática + forma curta)
+  fs.push({ id:'tpl-cor', rank:3, titulo:'Modelo de coronárias', linha:function(){ if(k!=='viv' || COR==='off') return [];   // 0.12.40 (item 205-5): coronárias em "Não incluir" = nenhuma linha de coronárias
+      const ids=['t-cor-geral'].concat(COR==='com'?['t-cor-tce','t-cor-da','t-cor-cx','t-cor-cd']:[]);
+      const tem=ids.some(id=>$(id) && linhasTxt($(id).value).some(l=>{ if(cfSoAchado(l)) return false; const c=concCurta(cfLimpaMarcas(l).trim()); return c===undefined || !!c; }));
+      return tem ? [] : [TPL_CORON]; } });
+  fs.push({ id:'tpl-aorta', rank:(k!=='pos' && aortaAlterada()) ? 4.7 : 4,   /* 0.12.40: com alteração, o achado da aorta vem antes da linha dos vasos supra-aórticos */ titulo:'Modelo de aorta', linha:function(){ if(k==='pos') return []; const alt=aortaAlterada(), calc=aortaCalcificada(); return [alt ? (calc ? TPL_SUPRA_CALC : TPL_SUPRA) : (calc ? TPL_AORTA_CALC : TPL_AORTA)]; } });   // 0.12.37 (item 169)
+  fs.push({ id:'tpl-pelve', rank:6, titulo:'Modelo de pelve', linha:function(){ return (k!=='pos' && !pelveAlterada()) ? [TPL_PELVE] : []; } });   // 0.12.40 (item 203c)
   fs.push({ id:'pacs', rank:100, titulo:'Linha do PACS', linha:function(){ return (k!=='pos' && $('c-pacs').checked) ? [PACS_LINHA] : []; } });
-  ['t-cor-geral','t-cor-tce','t-cor-da','t-cor-cx','t-cor-cd'].forEach(id=>campo(id,id,true));
-  campo('t-aorta','t-aorta#ao',true); campo('t-aorta','t-aorta#vp',true);
-  campo('t-coracao','t-coracao',true); campo('t-outros','t-outros',true);
+  // 0.12.38 (item 171, fluxo 3): os achados entram sozinhos na Conclusão (editados como escritos); frases normais não entram (CONC_CURTA = null)
+  if(COR!=='off') campo('t-cor-geral','t-cor-geral',false); if(COR==='com') ['t-cor-tce','t-cor-da','t-cor-cx','t-cor-cd'].forEach(id=>campo(id,id,false));
+  campo('t-aorta','t-aorta#ao',false); campo('t-aorta','t-aorta#vp',false);
+  campo('t-coracao','t-coracao',false); campo('t-outros','t-outros',false);
   return fs;
 }
 MOTOR_CFG = { campo:'conclusion', fontes:taviFontes };
@@ -5898,31 +6315,32 @@ function pdfHtml(){
   if(k!=='pos'){
     const SA=anelSel(), dmn=num('an-dmin'), dmx=num('an-dmax'), per=num('an-per'), ar=num('an-area');
     const aneis=[]; if(SA.d && (has(dmn)||has(dmx))) aneis.push(['Anel valvar',mmx(dmx,dmn)]); if(SA.p && has(per)) aneis.push(['Perímetro',fmt(per,1)+' mm']); if(SA.a && has(ar)) aneis.push(['Área',fmt(ar,0)+' mm²']); if(SA.d && val('an-dmed')) aneis.push(['Ø médio',escapeHtml(val('an-dmed'))+' mm']);
-    let ol='<div class="grp">Dimensões da raiz aórtica</div><ol>';
+    let ol='<div class="grp">Dimensões da raiz aórtica</div><ol>';   // 0.12.41 (item 206-18b): grupo sem medida não aparece; sem nenhuma, o quadro some (valve-in-valve)
     aneis.forEach(([t,v],i)=>{ ol+= i===0 ? li(1, t==='Anel valvar'?t:'Anel valvar — '+t.toLowerCase(), v) : li('','&nbsp;&nbsp;'+t,v); });
-    const sv=[['E','sv-e'],['D','sv-d'],['NC','sv-n']].filter(([,i])=>has(num(i))).map(([n,i])=>`${n} ${fmt(num(i),1)}`).join(' · ');
+    const sv=[['D','sv-d'],['E','sv-e'],['NC','sv-n']].filter(([,i])=>has(num(i))).map(([n,i])=>`${n} ${fmt(num(i),1)}`).join(' · ');
     ol+=li(2,'Seios de Valsalva (ø)',sv?sv+' mm':'');
     ol+=li(3,'Via de saída (VSVE)',mmx(num('vs-dmax'),num('vs-dmin')));
     if(has(num('v-cac'))) ol+=li('','Escore de cálcio da válvula',num('v-cac').toLocaleString('pt-BR')+' UA');
     ol+='</ol><div class="grp">Alturas em relação ao plano do anel</div><ol>';
     ol+=li(4,'Óstio coronariano direito',has(num('ho-d'))?zc(ostCls(num('ho-d')),fmt(num('ho-d'),1)+' mm'):'',1)+li(5,'Óstio coronariano esquerdo',has(num('ho-e'))?zc(ostCls(num('ho-e')),fmt(num('ho-e'),1)+' mm'):'',1)+li(6,'Junção sinotubular (altura)',has(num('ho-jst'))?fmt(num('ho-jst'),1)+' mm':'');
     if(val('v-morf')==='bicúspide' && has(num('v-icd'))) ol+=li('','Distância intercomissural',fmt(num('v-icd'),1)+' mm');   // 0.12.35 (item 150e)
-    if(has(num('sm-comp'))) ol+=li('','Septo membranoso (comprimento)',fmt(num('sm-comp'),1)+' mm');   // 0.12.35 (item 150h)
+    /* 0.12.37 (item 171): septo membranoso virou frase */
     if(has(num('ang'))) ol+=li('','Angulação do anel',fmt(num('ang'),0)+'°');
     ol+='</ol><div class="grp">Aorta proximal (diâmetros)</div><ol>';
     ol+=li(7,'Junção sinotubular (ø)',has(num('ao-jst'))?fmt(num('ao-jst'),1)+' mm':'',0,mkA('ao-jst'))+li(8,'Aorta ascendente (ø)',has(num('ao-asc'))?fmt(num('ao-asc'),1)+' mm':'',0,mkA('ao-asc'));
     ol+='</ol>';
-    h+=`<div class="pv-section-title">Medidas — raiz aórtica e anel</div>${blocoMed(ol,rootSvg(false))}`;
+    ol=ol.replace(/<div class="grp">[^<]*<\/div><ol><\/ol>/g,'');
+    if(ol) h+=`<div class="pv-section-title">Medidas — raiz aórtica e anel</div>${blocoMed(ol,rootSvg(false))}`;
   }
   // aorta e eixo ilíaco-femoral (mesmo formato)
   const dm=(a,b)=>(has(a)||has(b))?`D ${has(a)?zc(acCls(a),fmt(a,1)):'—'} · E ${has(b)?zc(acCls(b),fmt(b,1)):'—'} mm`:'';
   let ob='<div class="grp">Aorta (diâmetros)</div><ol>';
   const aoLi=(n,t,id)=>li(n,t,has(num(id))?fmt(num(id),1)+' mm':'',0,mkA(id));
-  ob+=aoLi(9,'Transversa','ao-trans')+(has(num('ao-subE'))?aoLi(17,'Subclávia esquerda (calibre mínimo)','ao-subE'):'')+aoLi(10,'Descendente','ao-desc')+aoLi(11,'Supra-renal','ao-supra')+aoLi(12,'Infra-renal','ao-infra')+aoLi(13,'Pré-bifurcação','ao-pre');
+  ob+=aoLi(9,'Transversa','ao-trans')+(has(num('ao-subE'))?aoLi(17,'Subclávia esquerda (calibre mínimo)','ao-subE'):'')+aoLi(10,'Descendente','ao-desc')+aoLi(11,'Suprarrenal','ao-supra')+aoLi(12,'Infrarrenal','ao-infra')+aoLi(13,'Pré-bifurcação','ao-pre');
   ob+='</ol><div class="grp">Eixo ilíaco-femoral (diâmetro mínimo)</div><ol>';
   ob+=li(14,'Ilíaca comum',dm(num('vp-ic-d'),num('vp-ic-e')),1,mkV('ic'))+li(15,'Ilíaca externa',dm(num('vp-ie-d'),num('vp-ie-e')),1,mkV('ie'))+li(16,'Femoral comum',dm(num('vp-fc-d'),num('vp-fc-e')),1,mkV('fc'))+'</ol>';
   const anyA=temMedidasAortaAcessos();
-  if(anyA) h+=`<div class="pv-section-title">Medidas — aorta e acessos</div>${blocoMed(ob,aortaSvg(false)+(atdIds().some(id=>atdLetras(id))?'<div class="pdf-atd-leg"><b>C</b> calcificações (aorta) · <b>T</b> trombo / placa aterotrombótica · <b>A</b> aneurisma · <b>D</b> dissecção</div>':''))}`;
+  if(anyA) h+=`<div class="pv-section-title">Medidas — aorta e acessos</div>${blocoMed(ob,aortaSvg(false)+(atdIds().some(id=>atdLetras(id))?'<div class="pdf-atd-leg"><b>C</b> calcificações (aorta) · <b>T</b> trombo / placa aterotrombótica · <b>A</b> aneurisma · <b>D</b> dissecção · <b>E</b> estenose</div>':''))}`;
   d.S.forEach(s=>{
     let lines_=[...s.text];
     const bFT=blocoFT(s.h,null);   // texto do achado = bloco da seção no texto final (títulos de medidas encerram o bloco)
@@ -5931,7 +6349,8 @@ function pdfHtml(){
     if(s.meas.length && s.keepMeasHead) lines_.push(...s.meas);
     if(s.h.startsWith('DIMENSIONAMENTO') && acTablePdf(k)) { const f=lines_.filter(l=>/^(Dimensionamento|Atenção)/.test(l)); lines_.length=0; lines_.push(...f); }
     if(!lines_.length) return;
-    h+=`<div class="pv-section-title">${escapeHtml(s.h)}</div><div class="pv-obs">${lines_.map(escapeHtml).join('\n')}</div>`;
+    const sepOst=l=>/^Óstio coronariano (?:esquerdo|direito):/.test(l)?l.replace(/: {2,}/,': ').replace(/ {3,}/g,' · '):l;   // 0.12.41 (item 206-18b): no PDF os espaços somem — separador visível
+    h+=`<div class="pv-section-title">${escapeHtml(s.h)}</div><div class="pv-obs">${lines_.map(sepOst).map(escapeHtml).join('\n')}</div>`;
     if(s.h.startsWith('DIMENSIONAMENTO')) h+=acTablePdf(k);
   });
   const conclPdf=blocoFT(LBL.sec.concl,d.concl);
@@ -5944,7 +6363,7 @@ function pdfHtml(){
 }
 function buildPdf(){   // a prévia só é montada com a aba PDF visível (ao abrir a aba, monta uma vez)
   if(!$('panePdf').classList.contains('on')) return;
-  $('pdfSheet').innerHTML=crPdfCt(pdfHtml(), { sigla: 'TAVI', fontes: 'SCCT (JACC Cardiovasc Imaging 2019;12:1); ESC/EACTS (Eur Heart J 2022;43:561); instruções de uso (IFU) dos fabricantes' }); refreshSvgVals(true);   // 0.12.14 (item 83)
+  $('pdfSheet').innerHTML=crPdfCt(pdfHtml(), { sigla: 'TAVI', fontes: 'SCCT (JACC Cardiovasc Imaging 2019;12:1); ESC/EACTS 2025 (Eur Heart J, doi:10.1093/eurheartj/ehaf194); instruções de uso (IFU) dos fabricantes' }); refreshSvgVals(true);   // 0.12.14 (item 83)
 }
 
 /* ---- atualização geral ---- */
@@ -5953,6 +6372,7 @@ function refresh(){
   { const a=document.activeElement; if(!(a && SRC.some(s=>s.el===a))) agendar('motor',()=>motorRessincroniza(true),200); }
   agendar('texto', renderTextoFinal);        // texto final, realces e valores dos esquemas: ~100 ms depois da última alteração
   agendar('pdf', buildPdf);
+  agendar('lembretes', ()=>{ if(typeof lembretes==='function') lembretes(); });   // 0.12.37 (item 171)
   agendarRascunho();
 }
 function renderTextoFinal(){
@@ -6020,7 +6440,7 @@ function applyCenario(keep){
 }
 
 function init(){
-  atdInjeta(); atdLoad(); desenhaFigs();
+  atdLoad(); mkLoad(); mkInit(); desenhaFigs();   // 0.12.38: marcações no desenho (sem os botões C/T/A/D ao lado dos campos)
   // derivadas digitadas à mão (Ø médio, excentricidade, Ø deriv., VSVE médio): o campo fica "manual"
   // (âmbar) e deixa de ser recalculado; apagar o campo volta ao cálculo (este listener é registrado
   // ANTES do refresh genérico.
@@ -6039,7 +6459,7 @@ function init(){
   // textos automáticos editáveis (com bandeira “editado”, restaurar e + Conclusão)
 
   regAuto('tec-texto', tecnicaAuto, false);
-  regAuto('t-valvula', valvaAuto, true);
+  regAuto('t-valvula', valvaComExtras, true);   // 0.12.37 (item 171): o automático não apaga as frases do médico
   regAuto('viv-texto', vivAuto, true);
   regAuto('ac-texto', acAuto, false);
   // demais fontes que podem ir para a Conclusão
@@ -6215,7 +6635,7 @@ function avisoCopiadoComId(modo){
 }
 // 0.5.0: o botão "Salvar RTF formatado" saiu; o RTF sai com o Copy&Paste (opção ligada de início), pelo Ctrl+S e pelo painel de Rascunhos.
 $('btnCopiar').addEventListener('click',()=>portaoExportacao(copiarFormatado));
-function buildPrintView(){ $('printView').innerHTML=crPdfCt('<div class="sheet pv-page"><div class="pdf-sheet pdf-print">'+pdfHtml()+'</div></div>', { sigla: 'TAVI', fontes: 'SCCT (JACC Cardiovasc Imaging 2019;12:1); ESC/EACTS (Eur Heart J 2022;43:561); instruções de uso (IFU) dos fabricantes' }); refreshSvgVals(true); }   // 0.12.14 (item 83)
+function buildPrintView(){ $('printView').innerHTML=crPdfCt('<div class="sheet pv-page"><div class="pdf-sheet pdf-print">'+pdfHtml()+'</div></div>', { sigla: 'TAVI', fontes: 'SCCT (JACC Cardiovasc Imaging 2019;12:1); ESC/EACTS 2025 (Eur Heart J, doi:10.1093/eurheartj/ehaf194); instruções de uso (IFU) dos fabricantes' }); refreshSvgVals(true); }   // 0.12.14 (item 83)
 function limparPrintView(){ $('printView').innerHTML=''; }   // Ctrl+P fora do botão imprime página em branco
 let imprimindo=false;
 window.addEventListener('afterprint',()=>{ limparPrintView(); imprimindo=false; });
@@ -6247,7 +6667,7 @@ const NUM='([\\d.,]+|—)';
 function limparDestaques(){ IMPORTADOS.forEach(id=>{ const e=$(id); if(e) e.classList.remove('campo-importado'); }); IMPORTADOS=new Set(); atualizaContador(); }
 
 function processarImportacao(){
-  const raw=$('importText').value.replace(/^\s*Arquivo:[^\n]*(\n|$)/,'');   // a linha "Arquivo:" (nome do arquivo) não é lida: a identificação é redigitada
+  const raw=$('importText').value.replace(/^\s*Arquivo:[^\n]*(\n|$)/,'').replace(/supra-renal/g,'suprarrenal').replace(/infra-?renal/g,'infrarrenal');   /* 0.12.41 (item 206-20): grafia antiga dos laudos salvos */   // a linha "Arquivo:" (nome do arquivo) não é lida: a identificação é redigitada
   if(!raw.trim()){ toast(MSG_COLE_TEXTO); return; }
   limparDestaques(); restaurarEstado(SNAP); $('marca-educativo').checked=false; $('marca-incompleto').checked=false; $('marca-revisado').checked=false;
   TRACK=true; const ok=[]; let falha=null;
@@ -6303,7 +6723,8 @@ function processarImportacao(){
     const txt=ls.slice(0,fim); if(txt.length){ impSet('t-aorta',txt.join('\n')); ok.push('Aorta e vasos (texto)'); }
     const blocoA=iA<0?'':ls.slice(iA+1,iV>iA?iV:ls.length).join('\n'), blocoV=iV<0?'':ls.slice(iV+1,iA>iV?iA:ls.length).join('\n');
     LBL.aoSeg.forEach(([id,l])=>{ const v=grab(blocoA,new RegExp('^'+RX(l)+':\\s*([\\d.,]+)','m')); if(v) impNum(id,v); });
-    LBL.vaSeg.forEach(([s,n])=>['d','e'].forEach(l=>{ const v=grab(blocoV,new RegExp(RX(n)+' '+RX(l==='d'?LBL.dir:LBL.esq)+'\\s*([\\d.,]+)')); if(v) impNum('vp-'+s+'-'+l,v); }));
+    LBL.vaSeg.forEach(([s,n])=>['d','e'].forEach(l=>{ const v=grab(blocoV,new RegExp(RX(n)+' '+RX(l==='d'?LBL.dir:LBL.esq)+'\\s*([\\d.,]+)'))   // até a 0.12.36
+      || grab(blocoV,new RegExp(RX(n)+':[^\\n]*?\\b'+(l==='d'?'D':'E')+'\\s+([\\d.,]+)')); if(v) impNum('vp-'+s+'-'+l,v); }));   // 0.12.37 (item 170): "Ilíaca comum: D 11,5 mm · E 12,2 mm"
     if(blocoA||blocoV) ok.push('Medidas da aorta e dos acessos');
   }
   // dimensionamento
@@ -6312,12 +6733,11 @@ function processarImportacao(){
   // coronárias
   if(R.cor!==undefined && k!=='pos'){
     const ls=linhasTxt(R.cor); const geral=[]; let completo=false;
-    const rxAgat=new RegExp('^'+RX(LBL.agatA)+'([\\d.,]+)(?:'+RX(LBL.agatB)+'(\\d+(?:,\\d+)?|XX))?\\.$');
+    const rxAgat=new RegExp('^'+RX(LBL.agatA)+'([\\d.,]+)(?:'+RX(LBL.agatB)+'(?:acima de |abaixo de )?(\\d+(?:,\\d+)?|XX))?\\.$');
     ls.forEach(l=>{
       let m;
       if(l===LBL.agat0){ impSet('cor-agat','0'); geral.push(l); return; }
       if((m=l.match(rxAgat))){ impSet('cor-agat',m[1].replace(/\./g,'').replace(',','.')); if(m[2] && m[2]!=='XX') impSet('cor-perc',m[2].replace(',','.')); geral.push(l); return; }
-      if(l===LBL.limit){ $('cor-limit').checked=true; return; }
       if(k==='viv' && l===LBL.malha){ $('cor-malha').checked=true; return; }
       const a=LBL.art.find(([p])=>l.startsWith(p));
       if(a){ completo=true; const ad=LBL.art.find(([p,,dv])=>dv && l.startsWith(p+LBL.dominante+' ')); if(ad) $('cor-dom').value=ad[2];
@@ -6333,10 +6753,40 @@ function processarImportacao(){
   }catch(err){ falha=err; }
   finally{   // estado sempre restaurado, mesmo se a análise do texto falhar no meio
     TRACK=false; FINAL_CUSTOM=false; flagFinal.classList.remove('show'); btnRestFinal.classList.remove('show');
-    refresh(); marcarComoAlterado(); destacarImportados(); confirmarOutliersExistentes(FAIXAS); SEGID.atualizar();
+    migraCamposValva(); refresh(); marcarComoAlterado(); destacarImportados(); confirmarOutliersExistentes(FAIXAS); SEGID.atualizar();
   }
   const s=$('importSummary'); s.style.display='block'; s.className='warnbanner';
   s.innerHTML='<b>'+ok.length+' bloco(s) reconhecido(s) e preenchido(s).</b> Identificação do paciente (ID, nome, hospital, data) não é importada — preencha-a novamente.<br><span style="font-weight:600;">Revise cada campo (destacado em amarelo) antes de gerar o laudo — a importação é só um ponto de partida.</span>'+(falha?'<br><span style="color:var(--red);font-weight:700;">Atenção: a leitura do texto foi interrompida por um erro ('+escapeHtml(falha.message||String(falha))+'); os campos acima foram preenchidos só até esse ponto.</span>':'');
+}
+/* 0.12.37 (item 171): lembretes — assuntos que eram campos e viraram frases; ○ em aberto → ✓ quando há frase (do menu ou digitada). Não bloqueiam nada. */
+const LEMBRETES=[
+  { k:'Calcificação da via de saída', re:/via de saída|subvalvar|trígono/i, op:()=>DICT.valvula.filter(t=>/via de saída|subvalvar/i.test(t) && !/^Via de saída elíptica/.test(t)) },
+  { k:'Septo membranoso', re:/septo membranoso/i, op:()=>DICT.valvula.filter(t=>/^Septo membranoso/.test(t)) }
+];
+function lembretes(){
+  const box=$('lem-valva'), tot=$('lem-tot'); if(!box) return;
+  if(cen()!=='nativa'){ box.innerHTML=''; tot.textContent=''; return; }
+  const t=$('t-valvula').value, abertos=LEMBRETES.filter(l=>!l.re.test(t)).length;
+  const sig=LEMBRETES.map(l=>l.re.test(t)?1:0).join(''); if(box.dataset.sig!==sig){ box.dataset.sig=sig;
+    box.innerHTML='<span>Lembretes:</span>'+LEMBRETES.map((l,i)=>l.re.test(t) ? `<span class="lb"><button type="button" class="lm ok" tabindex="-1">✓ ${l.k}</button></span>`
+      : `<span class="lb"><button type="button" class="lm" data-i="${i}" title="Escolher a frase">○ ${l.k}</button><span class="pop">${l.op().map(o=>`<div data-f="${escapeHtml(o)}">${escapeHtml(o)}</div>`).join('')}</span></span>`).join(''); }
+  tot.textContent = abertos ? `${abertos} lembrete${abertos>1?'s':''} em aberto em Válvula e anel (não impede gerar nem copiar).` : '';
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest && e.target.closest('#lem-valva button.lm[data-i]');
+  if(b){ const p=b.nextElementSibling, on=p.classList.contains('on'); document.querySelectorAll('#lem-valva .pop.on').forEach(x=>x.classList.remove('on')); if(!on) p.classList.add('on'); return; }
+  const f=e.target.closest && e.target.closest('#lem-valva .pop div[data-f]');
+  if(f){ const s=$('dd-valvula'); s.value=f.dataset.f; s.dispatchEvent(new Event('change',{bubbles:true})); $('lem-valva').dataset.sig=''; lembretes(); return; }
+  document.querySelectorAll('#lem-valva .pop.on').forEach(x=>x.classList.remove('on'));
+});
+['input','change'].forEach(ev=>document.addEventListener(ev,()=>{ clearTimeout(lembretes._t); lembretes._t=setTimeout(lembretes,150); }));
+/* 0.12.37 (item 171): campos antigos da via de saída e do septo → frases em Válvula e anel */
+function migraCamposValva(){
+  const ta=$('t-valvula'); if(!ta) return; const L=linhasTxt(ta.value), add=[];
+  const lc=val('v-calc-vsve'); if(lc && !L.some(l=>/via de saída|subvalvar|trígono/i.test(l))) add.push(`Calcificação ${lc} ${val('v-calc-loc')}.`);
+  const sm=num('sm-comp'); if(has(sm) && !L.some(l=>/Septo membranoso/i.test(l))) add.push(`Septo membranoso com comprimento de ${fmt(sm,1)} mm.`);
+  if(add.length){ ta.value=L.concat(add).join('\n'); if(typeof autoGrowTextarea==='function') autoGrowTextarea(ta); }
+  setVal('v-calc-vsve',''); setVal('sm-comp','');
 }
 function destacarImportados(){
   IMPORTADOS.forEach(id=>{ const e=$(id); if(!e) return; e.classList.add('campo-importado');
@@ -6357,7 +6807,7 @@ function capturarEstado(){ return { v:ctrls().map(e=>[e.id, e.type==='checkbox'?
 function restaurarEstado(S){
   S.v.forEach(([id,v])=>{ const e=$(id); if(!e) return; if(e.type==='checkbox') e.checked=v; else { e.value=v; if(e.tagName==='TEXTAREA') autoGrowTextarea(e); } });
   Object.entries(AT).forEach(([id,st])=>{ st.edited=false; st.flag.classList.remove('show'); st.restore.style.display='none'; });
-  Object.keys(__APLIC).forEach(k=>delete __APLIC[k]); atdLoad();
+  Object.keys(__APLIC).forEach(k=>delete __APLIC[k]); atdLoad(); mkLoad(); mkLista_ui();
   $('h-setor-outro').style.display = $('h-setor').value==='__outro__' ? 'block' : 'none';
   setCalc('ac',S.calc.ac); setCalc('viv',S.calc.viv); setCalc('fig',S.calc.fig!==false); setCor(S.cor);
   MAN.clear(); document.querySelectorAll('input.der').forEach(e=>e.classList.remove('manual'));
@@ -6390,6 +6840,7 @@ function carregarRascunho(d){   // d = estado de um item da lista de rascunhos (
   window.__carregandoRascunho=true; setTimeout(()=>{ window.__carregandoRascunho=false; },0);   // enquanto restaura, o motor não refaz linhas
   const els=draftCtrls().filter(e=>d.campos[e.id]!==undefined);
   els.filter(e=>e.tagName==='SELECT').concat(els.filter(e=>e.tagName!=='SELECT')).forEach(e=>{ if(e.type==='checkbox'||e.type==='radio') e.checked=!!d.campos[e.id]; else e.value=d.campos[e.id]; });
+  if(d.campos['cor-limit']===true){ const g=$('t-cor-geral'); if(!linhasTxt(g.value).includes(LBL.limit)) g.value=(g.value.trim()?g.value.trim()+'\n':'')+LBL.limit; }   // 0.12.37 (item 168): caixa antiga → frase
   cvImporta($('conclusion'),d.cv);
   if(typeof grcImporta==='function') grcImporta(d.gerar);   // 0.12.16: estado do Gerar (rascunho antigo: "do rascunho")
   motorImporta(d.motor,d.cv);   // quem estava solto (rascunho antigo: só ficam ligadas as fontes que tinham vínculo)
@@ -6402,10 +6853,11 @@ function carregarRascunho(d){   // d = estado de um item da lista de rascunhos (
   MAN.clear(); document.querySelectorAll('input.der').forEach(e=>e.classList.remove('manual')); (d.man||[]).forEach(id=>{ if($(id)){ MAN.add(id); $(id).classList.add('manual'); } });   // derivadas digitadas à mão
   Object.entries(AT).forEach(([id,st])=>{ const on=(d.at||[]).includes(id); st.edited=on; st.flag.classList.toggle('show',on); st.restore.style.display=on?'':'none'; });
   Object.keys(__APLIC).forEach(k=>delete __APLIC[k]); Object.assign(__APLIC,d.aplic||{});
-  atdLoad();   // C / T / A / D vêm do campo oculto restaurado acima
+  atdLoad(); mkLoad(); mkLista_ui(); setTimeout(conclLista,0);   // C / T / A / D vêm do campo oculto restaurado acima; 0.12.38: marcações do desenho (#mk-json; rascunho antigo = migração)
   FINAL_CUSTOM=!!d.finalCustom;
   applyCenario(true);
   if(FINAL_CUSTOM){ $('finalText').value=d.finalText||''; flagFinal.classList.add('show'); btnRestFinal.classList.add('show'); FINAL_BASE=(typeof d.finalBase==='string')?d.finalBase:buildTxt(); CONCL_BASE=(typeof d.conclBase==='string')?d.conclBase:val('conclusion').trim(); buildPdf(); atualizaStale(); }
+  migraCamposValva();
   document.querySelectorAll('textarea.autogrow').forEach(autoGrowTextarea);
   confirmarOutliersExistentes(FAIXAS); SEGID.atualizar();
   statusRascunho('rascunho carregado'); return true;
@@ -6727,16 +7179,17 @@ crFerramentas({ marcar: ['#cb-viv'], nota: { depoisDe: 'sec-calculadoras', html:
   perc.after(rst);
   let man = false, ultimoAuto = null;
   function calc(){ const ag = agat.value.trim(), sx = val('h-sexo'), id = Number(val('h-idade'));
-    return ag !== '' && Number(ag) > 0 && typeof window.crMesaPercentil === 'function' ? window.crMesaPercentil(sx, id, Number(ag)) : null; }
+    return ag !== '' && Number(ag) > 0 && typeof window.crMesaPercentilLim === 'function' ? window.crMesaPercentilLim(sx, id, Number(ag)) : null; }   /* 0.12.41 (item 198): fora de 45–84 anos usa a idade-limite */
   function sinc(){
     const p = calc(), auto = p ? String(p.percentile) : '';
     if (!man && perc.value !== '' && perc.value !== auto && perc.value !== ultimoAuto) man = true;   // valor digitado (ou vindo do rascunho) diferente do calculado
     let mudou = false;
     if (!man && perc.value !== auto){ perc.value = auto; mudou = true; }
     ultimoAuto = auto;
+    const q = p && p.outOfRange && !(man && perc.value !== auto) ? (p.jovem ? 'acima de ' : 'abaixo de ') : ''; if ((perc.dataset.qual || '') !== q){ perc.dataset.qual = q; mudou = true; }
     perc.classList.toggle('calc-field', !!p);
     perc.classList.toggle('man', !!p && man && perc.value !== '' && perc.value !== auto);
-    perc.title = p ? 'Percentil pela tabela MESA (raça branca; idade ' + p.age + ', sexo ' + val('h-sexo') + '). Digite para trocar; ↺ volta ao calculado.' : 'Sem cálculo: informe idade (45–84 anos), sexo e escore coronariano > 0.';
+    perc.title = p ? 'Percentil pela tabela MESA (raça branca; idade ' + p.age + ', sexo ' + val('h-sexo') + '). ' + (p.outOfRange ? 'Idade fora da tabela (45–84 anos): sai como “percentil ' + (p.jovem ? 'acima de ' : 'abaixo de ') + p.percentile + '”. ' : '') + 'Digite para trocar; ↺ volta ao calculado.' : 'Sem cálculo: informe idade, sexo e escore coronariano > 0.';
     return mudou;
   }
   perc.addEventListener('input', e => { if (e.isTrusted){ man = perc.value !== ''; sinc(); } });
@@ -7498,6 +7951,30 @@ function taviLayout(){
   fe('viv', 'Valve-in-valve', $('cb-viv'), () => ({ dot: CALC.viv ? 'g' : '', x: cen() === 'nativa' }));
   fe('ac', 'Dimensionamento e acessos', $('cb-ac'), () => ({ dot: CALC.ac ? 'g' : '', x: cen() === 'pos' }));
   crLcAtalhos(cAch, [['fig', 'med'], ['viv', 'ac']]);
+  // 0.12.39 (item 171): Atalhos recolhidos; chaves de cenário e seções no topo das Medidas
+  (function(){
+    const at = cAch.querySelector('.lc-sub-at');
+    if (at) setTimeout(() => { if (at.closest('details.lc-at-det')) return; const d = document.createElement('details'); d.className = 'lc-at-det'; d.innerHTML = '<summary>Atalhos <span>vai direto à ferramenta</span></summary>'; at.before(d); d.appendChild(at); at.style.marginTop = '6px'; }, 0);
+    const bar = document.createElement('div'); bar.id = 'tv-chaves'; bar.className = 'tv-chaves';
+    bar.innerHTML = '<span class="tv-ch-g" role="group" aria-label="Cenário"><b>Cenário</b>' +
+      '<button type="button" data-cen="nativa">Nativa</button><button type="button" data-cen="viv">Valve-in-valve</button><button type="button" data-cen="pos">Pós-implante</button></span>' +
+      '<span class="tv-ch-g"><b>No laudo</b><button type="button" data-cc="ac">Dimensionamento e acessos</button><button type="button" data-cc="viv">Anel protético</button></span>';
+    const h = secMed.querySelector('h2, .lc-h2, h3') ; (h && h.parentNode === secMed ? h : secMed.firstElementChild).after(bar);
+    const cb = k => document.querySelector('input.calc-cb[data-calc="' + k + '"]');
+    const sinc = () => {
+      const c = $('cenario').value;
+      bar.querySelectorAll('[data-cen]').forEach(b => { const on = b.dataset.cen === c; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+      bar.querySelectorAll('[data-cc]').forEach(b => { const x = cb(b.dataset.cc); const on = !!(x && x.checked); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.disabled = !x || x.disabled; b.style.display = (b.dataset.cc === 'viv' && c === 'nativa') ? 'none' : ''; });
+    };
+    bar.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.cen){ const s = $('cenario'); if (s.value !== b.dataset.cen){ s.value = b.dataset.cen; s.dispatchEvent(new Event('change', { bubbles: true })); } }
+      else if (b.dataset.cc){ const x = cb(b.dataset.cc); if (x && !x.disabled) x.click(); }
+      setTimeout(sinc, 0);
+    });
+    document.addEventListener('change', e => { if (e.target && (e.target.id === 'cenario' || e.target.classList.contains('calc-cb'))) setTimeout(sinc, 0); }, true);
+    setInterval(sinc, 1500); sinc();
+  })();
   // 5) card "Gerar Conclusão" (Resumo acima do botão) e Conclusão
   const cf = fs.parentNode.querySelector('.concl-full') || document.querySelector('.concl-full'), hCon = cf.querySelector('h2.section');
   const secCon = crLcSecao({ id: 'lc-sec-concl', h2: hCon, titulo: 'Conclusão', nodes: [hCon].concat([...cf.children].filter(n => n !== hCon)) });
@@ -7508,7 +7985,7 @@ function taviLayout(){
     cols.push({ titulo: 'Válvula e anel', linhas: [{ dot: per ? 'g' : '', txt: 'Perímetro do anel: ' + (per ? per + ' mm' : '—'), ferr: 'ac' }, { dot: vc ? 'g' : '', txt: 'Escore Ca valvar: ' + (vc ? Number(vc).toLocaleString('pt-BR') + ' UA' : '—'), ferr: 'med' }].concat(CALC.viv ? [{ dot: 'g', txt: 'Valve-in-valve: ' + (l1(val('viv-texto')) || '—'), ferr: 'viv' }] : []) });
     cols.push({ titulo: 'Acessos', linhas: [{ dot: CALC.ac ? 'g' : '', txt: CALC.ac ? (l1(val('ac-texto')) || '—') : 'calculadora fora do laudo', ferr: 'ac' }] });
     const ag = val('cor-agat'), pc = val('cor-perc');
-    cols.push({ titulo: 'Coronárias', linhas: [{ dot: ag ? 'g' : '', txt: 'Agatston coronariano: ' + (ag ? Number(ag).toLocaleString('pt-BR') + (pc ? ' · percentil ' + pc : '') : '—'), ferr: 'med' }] });
+    cols.push({ titulo: 'Coronárias', linhas: [{ dot: ag ? 'g' : '', txt: 'Agatston coronariano: ' + (ag ? Number(ag).toLocaleString('pt-BR') + (pc ? ' · percentil ' + (document.getElementById('cor-perc').dataset.qual || '') + pc : '') : '—'), ferr: 'med' }] });
     return cols;
   });
   // a trava da identificação (SEGID) marca 'inert' nos filhos da área travada: os nós movidos levariam a marca junto — limpa e deixa o SEGID reaplicar
@@ -7533,6 +8010,23 @@ function taviLayout(){
     imediato: '.grc-imed,#btnRecarregarAchados,#btnLimparImpressao,#btnDesfazerImpressao,#btnDesfazerTemplate',
     css: '.grc-oculto{display:none!important}'
   });
+  // 0.12.37 (item 169): no ⟳ Gerar achados, as linhas do eixo ilíaco-femoral entram sozinhas quando há ateromatose/calcificação marcada
+  { const eixosAuto=()=>{ if(cen()==='pos') return; const ta=$('t-aorta'); let mudou=false;
+      ['d','e'].forEach(l=>{ const i=eixoInfo(l); if(!i.text || !(i.atero||i.calc)) return; const x={k:'eixo-'+l, t:i.text};
+        const cur=cursorGerada(x); try{ ta.setSelectionRange(cur,cur); }catch(_){} if(aplicarLinhas(ta,'gen:'+x.k,[x.t])) mudou=true; });
+      if(mudou) refresh(); };
+    const _ga=grcAchados; grcAchados=function(soId,forca){ const r=_ga(soId,forca); if(!soId) setTimeout(()=>{ mkSincroniza(); refresh(); setTimeout(()=>conclSegue(true),60); },0); return r; }; void eixosAuto; }   // 0.12.38: o desenho escreve a aorta e os eixos; um botão gera também a Conclusão
+  // 0.12.38 (item 171, fluxo 1): um botão só; a Conclusão acompanha os achados depois de gerada; sem "Gerar Conclusão", "Incluir todos" e botões "+ Conclusão"
+  { const bA=$('gr-btn-ach'); if(bA){ bA.textContent='⟳ GERAR LAUDO A PARTIR DAS MEDIDAS'; bA.title='Escreve os achados e a Conclusão a partir das medidas, do desenho e das ferramentas. Depois, a Conclusão acompanha os achados.'; }
+    const esconde=()=>{ ['gr-btn-con','gr-bar-con','cr-incl-todos'].forEach(i=>{ const e=$(i); if(e) e.style.display='none'; });
+      document.querySelectorAll('.cbtn').forEach(b=>{ if(/Conclusão/.test(b.textContent) && b.style.display!=='none') b.style.display='none'; }); };
+    esconde(); setInterval(esconde,1500);
+    const ic=$('gr-info-con'); if(ic) ic.style.display='none';
+    document.addEventListener('focusout',e=>{ const id=e.target&&e.target.id||''; if(/^(t-|viv-texto$|ac-texto$)/.test(id)) conclSegue(); });
+    document.addEventListener('change',e=>{ const id=e.target&&e.target.id||''; if(/^(t-|dd-|viv-texto$|ac-texto$)/.test(id)) conclSegue(); });
+    $('conclusion').addEventListener('input',()=>setTimeout(conclLista,0));
+    conclLista(); }
+
   // Template (Cenário) e "Desfazer troca de Template" agem na hora (como no ECO): o texto escrito vira o novo "padrão"
   const tplAgora = () => { GRC.lib = true; setTimeout(() => { GRC.lib = false; grcPadrao(); }, 450); };
   $('cenario').addEventListener('change', tplAgora, true);
@@ -7553,7 +8047,7 @@ function taviLayout(){
     const n = parseFloat(a.replace(/\./g, '').replace(',', '.')); if (!isFinite(n)) return '';
     if (n === 0) return LBL.agat0;
     const p = String($('cor-perc').value || '').trim();
-    return LBL.agatA + n.toLocaleString('pt-BR') + (p ? LBL.agatB + p.replace('.', ',') : '') + '.';
+    return LBL.agatA + n.toLocaleString('pt-BR') + (p ? LBL.agatB + ($('cor-perc').dataset.qual || '') + p.replace('.', ',') : '') + '.';
   }
   const ehAgat = l => l === LBL.agat0 || l.indexOf(LBL.agatA) === 0;
   function sync(){

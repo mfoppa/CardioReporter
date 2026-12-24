@@ -191,7 +191,7 @@ textarea{min-height:24px;line-height:1.35;padding:3px 6px}
 // "laudo_cac_v0.1.0.html" → "v0.1.0"; "laudo_cac_v0.1.0 (1).html" → "v0.1.0"; nomes antigos: "laudo_cac_v19.html" → "v19"; "laudo_rmc_v22_1.html" → "v22.1".
 // 0.10.3: preenchida pelo montar.js; vale mesmo que o arquivo seja renomeado (ex.: rmc.html no GitHub Pages)
 function versaoDoArquivo(){
-  var CR_VERSAO = '0.12.35';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
+  var CR_VERSAO = '0.12.41';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
   if (CR_VERSAO.indexOf('@@') < 0) return 'v' + CR_VERSAO;
   try {
     var nome = (document.location.pathname || '').split('/').pop() || '';
@@ -205,15 +205,27 @@ function versaoDoArquivo(){
 // Uma frase "está presente" em um texto se alguma LINHA, normalizada (normLinha: espaços/pontuação final/caixa), for igual à frase normalizada.
 function frasePresente(texto, frase){
   var alvo = normLinha(frase); if (!alvo) return false;
-  return String(texto == null ? '' : texto).split('\n').some(function(l){ return normLinha(l) === alvo; });
+  // 0.12.41, 14ª rodada (item 182): também quando a frase é uma das sentenças de uma linha ("Volumes e espessuras normais. Função… preservadas.")
+  return String(texto == null ? '' : texto).split('\n').some(function(l){ return normLinha(l) === alvo || l.split(/(?<=[.!?])\s+/).some(function(x){ return normLinha(x) === alvo; }); });
 }
 // 0.12.27 (itens 122 e 123, Murilo 18/12): na saída (texto final, RTF, Copy&Paste e PDF) a frase não começa com "com" — o sujeito é o título da
 // estrutura, a frase começa com maiúscula ("…anel mitral. Regurgitação leve.") — e não há vírgula antes de "com" ("Volumes normais com disfunção…").
 // Também tira palavra repetida em sequência (item 129). Os campos da tela não mudam: os menus, Templates e regras continuam lendo as frases como estão.
+// 0.12.41 (item 206-17; planilha "Vírgulas antes de com", Murilo 23/12): a vírgula antes de "com" sai onde é dispensável e fica nestes trechos.
+var CR_VIRG_FICA = new RegExp([
+  'oclusão total no segmento [^,.\\n]*, com recanalização', '\\(lusória\\), com trajeto', 'curso normais, com placas',
+  'defeito de coaptação das cúspides, com regurgitação importante', 'bertura excêntrica, funcionalmente bicúspide, com fusão', ', com rafe',
+  '\\(mista\\), com espessamento', '\\(septal pouch\\), com largura', ', com morfologia septal convexa',
+  'ipertrofia [^,.\\n]*, com espessura máxima', '\\(≥ 15% da massa do ventrículo esquerdo\\), com achados',
+  'bicúspide, com abertura reduzida e provável estenose',
+  'contato septal, com fluxo turbulento', 'em relação ao anel, com risco aumentado'
+].join('|'), 'g');
 function crEstiloFrase(t){
   return String(t == null ? '' : t)
     .replace(/(^|[.!?][ \t]+)com[ \t]+(\S)/gm, function(m, a, c){ return a + c.toUpperCase(); })
+    .replace(CR_VIRG_FICA, function(m){ return m.replace(/,([ \t]+)com\b/g, ',\u0001com'); })   // 0.12.41 (item 206-17): vírgulas que ficam (lista aprovada pelo Murilo em 23/12)
     .replace(/,[ \t]+com\b/g, ' com')
+    .replace(/,\u0001com/g, ', com')
     .replace(/(^|[^\p{L}\d])(\p{L}{2,})[ \t]+\2(?![\p{L}\d])/gimu, '$1$2');   // 0.12.27 (item 129): palavra repetida em sequência ("deste deste", "ao ao"); números não
 }
 function crEstiloTexto(t){ return crEstiloFrase(t); }
@@ -538,12 +550,16 @@ var CRLight = (function(){
   function slug(t){ return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '').toUpperCase(); }
   function dataArq(){ var m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(val('h-data')); if (m) return m[3] + ('0' + m[2]).slice(-2) + ('0' + m[1]).slice(-2); var h = new Date(); return h.getFullYear() + ('0' + (h.getMonth() + 1)).slice(-2) + ('0' + h.getDate()).slice(-2); }
   function nomeArquivo(){ return [SG, dataArq(), slug(val('h-id')) || 'SEMID', slug(val('h-nome')) || 'SEMNOME', slug(val('h-sexo')) || 'S', slug(val('h-idade')) || 'SI'].concat(slug(val('h-med')) ? [slug(val('h-med'))] : []).join('_') + '.rtf'; }   // 0.12.34 (item 155): iniciais do médico no fim, se preenchidas
+  // 0.12.40 (item 190): REGRA ÚNICA de lacunas — a mesma expressão do COMMON:saida dos completos (mudar nos dois)
+  var LIGHT_GRAU = '(?:mínim[ao]s?|leves?|discret[ao]s?|moderad[ao]s?|graves?|importantes?|acentuad[ao]s?|muito grave)';
+  var LIGHT_LACUNA_RE = new RegExp('_{2,}|(^|[\\s(=\\/>])_(?=$|[\\s)%\\/.,;:])|\\bX{2,}\\b|\\bxxx\\b|\\[[^\\]\\n]*\\/[^\\]\\n]*\\]|[Ss]ubendocárd\\w*\\s*\\/\\s*transmural' +
+    '|(?:^|[\\s(])' + LIGHT_GRAU + '(?:-' + LIGHT_GRAU + ')?\\/' + LIGHT_GRAU + '|[Pp]érvi[ao]\\/(?:oclu|parcialmente)|fusiforme\\/sacular|biológica\\/mecânica|baixa\\/intermediária|Grau 1\\/2', 'm');
   function confere(){
     // 0.12.33 (item 141): identificação sem campos obrigatórios; o exame lista os que precisa (CAC: sexo e idade, pelo percentil MESA)
     var ROT = { 'h-id': 'ID', 'h-nome': 'iniciais', 'h-sexo': 'sexo', 'h-idade': 'idade' };
     var falta = (CFG.obrigatorios || []).filter(function(id){ return $(id) && !val(id); }).map(function(id){ return ROT[id] || id; });
     if (falta.length && !confirm('Falta ' + falta.join(' e ') + ' (necessário para este exame). Continuar assim mesmo?')) return false;
-    if (/\[[^\]\n]*\/[^\]\n]*\]|_\./.test(texto()) && !confirm('O laudo ainda tem lacunas para preencher ([opção/opção] ou "_"). Continuar assim mesmo?')) return false;
+    if (LIGHT_LACUNA_RE.test(texto()) && !confirm('O laudo ainda tem lacunas para preencher ([opção/opção], "_" ou alternativas como leve/moderada/grave). Continuar assim mesmo?')) return false;
     return true;
   }
   async function copiar(){
@@ -618,7 +634,7 @@ var CRLight = (function(){
     var op = window.opener, feito = false, n = 0;
     window.addEventListener('message', function(ev){ var m = ev.data; if (feito || ev.source !== op || !m || m.cr !== 'cr-ponte' || m.t !== 'laudo' || m.ex !== EX) return;
       feito = true; aplicar(m.dados); SUJO = true; try{ op.postMessage({ cr: 'cr-ponte', t: 'ok' }, '*'); }catch(e){}
-      toast('Laudo recebido do ' + SG + ' completo. No light, as ferramentas do completo ficam só como texto (voltam iguais se reabrir no completo).', 7000); });
+      toast('Laudo recebido do ' + SG + ' completo. No light fica só o texto: os desenhos e as ferramentas do completo não acompanham e não voltam.', 7000); });   // 0.12.40 (item 180c)
     (function pronto(){ if (feito || n++ > 30) return; try{ op.postMessage({ cr: 'cr-ponte', t: 'pronto' }, '*'); }catch(e){} setTimeout(pronto, 300); })();
   }
 
@@ -688,7 +704,7 @@ try{ window.CRLight = CRLight; }catch(e){}
   "Sinusal, sem alterações do ritmo ou segmento ST ao estresse.",
   "Sinusal, retificação do segmento ST ao estresse.",
   "Sinusal, extrassístoles frequentes ao estresse.",
-  "Fibrilação atrial, sem novas alterações do ritmo ou segmento ST ao esforço.",
+  "Fibrilação atrial, sem novas alterações do ritmo ou segmento ST ao estresse.",
   "Bloqueio do ramo esquerdo com alterações secundárias da repolarização ventricular. Segmento ST não avaliável.",
 ];
   var SLOT_A = [
@@ -725,15 +741,15 @@ try{ window.CRLight = CRLight; }catch(e){}
 };
   var IMPRESSAO_OPCOES = [
   "Ecocardiograma sob estresse sem evidências de alterações isquêmicas.",
-  "Ecocardiograma de estresse físico sem evidências de alterações isquêmicas.",
-  "Ecocardiograma de estresse farmacológico sem evidências de alterações isquêmicas.",
-  "Ecocardiograma de estresse com isquemia de _ segmentos.",
-  "Ecocardiograma de estresse com necrose de _ segmentos e isquemia de _ segmentos adjacentes.",
+  "Ecocardiograma sob estresse físico sem evidências de alterações isquêmicas.",   // 0.12.40 (item 196): "sob estresse" em todas
+  "Ecocardiograma sob estresse farmacológico sem evidências de alterações isquêmicas.",
+  "Ecocardiograma sob estresse com isquemia de _ segmentos.",
+  "Ecocardiograma sob estresse com necrose de _ segmentos e isquemia de _ segmentos adjacentes.",
   "Avaliação da reserva diastólica não sugestiva de aumento nas pressões de enchimento ao esforço.",
   "Avaliação da reserva diastólica com sinais de aumento nas pressões de enchimento ao esforço.",
   "Ausência de hipertensão pulmonar inapropriada ou congestão pulmonar ao esforço.",
   "Desenvolvimento de hipertensão pulmonar inapropriada ao esforço.",
-  "Sinais da congestão pulmonar ao esforço (aumento do número de linhas B).",
+  "Sinais de congestão pulmonar ao esforço (aumento do número de linhas B).",
   "Presença de reserva contrátil miocárdica.",
   "Ausência de reserva contrátil miocárdica.",
   "Área valvar aórtica projetada para fluxo normal sugestiva de estenose aórtica hemodinamicamente significativa.",
@@ -749,7 +765,7 @@ try{ window.CRLight = CRLight; }catch(e){}
   "Pressões de enchimento do ventrículo esquerdo normais no repouso e ao esforço.",   // 22 — 0.10.0
   "Pressão sistólica da artéria pulmonar elevada em repouso (PSAP de _ mmHg).",   // 23 — 0.10.0
   "Hipertensão pulmonar inapropriada ao aumento do débito cardíaco.",   // 24 — 0.10.0
-  "Exame tecnicamente limitado não sendo possível obter imagens de qualidade diagnóstica para avaliação segmentar.",   // 25 — 0.10.13 (só pelo menu)
+  "Exame tecnicamente limitado, não sendo possível obter imagens de qualidade diagnóstica para avaliação segmentar.",   // 25 — 0.10.13 (só pelo menu)
   "Exame realizado em vigência de antianginosos, podendo diminuir a sensibilidade do exame.",   // 26 — 0.12.18 (item 95c; a mesma frase da RMC)
   "Presença de reserva de volume sistólico.",   // 27 — 0.12.18 (item 95b; o motor acrescenta o %)
   "Ausência de reserva de volume sistólico.",   // 28
@@ -766,8 +782,8 @@ try{ window.CRLight = CRLight; }catch(e){}
   const t = (val('field-protocolo') || '').toLowerCase();
   const farm = /farmacol|dobutamina|dipiridamol|adenosina/.test(t);
   const fis = /f[ií]sico|cicloerg|ciclomaca|esteira|bruce/.test(t);
-  if (farm && !fis) return 'ECOCARDIOGRAMA DE ESTRESSE FARMACOLÓGICO';
-  if (fis && !farm) return 'ECODOPPLERCARDIOGRAMA COM ESTRESSE FÍSICO';
+  if (farm && !fis) return 'ECOCARDIOGRAMA SOB ESTRESSE FARMACOLÓGICO';   // 0.12.40 (item 196, Murilo 22/12): um nome só — "sob estresse físico/farmacológico"
+  if (fis && !farm) return 'ECOCARDIOGRAMA SOB ESTRESSE FÍSICO';
   return 'ECOCARDIOGRAMA SOB ESTRESSE';
 }
   function buildProtocoloText(){ const v = val('field-protocolo'); return v ? 'PROTOCOLO\n' + v : ''; }
@@ -783,22 +799,23 @@ try{ window.CRLight = CRLight; }catch(e){}
   if (dd || ds) add('ve', 'Diâmetros: ' + J([dd && 'diastólico ' + dd + ' mm', ds && 'sistólico ' + ds + ' mm']));
   const se = medV('m-ve-septo'), pp = medV('m-ve-pp'); if (se || pp) add('ve', 'Espessuras: ' + J([se && 'septo ' + se + ' mm', pp && 'parede posterior ' + pp + ' mm']));
   if (medV('m-ve-vsve')) add('ve', 'Via de saída do VE: diâmetro ' + medV('m-ve-vsve') + ' mm');
+  // 0.12.36 (item 164, como no ECO): morfologia → função; massa com a EPR (RWT) na mesma linha; GLS depois da FE; VD "Função: TAPSE …"
+  const ms = medV('m-ve-massa'), msi = medV('m-ve-massa-indexada-sc'), msa = medV('m-ve-massa-indexada-altura'), epr = medV('m-ve-epr');
+  if (ms) add('ve', 'Massa: ' + ms + ' g' + ((msi || msa) ? ' (' + J([msi && msi + ' g/m²', msa && msa + ' g/m^2,7']) + ')' : '') + (epr ? '; EPR (RWT) ' + epr : ''));
+  else if (epr) add('ve', 'EPR (RWT): ' + epr);
   if (medV('m-ve-vol-diastolico')) add('ve', 'Volume diastólico final: ' + medV('m-ve-vol-diastolico') + ' mL');
   if (medV('m-ve-vol-sistolico')) add('ve', 'Volume sistólico final: ' + medV('m-ve-vol-sistolico') + ' mL');
   if (medV('m-ve-vol-ejetivo')) add('ve', 'Volume ejetivo: ' + medV('m-ve-vol-ejetivo') + ' mL');
-  const ms = medV('m-ve-massa'), msi = medV('m-ve-massa-indexada-sc'), msa = medV('m-ve-massa-indexada-altura');
-  if (ms) add('ve', 'Massa: ' + ms + ' g' + ((msi || msa) ? ' (' + J([msi && msi + ' g/m²', msa && msa + ' g/m^2,7']) + ')' : ''));
-  if (medV('m-ve-epr')) add('ve', 'Espessura parietal relativa: ' + medV('m-ve-epr'));
+  if (medV('m-ve-fe')) add('ve', 'Fração de ejeção' + (val('m-ve-metodo').replace(/^Teicholz$/, 'Teichholz') ? ' (' + val('m-ve-metodo').replace(/^Teicholz$/, 'Teichholz') + ')' : '') + ': ' + medV('m-ve-fe') + '%');
   if (medV('m-ve-gls')) add('ve', 'Strain longitudinal global: -' + medV('m-ve-gls').replace(/^[-−]/, '') + '%');
-  if (medV('m-ve-fe')) add('ve', 'Fração de ejeção' + (val('m-ve-metodo') ? ' (' + val('m-ve-metodo') + ')' : '') + ': ' + medV('m-ve-fe') + '%');
   if (medV('m-vd-basal')) add('vd', 'Diâmetro basal: ' + medV('m-vd-basal') + ' mm');
-  if (medV('m-vd-tapse')) add('vd', 'TAPSE ' + medV('m-vd-tapse') + ' mm');
+  if (medV('m-vd-tapse')) add('vd', 'Função: TAPSE ' + medV('m-vd-tapse') + ' mm');
   return B;
 }
   function buildMeasurementsTextV2(){
   const B = medLinhasV2(); if (!B.length) return '';
-  const tit = { ve: 'Ventrículo Esquerdo', vd: 'Ventrículo Direito' }, L = ['MEDIDAS ECOCARDIOGRÁFICAS'];
-  let atual = 'ae';
+  const tit = { ae: 'Aorta e átrio esquerdo', ve: 'Ventrículo esquerdo', vd: 'Ventrículo direito' }, L = ['MEDIDAS ECOCARDIOGRÁFICAS'];   // 0.12.36 (item 164)
+  let atual = '';
   B.forEach(x => { if (x.b !== atual){ atual = x.b; L.push(''); L.push(tit[x.b]); } L.push(x.t); });
   return L.join('\n');
 }
@@ -906,8 +923,8 @@ try{ window.CRLight = CRLight; }catch(e){}
                        vol ? 'Vol. ejetivo ' + vol + ' mL' : null,
                        vidx ? 'Vol. ejet. indexado ' + vidx + ' mL/m²' : null].filter(Boolean);
     const sist = [vsveItens.length ? 'VSVE: ' + vsveItens.join(', ') : null,
-                  reserva ? 'Reserva contrátil: ' + reserva + '%' : null,
-                  fe ? 'FE: ' + fe + '%' : null,
+                  reserva ? (strEAoLowFlow() ? 'Reserva contrátil: ' : 'Reserva de volume sistólico: ') + reserva + '%' : null,   // 0.12.40 (item 191-5)
+                  (fe && !(k === 'repouso' && medV('m-ve-fe') && String(fe).trim() === String(val('m-ve-fe')).trim())) ? 'FE: ' + fe + '%' : null,   // 0.12.40 (item 196): a FE do Repouso é a das Medidas (copiada); sai uma vez só, no bloco das Medidas
                   remi ? 'Reg. mitral: ' + grauAbrev(remi) : null,
                   retri ? 'Reg. tricúspide: ' + grauAbrev(retri) : null].filter(Boolean);
     if (sist.length) L.push(sist.join('; '));
@@ -919,7 +936,7 @@ try{ window.CRLight = CRLight; }catch(e){}
                  ava ? 'Área ' + ava + ' cm²' : null,
                  q ? 'Fluxo ' + q + ' mL/s' : null,
                  proj ? 'Área projetada (Q médio 250 mL/s) ' + proj + ' cm²' : null,
-                 zva ? 'Zva ' + zva + ' mmHg/mL/m²' : null].filter(Boolean);
+                 (zva && strEAoLowFlow()) ? 'Zva ' + zva + ' mmHg/mL/m²' : null].filter(Boolean);   // 0.12.40 (item 191-7): só na modalidade EAo
     if (vao.length) L.push('VAo: ' + vao.join('; '));
     const vda = g('velda');
     if (vda){
@@ -1140,7 +1157,7 @@ try{ window.CRLight = CRLight; }catch(e){}
     bneg: { nome: '1. Esforço físico — negativo', mod: 'bike', pico: SLOT_B[5] + '\n' + SEG_PADRAO, sint: SINTOMAS_OPCOES[0], ecg: ECG_OPCOES[0], concl: IMPRESSAO_OPCOES[1] },
     bpos: { nome: '2. Esforço físico — positivo', mod: 'bike', pico: SLOT_B[5] + '\n' + SEG_LACUNA.estresse[0], sint: 'Dor torácica.', ecg: 'Infradesnivelamento do segmento ST de _ mm em _.', concl: IMPRESSAO_OPCOES[3] },
     dneg: { nome: '3. Dobutamina — negativo', mod: 'dobuta', pico: SLOT_B[5] + '\n' + SEG_PADRAO, sint: SINTOMAS_OPCOES[0], ecg: ECG_OPCOES[0], concl: IMPRESSAO_OPCOES[2] },
-    sub: { nome: '4. Submáximo', mod: 'bike', pico: SLOT_B[5] + '\n' + SEG_PADRAO, sint: SINTOMAS_OPCOES[0], ecg: ECG_OPCOES[0], concl: 'Ecocardiograma de estresse físico sem evidências de alterações isquêmicas até a frequência cardíaca atingida.' }
+    sub: { nome: '4. Submáximo', mod: 'bike', pico: SLOT_B[5] + '\n' + SEG_PADRAO, sint: SINTOMAS_OPCOES[0], ecg: ECG_OPCOES[0], concl: 'Ecocardiograma sob estresse físico sem evidências de alterações isquêmicas até a frequência cardíaca atingida.' }
   };
   $('tpl').innerHTML = Object.keys(TPL).map(function(k){ return '<option value="' + k + '">' + esc(TPL[k].nome) + '</option>'; }).join('');
 
@@ -1159,7 +1176,7 @@ try{ window.CRLight = CRLight; }catch(e){}
     MED.forEach(function(g){ h += '<div class="gr">' + esc(g[0]) + '</div>';
       g[1].forEach(function(m){ if (m[3]) CALC[m[0]] = 1;
         h += '<div class="m"><span class="n">' + esc(m[1]) + (m[3] ? ' <span class="calc">calc</span>' : '') + '</span><input id="' + m[0] + '" inputmode="decimal"' + (m[3] ? ' class="auto"' : '') + '><span class="u">' + esc(m[2]) +
-          (m[0] === 'm-ve-fe' ? ' <select id="m-ve-metodo" title="Método da FE"><option>Teicholz</option><option>Simpson</option><option>3D</option></select>' : '') + '</span></div>'; }); });
+          (m[0] === 'm-ve-fe' ? ' <select id="m-ve-metodo" title="Método da FE"><option value="Teicholz">Teichholz</option><option>Simpson</option><option>3D</option></select>' : '') + '</span></div>'; }); });
     $('med').innerHTML = h;
     $('med-ocultos').innerHTML = OCULTOS.map(function(id){ CALC[id] = 1; return '<input id="' + id + '">'; }).join('');
   })();
@@ -1249,8 +1266,8 @@ try{ window.CRLight = CRLight; }catch(e){}
   });
 
   var TIT = new Set(['INFORMAÇÕES CLÍNICAS', 'MEDIDAS ECOCARDIOGRÁFICAS', 'PROTOCOLO', 'SINTOMAS', 'ELETROCARDIOGRAMA', 'ECOCARDIO - ESTÁGIOS DO ESTRESSE', 'CONCLUSÃO',
-    'VENTRÍCULO ESQUERDO', 'VENTRÍCULO DIREITO', 'REPOUSO', 'ESTÁGIO INTERMEDIÁRIO', 'PICO DE ESTRESSE']);
-  var TITULOS_LAUDO_STR = ['ECOCARDIOGRAMA DE ESTRESSE FARMACOLÓGICO', 'ECODOPPLERCARDIOGRAMA COM ESTRESSE FÍSICO', 'ECOCARDIOGRAMA SOB ESTRESSE'];
+    'VENTRÍCULO ESQUERDO', 'VENTRÍCULO DIREITO', 'AORTA E ÁTRIO ESQUERDO', 'REPOUSO', 'ESTÁGIO INTERMEDIÁRIO', 'PICO DE ESTRESSE']);   // 0.12.36 (item 164)
+  var TITULOS_LAUDO_STR = ['ECOCARDIOGRAMA SOB ESTRESSE FARMACOLÓGICO', 'ECOCARDIOGRAMA SOB ESTRESSE FÍSICO', 'ECOCARDIOGRAMA DE ESTRESSE FARMACOLÓGICO', 'ECODOPPLERCARDIOGRAMA COM ESTRESSE FÍSICO', 'ECOCARDIOGRAMA SOB ESTRESSE'];
   var CALC_IDS = ['calc-medic-ativar', 'calc-medic-ck-dipi', 'calc-medic-ck-dobu', 'calc-medic-dobu-ampola', 'calc-medic-dobu-soro', 'calc-medic-dobu-max', 'calc-medic-atropina', 'calc-medic-handgrip', 'calc-medic-meto', 'calc-medic-meto-mg'];
   var CAMPOS = ['h-data', 'h-id', 'h-nome', 'h-sexo', 'h-idade', 'h-peso', 'h-altura', 'h-sc', 'h-info-clinicas', 'modalidade-stress', 'field-protocolo', 'field-sintomas', 'field-ecg', 'impressao', 'm-ve-metodo']
     .concat(MED.reduce(function(a, g){ return a.concat(g[1].map(function(m){ return m[0]; })); }, []), OCULTOS, CALC_IDS,
@@ -1285,7 +1302,7 @@ try{ window.CRLight = CRLight; }catch(e){}
   var im=document.querySelectorAll('img.mh-logo'); for(var i=0;i<im.length;i++){ im[i].src=LOGO; im[i].alt='CardioReporter'; }
   var porTxt=function(){ var sub=document.querySelectorAll('.mh-sub'); for(var j=0;j<sub.length;j++) sub[j].innerHTML='&copy;2026 Murilo Foppa · cardioreporter@gmail.com<br><span style="font-size:.88em;color:#6b7378">Versão em teste, não destinada a uso clínico · cópia, redistribuição ou modificação só com permissão do autor</span>';   /* 0.12.1: direitos provisórios (até a licença definitiva); 0.12.3: duas linhas, sem "uso pessoal autorizado" (ambíguo com a faixa de uso clínico) */ };
   // 0.12.25 (item 124): pílula "versão X" no canto direito do cabeçalho, como na página de rosto (só tela; no celular, centralizada embaixo)
-  var verPil=function(){ var V='0.12.35'; if(V.indexOf('@@')>=0){ var mv=/_v(\d+(?:\.\d+){0,2})/.exec(decodeURIComponent((location.pathname||'').split('/').pop()||'')); V=mv?mv[1]:''; } if(!V) return;
+  var verPil=function(){ var V='0.12.41'; if(V.indexOf('@@')>=0){ var mv=/_v(\d+(?:\.\d+){0,2})/.exec(decodeURIComponent((location.pathname||'').split('/').pop()||'')); V=mv?mv[1]:''; } if(!V) return;
     var ms=document.querySelectorAll('.masthead'); if(!ms.length || document.getElementById('cr-ver-pil')) return;
     var cs=document.createElement('style'); cs.id='cr-ver-css';
     cs.textContent='.cr-ver{position:absolute;top:8px;right:16px;font-size:12px;line-height:1.4;font-weight:400;color:#2f5d5a;border:1px solid #2f5d5a;border-radius:999px;padding:3px 10px;white-space:nowrap}'+

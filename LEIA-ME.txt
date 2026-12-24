@@ -1,5 +1,5 @@
 CardioReporter — gerador de laudos de exames de imagem cardiovascular
-Versão: 0.12.35
+Versão: 0.12.41
 Contato: cardioreporter@gmail.com
 
 CONTEÚDO DESTA PASTA

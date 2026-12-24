@@ -160,7 +160,7 @@ textarea{min-height:24px;line-height:1.35;padding:3px 6px}
 // "laudo_cac_v0.1.0.html" → "v0.1.0"; "laudo_cac_v0.1.0 (1).html" → "v0.1.0"; nomes antigos: "laudo_cac_v19.html" → "v19"; "laudo_rmc_v22_1.html" → "v22.1".
 // 0.10.3: preenchida pelo montar.js; vale mesmo que o arquivo seja renomeado (ex.: rmc.html no GitHub Pages)
 function versaoDoArquivo(){
-  var CR_VERSAO = '0.12.35';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
+  var CR_VERSAO = '0.12.41';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
   if (CR_VERSAO.indexOf('@@') < 0) return 'v' + CR_VERSAO;
   try {
     var nome = (document.location.pathname || '').split('/').pop() || '';
@@ -174,15 +174,27 @@ function versaoDoArquivo(){
 // Uma frase "está presente" em um texto se alguma LINHA, normalizada (normLinha: espaços/pontuação final/caixa), for igual à frase normalizada.
 function frasePresente(texto, frase){
   var alvo = normLinha(frase); if (!alvo) return false;
-  return String(texto == null ? '' : texto).split('\n').some(function(l){ return normLinha(l) === alvo; });
+  // 0.12.41, 14ª rodada (item 182): também quando a frase é uma das sentenças de uma linha ("Volumes e espessuras normais. Função… preservadas.")
+  return String(texto == null ? '' : texto).split('\n').some(function(l){ return normLinha(l) === alvo || l.split(/(?<=[.!?])\s+/).some(function(x){ return normLinha(x) === alvo; }); });
 }
 // 0.12.27 (itens 122 e 123, Murilo 18/12): na saída (texto final, RTF, Copy&Paste e PDF) a frase não começa com "com" — o sujeito é o título da
 // estrutura, a frase começa com maiúscula ("…anel mitral. Regurgitação leve.") — e não há vírgula antes de "com" ("Volumes normais com disfunção…").
 // Também tira palavra repetida em sequência (item 129). Os campos da tela não mudam: os menus, Templates e regras continuam lendo as frases como estão.
+// 0.12.41 (item 206-17; planilha "Vírgulas antes de com", Murilo 23/12): a vírgula antes de "com" sai onde é dispensável e fica nestes trechos.
+var CR_VIRG_FICA = new RegExp([
+  'oclusão total no segmento [^,.\\n]*, com recanalização', '\\(lusória\\), com trajeto', 'curso normais, com placas',
+  'defeito de coaptação das cúspides, com regurgitação importante', 'bertura excêntrica, funcionalmente bicúspide, com fusão', ', com rafe',
+  '\\(mista\\), com espessamento', '\\(septal pouch\\), com largura', ', com morfologia septal convexa',
+  'ipertrofia [^,.\\n]*, com espessura máxima', '\\(≥ 15% da massa do ventrículo esquerdo\\), com achados',
+  'bicúspide, com abertura reduzida e provável estenose',
+  'contato septal, com fluxo turbulento', 'em relação ao anel, com risco aumentado'
+].join('|'), 'g');
 function crEstiloFrase(t){
   return String(t == null ? '' : t)
     .replace(/(^|[.!?][ \t]+)com[ \t]+(\S)/gm, function(m, a, c){ return a + c.toUpperCase(); })
+    .replace(CR_VIRG_FICA, function(m){ return m.replace(/,([ \t]+)com\b/g, ',\u0001com'); })   // 0.12.41 (item 206-17): vírgulas que ficam (lista aprovada pelo Murilo em 23/12)
     .replace(/,[ \t]+com\b/g, ' com')
+    .replace(/,\u0001com/g, ', com')
     .replace(/(^|[^\p{L}\d])(\p{L}{2,})[ \t]+\2(?![\p{L}\d])/gimu, '$1$2');   // 0.12.27 (item 129): palavra repetida em sequência ("deste deste", "ao ao"); números não
 }
 function crEstiloTexto(t){ return crEstiloFrase(t); }
@@ -343,12 +355,16 @@ var CRLight = (function(){
   function slug(t){ return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '').toUpperCase(); }
   function dataArq(){ var m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(val('h-data')); if (m) return m[3] + ('0' + m[2]).slice(-2) + ('0' + m[1]).slice(-2); var h = new Date(); return h.getFullYear() + ('0' + (h.getMonth() + 1)).slice(-2) + ('0' + h.getDate()).slice(-2); }
   function nomeArquivo(){ return [SG, dataArq(), slug(val('h-id')) || 'SEMID', slug(val('h-nome')) || 'SEMNOME', slug(val('h-sexo')) || 'S', slug(val('h-idade')) || 'SI'].concat(slug(val('h-med')) ? [slug(val('h-med'))] : []).join('_') + '.rtf'; }   // 0.12.34 (item 155): iniciais do médico no fim, se preenchidas
+  // 0.12.40 (item 190): REGRA ÚNICA de lacunas — a mesma expressão do COMMON:saida dos completos (mudar nos dois)
+  var LIGHT_GRAU = '(?:mínim[ao]s?|leves?|discret[ao]s?|moderad[ao]s?|graves?|importantes?|acentuad[ao]s?|muito grave)';
+  var LIGHT_LACUNA_RE = new RegExp('_{2,}|(^|[\\s(=\\/>])_(?=$|[\\s)%\\/.,;:])|\\bX{2,}\\b|\\bxxx\\b|\\[[^\\]\\n]*\\/[^\\]\\n]*\\]|[Ss]ubendocárd\\w*\\s*\\/\\s*transmural' +
+    '|(?:^|[\\s(])' + LIGHT_GRAU + '(?:-' + LIGHT_GRAU + ')?\\/' + LIGHT_GRAU + '|[Pp]érvi[ao]\\/(?:oclu|parcialmente)|fusiforme\\/sacular|biológica\\/mecânica|baixa\\/intermediária|Grau 1\\/2', 'm');
   function confere(){
     // 0.12.33 (item 141): identificação sem campos obrigatórios; o exame lista os que precisa (CAC: sexo e idade, pelo percentil MESA)
     var ROT = { 'h-id': 'ID', 'h-nome': 'iniciais', 'h-sexo': 'sexo', 'h-idade': 'idade' };
     var falta = (CFG.obrigatorios || []).filter(function(id){ return $(id) && !val(id); }).map(function(id){ return ROT[id] || id; });
     if (falta.length && !confirm('Falta ' + falta.join(' e ') + ' (necessário para este exame). Continuar assim mesmo?')) return false;
-    if (/\[[^\]\n]*\/[^\]\n]*\]|_\./.test(texto()) && !confirm('O laudo ainda tem lacunas para preencher ([opção/opção] ou "_"). Continuar assim mesmo?')) return false;
+    if (LIGHT_LACUNA_RE.test(texto()) && !confirm('O laudo ainda tem lacunas para preencher ([opção/opção], "_" ou alternativas como leve/moderada/grave). Continuar assim mesmo?')) return false;
     return true;
   }
   async function copiar(){
@@ -423,7 +439,7 @@ var CRLight = (function(){
     var op = window.opener, feito = false, n = 0;
     window.addEventListener('message', function(ev){ var m = ev.data; if (feito || ev.source !== op || !m || m.cr !== 'cr-ponte' || m.t !== 'laudo' || m.ex !== EX) return;
       feito = true; aplicar(m.dados); SUJO = true; try{ op.postMessage({ cr: 'cr-ponte', t: 'ok' }, '*'); }catch(e){}
-      toast('Laudo recebido do ' + SG + ' completo. No light, as ferramentas do completo ficam só como texto (voltam iguais se reabrir no completo).', 7000); });
+      toast('Laudo recebido do ' + SG + ' completo. No light fica só o texto: os desenhos e as ferramentas do completo não acompanham e não voltam.', 7000); });   // 0.12.40 (item 180c)
     (function pronto(){ if (feito || n++ > 30) return; try{ op.postMessage({ cr: 'cr-ponte', t: 'pronto' }, '*'); }catch(e){} setTimeout(pronto, 300); })();
   }
 
@@ -513,7 +529,7 @@ var ACHADOS = [
   ]},
   { id:"siv", title:"Septo Interventricular", semPadrao:true, options:[
     "Morfologia e dinâmica normais.",
-    "com aumento da espessura do septo basal (_ mm) e alteração da angulação aorto-septal (septo sigmóide do idoso).",
+    "com aumento da espessura do septo basal (_ mm) e alteração da angulação aorto-septal (septo sigmoide do idoso).",
     "com hipertrofia septal assimétrica.",
     "com contração septal anômala por alteração da ativação elétrica do septo.",
     "com dissincronia septal por distúrbio de condução (\u201Cseptal flash + apical rocking\u201D).",
@@ -539,11 +555,11 @@ var ACHADOS = [
     "com degeneração fibrocálcica e espessamento das cúspides, sem redução da abertura.",
     "com degeneração fibrocálcica, espessamento das cúspides e redução da mobilidade, sem estenose hemodinamicamente significativa (velocidade sistólica máxima <2,3 m/s).",
     "com abertura excêntrica, funcionalmente bicúspide, com fusão das cúspides não-coronariana e coronariana direita/coronariana esquerda.",
-    "Calcificada com mobilidade reduzida e estenose [leve/moderada/grave/\"low-flow low-gradient\"] (velocidade máxima: _ m/s; gradientes máximo/médio: _/_ mmHg; relação VTI VSVE/VAo: _). Área estimada em _ cm², considerando diâmetro de VSVE=_ mm e volume ejetivo de _ mL/m².",
-    "com avaliação integrada dos aspectos morfológicos e critérios quantitativos sugerindo repercussão hemodinamicamente grave / sem definição da repercussão hemodinâmica da gravidade.",
+    "Calcificada com mobilidade reduzida e estenose [leve/moderada/importante/\"low-flow low-gradient\"] (velocidade máxima: _ m/s; gradientes máximo/médio: _/_ mmHg; relação VTI VSVE/VAo: _). Área estimada em _ cm², considerando diâmetro de VSVE=_ mm e volume ejetivo de _ mL/m².",
+    "com avaliação integrada dos aspectos morfológicos e critérios quantitativos sugerindo repercussão hemodinamicamente importante / sem definição da repercussão hemodinâmica da gravidade.",
     "com regurgitação aórtica mínima/leve.",
-    "com regurgitação aórtica moderada/grave e fluxo diastólico reverso na aorta torácica/abdominal (vena contracta: _ mm; orifício regurgitante (ORE): _ mm²; volume regurgitante: _ mL; velocidade final do fluxo reverso em aorta torácica descendente: _ cm/s; proporção da largura do jato em relação à VSVE: _%).",
-    "com lesão valvar mista, componente estenótico moderado e regurgitação moderada (velocidade sistólica máxima > 4 m/s, sugerindo hiperfluxo e repercussão hemodinâmica grave).",
+    "com regurgitação aórtica moderada/importante e fluxo diastólico reverso na aorta torácica/abdominal (vena contracta: _ mm; orifício regurgitante (ORE): _ mm²; volume regurgitante: _ mL; velocidade final do fluxo reverso em aorta torácica descendente: _ cm/s; proporção da largura do jato em relação à VSVE: _%).",
+    "com lesão valvar mista, componente estenótico moderado e regurgitação moderada (velocidade sistólica máxima > 4 m/s, sugerindo hiperfluxo e repercussão hemodinâmica importante).",
     "com prótese biológica/mecânica normofuncionante.",
     "com prótese biológica/mecânica espessada, redução de mobilidade e perfil hemodinâmico sugestivo de hiperfluxo/mismatch/disfunção protética (velocidade máxima: _ m/s; gradientes máximo/médio: _/_ mmHg; relação VTI VSVE/VAo [DVI]: _). Área estimada em _ cm² ou _ cm²/m². Relação TA/TE: _/_ ms = _.",
     "com endoprótese valvar aórtica (TAVI) balão-expansível/autoexpansível normoposicionada.",
@@ -562,9 +578,9 @@ var ACHADOS = [
     "com morfologia normal e discreto movimento sistólico dos folhetos em direção ao átrio, que não preenche critérios para prolapso mitral.",
     "com alongamento do aparato subvalvar mitral e movimento sistólico anterior, sem obstrução dinâmica da via de saída em repouso.",
     "com movimento sistólico anterior do folheto anterior e obstrução dinâmica holo/telessistólica da via de saída, gradiente máximo de _ mmHg.",
-    "com regurgitação primária/funcional/funcional isquêmica/atrial [leve/moderado/grave] e jato [central/excêntrico] (vena contracta: _ mm; orifício regurgitante (ORE): _ mm²; volume regurgitante: _ mL; fluxo sistólico reverso nas veias pulmonares).",
+    "com regurgitação primária/funcional/funcional isquêmica/atrial [leve/moderado/importante] e jato [central/excêntrico] (vena contracta: _ mm; orifício regurgitante (ORE): _ mm²; volume regurgitante: _ mL; fluxo sistólico reverso nas veias pulmonares).",
     "com aspecto reumático, hipocinesia do folheto posterior e abertura em cúpula do folheto anterior. Escore total de Block-Wilkins: 4-16 (espessamento dos bordos/comissuras: 1-4; calcificação: 1-4; acometimento do aparato subvalvar: 1-4; redução da mobilidade dos folhetos: 1-4).",
-    "com estenose [leve/moderada/grave] (gradientes máximo/médio: _/_ mmHg; área estimada em _ cm² por PHT e _ cm² por continuidade).",
+    "com estenose [leve/moderada/importante] (gradientes máximo/médio: _/_ mmHg; área estimada em _ cm² por PHT e _ cm² por continuidade).",
     "com extensa calcificação do anel mitral e dos folhetos, mobilidade reduzida e restrição do fluxo diastólico (área por continuidade <1,5 cm²; gradiente médio >8 mmHg; relação VTI VSVE/VM <0,35), sugerindo estenose mitral degenerativa com repercussão hemodinâmica / possível componente de estenose mitral degenerativa.",
     "sem evidência de restrição hemodinâmica ao fluxo diastólico (gradiente médio <4 mmHg; VTI VSVE/VM ≥0,45).",
     "com lesão valvar mista, componente estenótico moderado e regurgitação moderada.",
@@ -576,8 +592,8 @@ var ACHADOS = [
     "com regurgitação mínima.",
     "com regurgitação leve.",
     "com regurgitação moderada (vena contracta: _ mm; raio de convergência proximal: _ mm, linha de base em 28 cm/s).",
-    "com regurgitação grave (vena contracta > _ mm; raio de convergência proximal > _ mm, linha de base em 28 cm/s).",
-    "com dilatação do anel e defeito de coaptação das cúspides. Regurgitação grave, fluxo triangular e gradiente sistólico máximo de _ mmHg, estimando PSAP de pelo menos _ mmHg (estimativa de acurácia limitada, provavelmente subestimada, em função de regurgitação tricúspide grave/disfunção contrátil do VD).",
+    "com regurgitação importante (vena contracta > _ mm; raio de convergência proximal > _ mm, linha de base em 28 cm/s).",
+    "com dilatação do anel e defeito de coaptação das cúspides. Regurgitação importante, fluxo triangular e gradiente sistólico máximo de _ mmHg, estimando PSAP de pelo menos _ mmHg (estimativa de acurácia limitada, provavelmente subestimada, em função de regurgitação tricúspide importante/disfunção contrátil do VD).",
     "Pressão arterial sistólica pulmonar de _ mmHg, considerando pressão venosa central de _ mmHg.",
     "com baixa probabilidade de hipertensão pulmonar (gradiente sistólico máximo < 30 mmHg / 2,8 m/s).",
     "com probabilidade intermediária de hipertensão pulmonar (gradiente máximo entre 30-35 mmHg).",
@@ -589,7 +605,7 @@ var ACHADOS = [
     "Aspectos morfológicos normais, com defeito de coaptação das cúspides e regurgitação funcional leve/moderada.",
     "com fluxo ejetivo pulmonar de tempo de aceleração (>100 ms) e VTI( _ cm) normais (baixa probabilidade de hipertensão pulmonar significativa).",
     "com fluxo ejetivo pulmonar sugerindo hipertensão pulmonar e/ou resistência pulmonar aumentada (RVP > _ Woods) / baixa probabilidade de hipertensão pulmonar.",
-    "espessada, com mobilidade reduzida e estenose leve/moderada/grave (velocidade de pico: _ m/s; gradientes máximo/médio: _/_ mmHg)."
+    "espessada, com mobilidade reduzida e estenose leve/moderada/importante (velocidade de pico: _ m/s; gradientes máximo/médio: _/_ mmHg)."
   ]},
   { id:"aorta", title:"Aorta", options:[
     "Diâmetro normal nos segmentos visualizados da aorta torácica.",
@@ -637,10 +653,10 @@ var ACHADOS = [
 var ACH_V2 = {
   ad: [],
   sia: ["com janela oval tuneliforme com dupla membrana (septal pouch), [com/sem] comunicação para o átrio [esquerdo/direito] (largura de _ mm; extensão de _ mm)."],
-  vao: ["com estenose muito grave (velocidade máxima: _ m/s; gradiente médio: _ mmHg)."],
+  vao: ["com estenose muito importante (velocidade máxima: _ m/s; gradiente médio: _ mmHg)."],
   vmi: ["com degeneração mixomatosa e fibrocálcica (mista), com espessamento e redundância dos folhetos.", "com deslocamento apical do músculo papilar.", "com cordoalha acessória.",
-        "com movimento sistólico anterior das cordas tendíneas (chordal SAM).", "com estenose mitral não grave (área estimada em _ cm²)."],
-  vtr: ["com dilatação do anel e regurgitação funcional muito grave (vena contracta: _ mm; fluxo sistólico triangular; fluxo sistólico reverso nas veias hepáticas)."],
+        "com movimento sistólico anterior das cordas tendíneas (chordal SAM).", "com estenose mitral sem critérios para estenose importante (área estimada em _ cm²)."],
+  vtr: ["com dilatação do anel e regurgitação funcional muito importante (vena contracta: _ mm; fluxo sistólico triangular; fluxo sistólico reverso nas veias hepáticas)."],
   aorta: ["com dissecção (extensão: _).", "com hematoma intramural (segmento: _).", "com úlcera penetrante (segmento: _).", "com coarctação (gradiente máximo: _ mmHg).",
           "Diâmetro limítrofe dos seios de Valsalva, considerando sexo, idade e superfície corporal."],   // 0.12.6 (item 57): fora da Conclusão
   adic: ["Estudo complementado com agente de realce ultrassonográfico (UEA) para melhor definição de estruturas cardíacas.",
@@ -673,30 +689,30 @@ var ACH_SORO = { id:"soro", title:"Teste com Soro Aerado", semPadrao:true, optio
     vao: { oc: [4, 6, 7, 14], novas: [
       ["calcificada, com mobilidade reduzida.", "VAO-16", "Válvula aórtica calcificada, com mobilidade reduzida."],
       ["com regurgitação mínima.", "VAO-17", null],
-      ["com estenose [leve/moderada/grave/muito grave] (velocidade máxima: _ m/s; gradientes máximo/médio: _/_ mmHg; área: _ cm²; área indexada: _ cm²/m²; relação VTI VSVE/VAo: _).", "VAO-18", "Estenose aórtica [leve/moderada/grave/muito grave]."],
-      ["com regurgitação [leve/moderada/grave] (vena contracta: _ cm; ORE: _ cm²; volume regurgitante: _ mL; PHT: _ ms; fluxo diastólico reverso na aorta descendente).", "VAO-19", "Regurgitação aórtica [leve/moderada/grave]."]] },
+      ["com estenose [leve/moderada/importante/muito importante] (velocidade máxima: _ m/s; gradientes máximo/médio: _/_ mmHg; área: _ cm²; área indexada: _ cm²/m²; relação VTI VSVE/VAo: _).", "VAO-18", "Estenose aórtica [leve/moderada/importante/muito importante]."],
+      ["com regurgitação [leve/moderada/importante] (vena contracta: _ cm; ORE: _ cm²; volume regurgitante: _ mL; PHT: _ ms; fluxo diastólico reverso na aorta descendente).", "VAO-19", "Regurgitação aórtica [leve/moderada/importante]."]] },
     vmi: { oc: [2, 11, 12, 13, 23], novas: [   // 0.12.3-teste5: 12 = Wilkins-Block com faixas (sai; entra com lacunas, item 32b)
-      ["com regurgitação [primária/funcional] [leve/moderada/grave] (vena contracta: _ cm; raio PISA: _ cm; ORE: _ cm²; volume regurgitante: _ mL; fração regurgitante: _%; fluxo sistólico reverso nas veias pulmonares).", "VMI-25", "Regurgitação mitral [primária/funcional] [leve/moderada/grave]."],
-      ["com dilatação do anel e regurgitação funcional [leve/moderada/grave] (vena contracta: _ cm; raio PISA: _ cm; ORE: _ cm²; volume regurgitante: _ mL).", "VMI-27", "Válvula mitral com dilatação do anel e regurgitação funcional [leve/moderada/grave]."],
+      ["com regurgitação [primária/funcional] [leve/moderada/importante] (vena contracta: _ cm; raio PISA: _ cm; ORE: _ cm²; volume regurgitante: _ mL; fração regurgitante: _%; fluxo sistólico reverso nas veias pulmonares).", "VMI-25", "Regurgitação mitral [primária/funcional] [leve/moderada/importante]."],
+      ["com dilatação do anel e regurgitação funcional [leve/moderada/importante] (vena contracta: _ cm; raio PISA: _ cm; ORE: _ cm²; volume regurgitante: _ mL).", "VMI-27", "Válvula mitral com dilatação do anel e regurgitação funcional [leve/moderada/importante]."],
       ["com aspecto reumático, hipocinesia do folheto posterior e abertura em cúpula do folheto anterior. Escore de Wilkins-Block: _ (espessamento: _; calcificação: _; aparato subvalvar: _; mobilidade: _).", "VMI-28", "Válvula mitral com aspecto reumático."],
-      ["com regurgitação [primária/secundária] [leve/moderada/grave] (vena contracta: _ cm; raio PISA: _ cm; ORE: _ cm²; volume regurgitante: _ mL; fração regurgitante: _%; fluxo sistólico reverso nas veias pulmonares).", "VMI-25", "Regurgitação mitral [primária/funcional] [leve/moderada/grave].", 'oculta'],
+      ["com regurgitação [primária/secundária] [leve/moderada/importante] (vena contracta: _ cm; raio PISA: _ cm; ORE: _ cm²; volume regurgitante: _ mL; fração regurgitante: _%; fluxo sistólico reverso nas veias pulmonares).", "VMI-25", "Regurgitação mitral [primária/funcional] [leve/moderada/importante].", 'oculta'],
       // frases do Template IC (e as antigas, "secundária (funcional)"): reconhecidas, fora do menu; sem grau → "Regurgitação mitral funcional."
       ["com regurgitação funcional, jato central.", "VMI-29", "Regurgitação mitral funcional.", 'oculta'],
       ["com regurgitação funcional, jato excêntrico.", "VMI-29", "Regurgitação mitral funcional.", 'oculta'],
       ["com regurgitação secundária (funcional), jato central.", "VMI-29", "Regurgitação mitral funcional.", 'oculta'],
-      ["com estenose [não grave/grave] (gradientes máximo/médio: _/_ mmHg; área por planimetria: _ cm²; área por PHT: _ cm²; área por continuidade: _ cm²).", "VMI-26", "Estenose mitral [não grave/grave]."]] },
+      ["com estenose [não importante/importante] (gradientes máximo/médio: _/_ mmHg; área por planimetria: _ cm²; área por PHT: _ cm²; área por continuidade: _ cm²).", "VMI-26", "Estenose mitral [não importante/importante]."]] },
     vtr: { oc: [2, 3, 4, 5, 6, 10], novas: [
       ["com dilatação do anel e defeito de coaptação das cúspides.", "VTR-12", "Válvula tricúspide com dilatação do anel e defeito de coaptação das cúspides."],
-      ["com regurgitação [leve/moderada/grave/muito grave] (vena contracta: _ cm; raio PISA: _ cm; ORE: _ cm²; volume regurgitante: _ mL; fluxo sistólico reverso nas veias hepáticas).", "VTR-13", "Regurgitação tricúspide [leve/moderada/grave/muito grave]."],
+      ["com regurgitação [leve/moderada/importante/muito importante] (vena contracta: _ cm; raio PISA: _ cm; ORE: _ cm²; volume regurgitante: _ mL; fluxo sistólico reverso nas veias hepáticas).", "VTR-13", "Regurgitação tricúspide [leve/moderada/importante/muito importante]."],
       ["Pressão sistólica da artéria pulmonar estimada em _ mmHg (gradiente VD-AD: _ mmHg; pressão venosa central: _ mmHg).", "VTR-14", null],
       ["com regurgitação funcional.", "VTR-15", "Regurgitação tricúspide funcional.", 'oculta'],
       ["com regurgitação secundária (funcional).", "VTR-15", "Regurgitação tricúspide funcional.", 'oculta']] },
     vpu: { oc: [1, 2, 5], novas: [
       ["com regurgitação mínima.", "VPU-7", null],
-      ["com regurgitação [leve/moderada/grave] (relação jato/anel: _; PHT: _ ms; fração regurgitante: _%).", "VPU-8", "Regurgitação pulmonar [leve/moderada/grave]."],
+      ["com regurgitação [leve/moderada/importante] (relação jato/anel: _; PHT: _ ms; fração regurgitante: _%).", "VPU-8", "Regurgitação pulmonar [leve/moderada/importante]."],
       ["espessada, com mobilidade reduzida.", "VPU-9", "Válvula pulmonar espessada, com mobilidade reduzida."],
       ["com defeito de coaptação das cúspides.", "VPU-10", "Válvula pulmonar com defeito de coaptação das cúspides."],
-      ["com estenose [leve/moderada/grave] (velocidade máxima: _ m/s; gradientes máximo/médio: _/_ mmHg; área por planimetria: _ cm²).", "VPU-11", "Estenose pulmonar [leve/moderada/grave]."]] } };
+      ["com estenose [leve/moderada/importante] (velocidade máxima: _ m/s; gradientes máximo/médio: _/_ mmHg; área por planimetria: _ cm²).", "VPU-11", "Estenose pulmonar [leve/moderada/importante]."]] } };
   ACHADOS.forEach(it => { const m = M[it.id]; if (!m) return; it.ocultas = m.oc.slice(); it.menuV2 = m.novas; m.novas.forEach(n => { it.options.push(n[0]); if (n[3] === 'oculta') it.ocultas.push(it.options.length - 1); }); });   // 'oculta' = texto antigo, só para reconhecer rascunhos
   // 0.12.21 (item 104): menus em dois grupos — Frequentes e Raras (as raras agrupadas por parte) —, conforme a revisão da planilha
   // "Menus das válvulas (ECO)". Entrada: [grupo F/R, parte, índice de options | [texto novo, código, frase da Conclusão]] (N no grupo = frase normal).
@@ -724,7 +740,7 @@ var ACH_SORO = { id:"soro", title:"Teste com Soro Aerado", semPadrao:true, optio
       ['R', 'Movimento', 6], ['R', 'Movimento', 7],
       ['R', 'Movimento', ['com dissincronia septal por distúrbio de condução (“septal flash + apical rocking”) ou estimulação artificial.', 'SIV-5', 'Ventrículo esquerdo com dissincronia septal por distúrbio de condução ou estimulação artificial.']]],
     sia: [['FN', 'Morfologia', 0], ['F', 'Morfologia', 1], ['F', 'Morfologia', 2], ['F', 'Morfologia', 3], ['R', 'Morfologia', 11], ['R', 'Morfologia', 8],
-      ['R', 'Defeito', ['com comunicação interatrial[ tipo _], com fluxo [esquerda-direita/direita-esquerda] ao Doppler colorido.', 'SIA-7', 'Comunicação interatrial[ tipo _], com fluxo [esquerda-direita/direita-esquerda].']],
+      ['R', 'Defeito', ['com comunicação interatrial[ tipo _] e fluxo predominante [esquerda-direita/direita-esquerda] ao Doppler colorido.', 'SIA-7', 'Comunicação interatrial[ tipo _] e fluxo predominante [esquerda-direita/direita-esquerda].']],
       ['R', 'Dispositivo', ['com dispositivo oclusor (_) bem posicionado na fossa oval, sem shunt residual ao Doppler colorido e sem interferência com estruturas adjacentes.', 'SIA-8', 'Dispositivo oclusor septal bem posicionado, sem shunt residual.']]],
     soro: [['F', 'Passagem precoce', ['Sem passagem de microbolhas para as câmaras esquerdas.', 'SOR-2', 'Sem shunt ao teste com soro aerado.']], ['F', 'Passagem precoce', 2], ['F', 'Passagem tardia', 4],
       ['R', 'Manobra', ['Realizado em repouso e com [manobra de Valsalva/aumento da pressão intra-abdominal/"sniff"].', 'SOR-1', null]]],
@@ -732,10 +748,10 @@ var ACH_SORO = { id:"soro", title:"Teste com Soro Aerado", semPadrao:true, optio
       ['F', 'Morfologia', ['com degeneração fibrocálcica e redução da mobilidade das cúspides, sem estenose significativa (velocidade máxima ≤ 2,5 m/s).', 'VAO-3', 'Válvula aórtica com degeneração fibrocálcica e redução da mobilidade das cúspides, sem estenose significativa.']],
       ['F', 'Morfologia', 15], ['F', 'Regurgitação', 16],
       ['F', 'Regurgitação', ['com regurgitação leve.', 'VAO-20', 'Regurgitação aórtica leve.']], ['F', 'Regurgitação', ['com regurgitação moderada.', 'VAO-21', 'Regurgitação aórtica moderada.']],
-      ['F', 'Regurgitação', ['com regurgitação grave.', 'VAO-22', 'Regurgitação aórtica grave.']],
+      ['F', 'Regurgitação', ['com regurgitação importante.', 'VAO-22', 'Regurgitação aórtica importante.']],
       ['R', 'Morfologia', ['com abertura excêntrica, funcionalmente bicúspide, com fusão das cúspides coronariana direita e [coronariana esquerda/não-coronariana][, com rafe].', 'VAO-4', 'Válvula aórtica funcionalmente bicúspide, com fusão das cúspides coronariana direita e [coronariana esquerda/não-coronariana].']],
       ['R', 'Estenose', 17],
-      ['R', 'Estenose', ['estenose com parâmetros discordantes de gravidade; a avaliação integrada sugere repercussão [grave/não grave].', 'VAO-6', 'Estenose aórtica com parâmetros discordantes de gravidade; a avaliação integrada sugere repercussão [grave/não grave].']],
+      ['R', 'Estenose', ['estenose com parâmetros discordantes de gravidade; a avaliação integrada sugere repercussão [importante/não importante].', 'VAO-6', 'Estenose aórtica com parâmetros discordantes de gravidade; a avaliação integrada sugere repercussão [importante/não importante].']],
       ['R', 'Regurgitação', 18], ['R', 'Estenose + regurgitação', 8],
       ['R', 'Prótese', ['com prótese [biológica/mecânica] normofuncionante.', 'VAO-10', 'Prótese valvar aórtica [biológica/mecânica] normofuncionante.']],
       ['R', 'Prótese', ['com prótese [biológica/mecânica] com sinais de [disfunção/mismatch/hiperfluxo] (velocidade máxima: _ m/s; gradientes máximo/médio: _/_ mmHg; DVI: _; área: _ cm²; TA/TE: _).', 'VAO-11', 'Prótese valvar aórtica [biológica/mecânica] com sinais de [disfunção/mismatch/hiperfluxo].']],
@@ -743,7 +759,7 @@ var ACH_SORO = { id:"soro", title:"Teste com Soro Aerado", semPadrao:true, optio
       ['R', 'Prótese', ['com regurgitação [paravalvar/central] [mínima/leve/moderada] junto ao seio [não-coronariano/coronariano direito/coronariano esquerdo], ocupando _% da circunferência do anel.', 'VAO-13', 'Regurgitação [paravalvar/central] [mínima/leve/moderada] da prótese aórtica.']],
       ['R', 'Complemento', ['com espessamento nodular no bordo da cúspide _ (_ mm), sugestivo de [fibroelastoma/excrescência de Lambl/nódulo de Arâncio/sequela de endocardite].', 'VAO-23', 'Válvula aórtica com espessamento nodular da cúspide ___.']]],
     vmi: [['FN', 'Morfologia', 0], ['F', 'Regurgitação', 1], ['F', 'Regurgitação', 2],
-      ['F', 'Regurgitação', ['com regurgitação moderada.', 'VMI-30', 'Regurgitação mitral moderada.']], ['F', 'Regurgitação', ['com regurgitação grave.', 'VMI-31', 'Regurgitação mitral grave.']],
+      ['F', 'Regurgitação', ['com regurgitação moderada.', 'VMI-30', 'Regurgitação mitral moderada.']], ['F', 'Regurgitação', ['com regurgitação importante.', 'VMI-31', 'Regurgitação mitral importante.']],
       ['F', 'Morfologia', 3],
       ['F', 'Morfologia', ['com degeneração fibrocálcica, espessamento dos folhetos e extenso envolvimento do anel mitral.', 'VMI-6', 'Degeneração fibrocálcica da válvula mitral, com espessamento dos folhetos e extenso envolvimento do anel.']],
       ['R', 'Morfologia', 5], ['R', 'Morfologia', 19], ['R', 'Morfologia', 6],
@@ -755,13 +771,13 @@ var ACH_SORO = { id:"soro", title:"Teste com Soro Aerado", semPadrao:true, optio
       ['R', 'Estenose', 31], ['R', 'Regurgitação', 24], ['R', 'Regurgitação', 25], ['R', 'Estenose + regurgitação', 16],
       ['R', 'Prótese', ['com prótese [biológica/mecânica] normofuncionante (gradiente médio: _ mmHg).', 'VMI-33', 'Prótese valvar mitral [biológica/mecânica] normofuncionante.']],
       ['R', 'Prótese', ['com prótese [biológica/mecânica] com sinais de [disfunção/mismatch] (gradientes máximo/médio: _/_ mmHg; relação VTI VM/VSVE: _).', 'VMI-34', 'Prótese valvar mitral [biológica/mecânica] com sinais de [disfunção/mismatch].']],
-      ['R', 'Prótese', ['com regurgitação [paravalvar/transprótese] [leve/moderada/grave], envolvendo cerca de _% da circunferência da prótese.', 'VMI-35', 'Regurgitação [paravalvar/transprótese] [leve/moderada/grave] da prótese mitral.']],
+      ['R', 'Prótese', ['com regurgitação [paravalvar/transprótese] [leve/moderada/importante], envolvendo cerca de _% da circunferência da prótese.', 'VMI-35', 'Regurgitação [paravalvar/transprótese] [leve/moderada/importante] da prótese mitral.']],
       ['R', 'Complemento', 9],
       ['R', 'Complemento', ['com movimento sistólico anterior do folheto anterior e obstrução dinâmica [holo/tele]ssistólica da via de saída (gradiente máximo: _ mmHg).', 'VMI-12', 'Ventrículo esquerdo com obstrução dinâmica da via de saída por movimento sistólico anterior da válvula mitral.']],
       ['R', 'Complemento', 22], ['R', 'Complemento', 20], ['R', 'Complemento', 21], ['R', 'Complemento', ['Jato excêntrico.', 'VMI-36', null]],
       ['R', 'Complemento', ['Escore de Wilkins-Block: _ (espessamento: _; calcificação: _; aparato subvalvar: _; mobilidade: _).', 'VMI-32', null]]],
     vtr: [['FN', 'Morfologia', 0], ['F', 'Regurgitação', 1], ['F', 'Regurgitação', 2],
-      ['F', 'Regurgitação', ['com regurgitação moderada.', 'VTR-16', 'Regurgitação tricúspide moderada.']], ['F', 'Regurgitação', ['com regurgitação grave.', 'VTR-17', 'Regurgitação tricúspide grave.']],
+      ['F', 'Regurgitação', ['com regurgitação moderada.', 'VTR-16', 'Regurgitação tricúspide moderada.']], ['F', 'Regurgitação', ['com regurgitação importante.', 'VTR-17', 'Regurgitação tricúspide importante.']],
       ['F', 'Morfologia', 11], ['R', 'Regurgitação', 12], ['R', 'Repercussão', 13],
       ['R', 'Repercussão', ['com baixa probabilidade de hipertensão pulmonar (gradiente sistólico máximo ≤ 30 mmHg / 2,8 m/s).', 'VTR-8', 'Baixa probabilidade de hipertensão pulmonar.']],
       ['R', 'Repercussão', ['com provável hipertensão pulmonar [leve/moderada/grave].', 'VTR-10', 'Provável hipertensão pulmonar [leve/moderada/grave].']]],
@@ -812,20 +828,15 @@ var ACH_SORO = { id:"soro", title:"Teste com Soro Aerado", semPadrao:true, optio
 }
 
 var IMPRESSAO_OPCOES = [
+  // 0.12.40 (item 190-3): saíram as 6 frases antigas com alternativas sem colchete ("mínima/leve/moderada/grave" etc.)
   "Exame dentro dos limites da normalidade.",
   "Câmaras cardíacas com dimensões normais e parâmetros funcionais preservados.",
-  "Ventrículo esquerdo com dimensões normais. Função sistólica global e segmentar preservadas e disfunção diastólica Grau 1/2 com aumento da pressão de enchimento.",
   "Ventrículo direito com dimensões normais e função sistólica preservada.",
   "Ventrículos com dimensões normais e parâmetros funcionais preservados.",
   "Aumento atrial esquerdo.",
   "Degeneração fibrocálcica com acometimento da raiz da aorta, válvula aórtica e anel mitral.",
-  "Regurgitação aórtica/mitral/tricúspide/pulmonar mínima/leve/moderada/grave.",
   "Regurgitações aórtica, mitral e tricúspide mínimas.",
   "Regurgitações aórtica, mitral e tricúspide leves.",
-  "Probabilidade baixa/intermediária de hipertensão pulmonar.",
-  "Provável hipertensão pulmonar moderada/grave.",
-  "Hipertensão pulmonar moderada/grave.",
-  "Ventrículo esquerdo com dimensão diastólica normal. Leve/Moderada/Grave redução da função sistólica global por comprometimento da contratilidade segmentar. Disfunção diastólica grau 2 com pressões de enchimento aumentadas.",
   "Ventrículo esquerdo com dimensões normais. Comprometimento da contratilidade segmentar com fração de ejeção preservada. Disfunção diastólica grau 1 com pressões de enchimento normais.",
   "Ventrículo esquerdo com dimensões normais. Redução incipiente da função sistólica detectada por strain reduzido, mantendo fração de ejeção preservada. Função diastólica normal."
 ];
@@ -858,7 +869,7 @@ var TEMPLATES = {
       vd: "Dilatado com disfunção sistólica leve/moderada/grave.",
       ae: "Aumentado.",
       ad: "com dimensões aumentadas (volume: _ mL/m²; normal H<32 mL/m² - M<27 mL/m²).",
-      vmi: "com regurgitação primária/funcional/funcional isquêmica/atrial [leve/moderado/grave] e jato [central/excêntrico] (vena contracta: _ mm; orifício regurgitante (ORE): _ mm²; volume regurgitante: _ mL; fluxo sistólico reverso nas veias pulmonares).",
+      vmi: "com regurgitação primária/funcional/funcional isquêmica/atrial [leve/moderado/importante] e jato [central/excêntrico] (vena contracta: _ mm; orifício regurgitante (ORE): _ mm²; volume regurgitante: _ mL; fluxo sistólico reverso nas veias pulmonares).",
       vtr: "com regurgitação moderada (vena contracta: _ mm; raio de convergência proximal: _ mm, linha de base em 28 cm/s).\nProvável hipertensão pulmonar leve/moderada.",
       vcavas: "Veia cava inferior dilatada com colabamento inspiratório preservado."
     },
@@ -936,40 +947,42 @@ TEMPLATES.ic.conclExtra = [];
   if (dd || ds) add('ve', 'Diâmetros: ' + J([dd && 'diastólico ' + dd + ' mm', ds && 'sistólico ' + ds + ' mm']));
   if (parietalGridAtiva()){ const p = buildParietalText(); if (p) add('ve', p); }
   else { const se = medV('m-ve-septo'), pp = medV('m-ve-pp'); if (se || pp) add('ve', 'Espessuras: ' + J([se && 'septo ' + se + ' mm', pp && 'parede posterior ' + pp + ' mm'])); }
+  // 0.12.36 (item 164): morfologia → função — massa (+ EPR na mesma linha) antes dos volumes; GLS depois da FE
+  const ms = medV('m-ve-massa'), msi = medV('m-ve-massa-indexada-sc'), msa = medV('m-ve-massa-indexada-altura'), epr = medV('m-ve-epr');
+  if (ms) add('ve', 'Massa: ' + ms + ' g' + ((msi || msa) ? ' (' + J([msi && msi + ' g/m²', msa && msa + ' g/m^2,7']) + ')' : '') + (epr ? '; EPR (RWT) ' + epr : ''));
+  else if (epr) add('ve', 'EPR (RWT): ' + epr);
   const vdf = medV('m-ve-vol-diastolico'), vdfi = medV('m-ve-vdf-indexado') || medIdx('m-ve-vol-diastolico');
   if (vdf) add('ve', 'Volume diastólico final: ' + vdf + ' mL' + (vdfi ? ' (' + vdfi + ' mL/m²)' : ''));
   if (medV('m-ve-vol-sistolico')) add('ve', 'Volume sistólico final: ' + medV('m-ve-vol-sistolico') + ' mL');
   if (medV('m-ve-vol-ejetivo')) add('ve', 'Volume ejetivo: ' + medV('m-ve-vol-ejetivo') + ' mL' + (medV('m-ve-ve-indexado') ? ' (' + medV('m-ve-ve-indexado') + ' mL/m²)' : ''));   // 0.12.35 (item 150g)
-  const ms = medV('m-ve-massa'), msi = medV('m-ve-massa-indexada-sc'), msa = medV('m-ve-massa-indexada-altura');
-  if (ms) add('ve', 'Massa: ' + ms + ' g' + ((msi || msa) ? ' (' + J([msi && msi + ' g/m²', msa && msa + ' g/m^2,7']) + ')' : ''));
-  if (medV('m-ve-epr')) add('ve', 'Espessura parietal relativa: ' + medV('m-ve-epr'));
+  if (medV('m-ve-fe')) add('ve', 'Fração de ejeção' + (val('m-ve-metodo').replace(/^Teicholz$/, 'Teichholz') ? ' (' + val('m-ve-metodo').replace(/^Teicholz$/, 'Teichholz') + ')' : '') + ': ' + medV('m-ve-fe') + '%');
   if (medStrain('m-ve-gls')) add('ve', 'Strain longitudinal global: ' + medStrain('m-ve-gls') + '%');
-  if (medV('m-ve-fe')) add('ve', 'Fração de ejeção' + (val('m-ve-metodo') ? ' (' + val('m-ve-metodo') + ')' : '') + ': ' + medV('m-ve-fe') + '%');
   // Ventrículo direito
   if (medV('m-vd-basal')) add('vd', 'Diâmetro basal: ' + medV('m-vd-basal') + ' mm');
   const tp = medV('m-vd-tapse'), sv = medV('m-vd-s'), fac = medV('m-vd-fac');
-  if (tp || sv || fac) add('vd', J([tp && 'TAPSE ' + tp + ' mm', sv && "S' " + sv + ' cm/s', fac && 'FAC ' + fac + '%']));
+  if (tp || sv || fac) add('vd', 'Função: ' + J([tp && 'TAPSE ' + tp + ' mm', sv && 'S′ ' + sv + ' cm/s', fac && 'FAC ' + fac + '%']));   // 0.12.36 (item 164)
   if (medStrain('m-vd-rvfwls')) add('vd', 'Strain da parede livre do VD: ' + medStrain('m-vd-rvfwls') + '%');
   if (medV('m-vd-fe3d')) add('vd', 'Fração de ejeção 3D: ' + medV('m-vd-fe3d') + '%');
   // 0.12.28 (item 131): Diástole em bloco próprio, depois do VD
   const e = medV('m-ve-e'), a = medV('m-ve-a');
   const ea = medV('m-ve-ea');   // 0.12.6 (item 52): relação E/A na mesma linha das ondas
-  if (e || a || ea) add('di', J([e && 'Onda E ' + e + ' cm/s', a && 'onda A ' + a + ' cm/s', ea && 'relação E/A ' + ea]).replace(/^(onda A|relação)/, m => m.charAt(0).toUpperCase() + m.slice(1)));
+  if (e || a || ea) add('di', 'Fluxo mitral: ' + J([e && 'onda E ' + e + ' cm/s', a && 'onda A ' + a + ' cm/s', ea && 'E/A ' + ea]));   // 0.12.36 (item 164)
   const es = medV('m-ve-esep'), el = medV('m-ve-elat'), ee = medV('m-ve-eeprime');
-  if (es || el || ee) add('di', J([es && "e' septal " + es + ' cm/s', el && "e' lateral " + el + ' cm/s', ee && "E/e' " + ee]).replace(/^e'/, "e'"));
+  if (es || el || ee) add('di', 'e′ tecidual: ' + J([es && 'septal ' + es + ' cm/s', el && 'lateral ' + el + ' cm/s', ee && 'E/e′ ' + ee]));   // ("Doppler tecidual:" passaria de 60 caracteres)
   // Parâmetros hemodinâmicos (só os padronizados; IC e QP:QS vão para os Achados Adicionais)
   const gr = medV('m-vd-gradiente'), pvc = medV('m-vd-pvc');
   if (gr || pvc) add('hd', J([gr && 'Gradiente VD-AD ' + gr + ' mmHg', pvc && 'PVC ' + pvc + ' mmHg']));
-  if (medV('m-vd-psap')) add('hd', 'PSAP (pressão sist. pulm.): ' + medV('m-vd-psap') + ' mmHg');
-  if (medV('m-vd-psap') && medV('m-vd-tapse-psap')) add('hd', 'TAPSE/PSAP: ' + medV('m-vd-tapse-psap') + ' mm/mmHg');   // 0.12.35 (item 150f): linha própria (as linhas das Medidas cabem em 60 caracteres)
+  if (medV('m-vd-psap')) add('hd', 'PSAP: ' + medV('m-vd-psap') + ' mmHg' + (medV('m-vd-tapse-psap') ? ' (TAPSE/PSAP ' + medV('m-vd-tapse-psap') + ' mm/mmHg)' : ''));   // 0.12.36 (itens 162/164): rótulo curto, TAPSE/PSAP na mesma linha
   return B;
 }
+  var MED_TIT_V2 = { ae: 'Aorta e átrio esquerdo', ve: 'Ventrículo esquerdo', vd: 'Ventrículo direito', di: 'Diástole', hd: 'Hemodinâmica' };
   function buildMeasurementsTextV2(){
   aoPilulaSeios();   // 0.12.6 (item 56)
   const B = medLinhasV2(); if (!B.length) return '';
-  const tit = { ve: 'Ventrículo Esquerdo', vd: 'Ventrículo Direito', di: 'Diástole', hd: 'Parâmetros Hemodinâmicos' }, L = ['MEDIDAS ECOCARDIOGRÁFICAS'];
-  let atual = 'ae';
-  B.forEach(x => { if (x.b !== atual){ atual = x.b; if (x.b === 've' || x.b === 'vd' || x.b === 'di') L.push(''); L.push(tit[x.b]); } L.push(x.t); });
+  // 0.12.36 (item 164): 5 subtítulos iguais (negrito, só a inicial maiúscula, linha em branco antes)
+  const L = ['MEDIDAS ECOCARDIOGRÁFICAS'];
+  let atual = '';
+  B.forEach(x => { if (x.b !== atual){ atual = x.b; L.push(''); L.push(MED_TIT_V2[x.b]); } L.push(x.t); });
   return L.join('\n');
 }
   function buildMeasurementsText(){
@@ -1043,7 +1056,7 @@ TEMPLATES.ic.conclExtra = [];
     MED.forEach(function(g){ h += '<div class="gr">' + esc(g[0]) + '</div>';
       g[1].forEach(function(m){ if (m[3]) CALC[m[0]] = 1;
         h += '<div class="m"><span class="n">' + esc(m[1]) + (m[3] ? ' <span class="calc">calc</span>' : '') + '</span><input id="' + m[0] + '" inputmode="decimal"' + (m[3] ? ' class="auto"' : '') + '><span class="u">' + esc(m[2]) +
-          (m[0] === 'm-ve-fe' ? ' <select id="m-ve-metodo" title="Método da FE"><option>Teicholz</option><option>Simpson</option><option>3D</option></select>' : '') + '</span></div>'; }); });
+          (m[0] === 'm-ve-fe' ? ' <select id="m-ve-metodo" title="Método da FE"><option value="Teicholz">Teichholz</option><option>Simpson</option><option>3D</option></select>' : '') + '</span></div>'; }); });
     $('med').innerHTML = h;
     $('med-ocultos').innerHTML = OCULTOS.map(function(id){ CALC[id] = 1; return '<input id="' + id + '">'; }).join('');
   })();
@@ -1143,7 +1156,7 @@ TEMPLATES.ic.conclExtra = [];
   });
 
   var TIT = new Set(['ECOCARDIOGRAMA TRANSTORÁCICO', 'INFORMAÇÕES CLÍNICAS', 'OBSERVAÇÕES', 'MEDIDAS ECOCARDIOGRÁFICAS', 'ACHADOS ECOCARDIOGRÁFICOS', 'CONCLUSÃO',
-    'VENTRÍCULO ESQUERDO', 'VENTRÍCULO DIREITO', 'AVALIAÇÃO HEMODINÂMICA'].concat(ACHADOS.map(function(a){ return a.title.toUpperCase(); })));
+    'VENTRÍCULO ESQUERDO', 'VENTRÍCULO DIREITO', 'AVALIAÇÃO HEMODINÂMICA'].concat(ACHADOS.map(function(a){ return a.title.toUpperCase(); }), Object.keys(MED_TIT_V2).map(function(k){ return MED_TIT_V2[k].toUpperCase(); })));   // 0.12.36 (item 164)
   var padrao = { impressao: CONCL_TPL.padrao, 'm-ve-metodo': 'Teicholz' }; Object.keys(DEF).forEach(function(k){ padrao[k] = DEF[k]; });
   var CAMPOS = ['h-data', 'h-id', 'h-nome', 'h-sexo', 'h-idade', 'h-peso', 'h-altura', 'h-sc', 'h-info-clinicas', 'm-ve-metodo', 'impressao']
     .concat(MED.reduce(function(a, g){ return a.concat(g[1].map(function(m){ return m[0]; })); }, []), OCULTOS, ITENS.map(function(it){ return 'field-' + it.id; }));
@@ -1177,7 +1190,7 @@ TEMPLATES.ic.conclExtra = [];
   var im=document.querySelectorAll('img.mh-logo'); for(var i=0;i<im.length;i++){ im[i].src=LOGO; im[i].alt='CardioReporter'; }
   var porTxt=function(){ var sub=document.querySelectorAll('.mh-sub'); for(var j=0;j<sub.length;j++) sub[j].innerHTML='&copy;2026 Murilo Foppa · cardioreporter@gmail.com<br><span style="font-size:.88em;color:#6b7378">Versão em teste, não destinada a uso clínico · cópia, redistribuição ou modificação só com permissão do autor</span>';   /* 0.12.1: direitos provisórios (até a licença definitiva); 0.12.3: duas linhas, sem "uso pessoal autorizado" (ambíguo com a faixa de uso clínico) */ };
   // 0.12.25 (item 124): pílula "versão X" no canto direito do cabeçalho, como na página de rosto (só tela; no celular, centralizada embaixo)
-  var verPil=function(){ var V='0.12.35'; if(V.indexOf('@@')>=0){ var mv=/_v(\d+(?:\.\d+){0,2})/.exec(decodeURIComponent((location.pathname||'').split('/').pop()||'')); V=mv?mv[1]:''; } if(!V) return;
+  var verPil=function(){ var V='0.12.41'; if(V.indexOf('@@')>=0){ var mv=/_v(\d+(?:\.\d+){0,2})/.exec(decodeURIComponent((location.pathname||'').split('/').pop()||'')); V=mv?mv[1]:''; } if(!V) return;
     var ms=document.querySelectorAll('.masthead'); if(!ms.length || document.getElementById('cr-ver-pil')) return;
     var cs=document.createElement('style'); cs.id='cr-ver-css';
     cs.textContent='.cr-ver{position:absolute;top:8px;right:16px;font-size:12px;line-height:1.4;font-weight:400;color:#2f5d5a;border:1px solid #2f5d5a;border-radius:999px;padding:3px 10px;white-space:nowrap}'+
