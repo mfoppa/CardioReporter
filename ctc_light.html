@@ -77,6 +77,8 @@ textarea{min-height:24px;line-height:1.35;padding:3px 6px}
 .mesa-ln{display:flex;gap:26px;flex-wrap:wrap;align-items:center}.mesa-ln .m span.n{width:auto;margin-right:4px}
 @media print{.topo,.acao,.card:not(.final),footer{display:none}}
 /* ==/COMMON:css-light== */
+/* 0.12.42 (item 221-6): os 6 lights cabem em 390 px — a linha da identificação quebra mesmo quando o exame define as colunas, e a linha do escore/percentil quebra */
+@media(max-width:760px){.idl{grid-template-columns:repeat(auto-fill,minmax(104px,1fr)) !important}.idl>div{min-width:0}.idl input,.idl select{max-width:100%;min-width:0;box-sizing:border-box}}@media(max-width:480px){.mesa-ln{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}.mesa-ln .m{min-width:0;flex-wrap:wrap}}
 
 .idl{grid-template-columns:120px 120px 120px 130px 80px 100px}
 .ach .lin{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
@@ -169,7 +171,7 @@ table.segs tr.alt td:first-child{font-weight:700;color:#8a3b12}
 // "laudo_cac_v0.1.0.html" → "v0.1.0"; "laudo_cac_v0.1.0 (1).html" → "v0.1.0"; nomes antigos: "laudo_cac_v19.html" → "v19"; "laudo_rmc_v22_1.html" → "v22.1".
 // 0.10.3: preenchida pelo montar.js; vale mesmo que o arquivo seja renomeado (ex.: rmc.html no GitHub Pages)
 function versaoDoArquivo(){
-  var CR_VERSAO = '0.12.41';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
+  var CR_VERSAO = '0.12.42';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
   if (CR_VERSAO.indexOf('@@') < 0) return 'v' + CR_VERSAO;
   try {
     var nome = (document.location.pathname || '').split('/').pop() || '';
@@ -196,7 +198,8 @@ var CR_VIRG_FICA = new RegExp([
   '\\(mista\\), com espessamento', '\\(septal pouch\\), com largura', ', com morfologia septal convexa',
   'ipertrofia [^,.\\n]*, com espessura máxima', '\\(≥ 15% da massa do ventrículo esquerdo\\), com achados',
   'bicúspide, com abertura reduzida e provável estenose',
-  'contato septal, com fluxo turbulento', 'em relação ao anel, com risco aumentado'
+  'contato septal, com fluxo turbulento', 'em relação ao anel, com risco aumentado',
+  'dilatado, com hipertrofia assimétrica'   // 0.12.42 (item 217-4, Murilo 24/12): "Ventrículo esquerdo dilatado, com hipertrofia assimétrica (espessura máxima de N mm) e disfunção…"
 ].join('|'), 'g');
 function crEstiloFrase(t){
   return String(t == null ? '' : t)
@@ -266,8 +269,11 @@ function crEstiloTexto(t){ return crEstiloFrase(t); }
     var t = MESA_WHITE[sexo], a = Math.round(Number(idade));
     if (!t || !a || escore == null || escore === "" || isNaN(Number(escore))) return null;
     var r = mesaEstimate(sexo, a, Number(escore)); if (r) r.jovem = a < t.ageMin;
+    if (mesaSemP(r, a)) return null;   // 0.12.42 (item 218-12)
     return r;
   }
+  // 0.12.42 (item 218-12): acima de 84 anos, quando o limite da coluna de 84 anos é 1 ou menos, o laudo sai sem percentil (não escreve "percentil abaixo de 1")
+  function mesaSemP(est, idade) { return !!est && !!est.outOfRange && Math.round(Number(idade)) > est.age && est.percentile <= 1; }
   if (typeof window !== "undefined") window.crMesaPercentilLim = crMesaPercentilLim;
 /* ==/COMMON:mesa== */
 
@@ -494,7 +500,7 @@ var CRLight = (function(){
   }
   function aviso(){
     var h = (typeof AVISO_USO_HTML === 'string' ? AVISO_USO_HTML : '<b>Aviso de uso — CardioReporter</b>')
-      .replace(/ Em computadores compartilhados, use o modo sem rastro\./, ' A versão light guarda neste navegador só o laudo aberto (para “Retomar último”) e o apaga no “Novo laudo”.');
+      .replace(/ Em computadores compartilhados, use o modo sem rastro\./, ' A versão light é sempre sem rastro: nada fica gravado neste navegador — guarde o laudo pelo Salvar RTF.'   /* 0.12.42 (item 221-5) */);
     janela(h + '<p style="margin:8px 0;font-size:11.5px;color:#5b6367">' + esc(SG) + ' light · versão ' + esc(versao()) + '</p>');
   }
 
@@ -633,6 +639,11 @@ var CRLight = (function(){
       var est = lerEstado(String(rd.result || ''));
       if (!est){ toast('Este arquivo não tem o estado do CardioReporter: abra um RTF salvo pelo ' + SG + ' (light ou completo).', 6000); return; }
       if (est.exame && est.exame !== EX){ toast('Este RTF é um laudo de ' + String(est.exame).toUpperCase() + ', não de ' + SG + '.', 6000); return; }
+      // 0.12.42 (item 221-2): o exame pode recusar um laudo que não tem versão light (cfg.recusa) ou pedir confirmação do que não acompanha (cfg.avisoAbrir)
+      var rc = ''; try{ rc = CFG.recusa ? (CFG.recusa(est.dados) || '') : ''; }catch(e){ rc = ''; }
+      if (rc){ alert(rc); return; }
+      var av = ''; try{ av = CFG.avisoAbrir ? (CFG.avisoAbrir(est.dados) || '') : ''; }catch(e){ av = ''; }
+      if (av && !confirm(av + '\n\nContinuar?')) return;
       if (preenchido() && !confirm('Abrir ' + f.name + '? O que está na tela agora é substituído.')) return;
       aplicar(est.dados); SUJO = false; toast('Laudo aberto de ' + f.name + '. Confira a identificação.', 5000);
     };
@@ -706,6 +717,9 @@ try{ window.CRLight = CRLight; }catch(e){}
 (function(){
   // ---- modelo dos segmentos, frases das artérias, Técnica, escore e menus da CTC completa (copiados pelo montar.js) ----
   var modoExame = "cor";
+  // texto padrão da aorta no completo (AORTA_PADRAO, com e sem hífen em "supra-aórticos"): diferente dele = aorta descrita pelo médico
+  function aortaDescrita(d){ if (!d || !d.modo || d.modo === 'cor') return false; var t = String((d.campos || {})['aorta-achados'] || '').split('\n').map(function(l){ return l.trim(); }).filter(function(l){ return l && !/^Diâmetros:/i.test(l); }).join('\n').replace(/supra aórticos/g, 'supra-aórticos');
+    return !!t && t !== 'Aorta torácica com diâmetros preservados.\nDiscretas placas parietais calcificadas no arco aórtico.\nVasos supra-aórticos com conformação e calibre usuais.\nAusência de sinais de dissecção ou síndrome aórtica aguda.'; }
   function modoAorta(){ return false; }
   var MODO_TITULOS = {
     cor:      { saida: "ANGIOTOMOGRAFIA DAS ARTÉRIAS CORONÁRIAS", pdf: "Angiotomografia das Artérias Coronárias", tela: "Angiotomografia das Artérias Coronárias", codigo: "CTC", doc: "Laudo CTC Coronárias" },
@@ -894,7 +908,7 @@ try{ window.CRLight = CRLight; }catch(e){}
     "Primeiro ramo marginal sem estenose significativa.",
     "Segundo ramo marginal sem estenose significativa.",
     "Ramo descendente posterior sem estenoses significativas.",
-    "Ponte de safena para o segmento ___ pérvia/ocluída/com sinais de degeneração.",
+    "Ponte de safena para o segmento ___ [pérvia/ocluída/com sinais de degeneração].",
     "Stent no segmento ___ [pérvio/ocluído/com reestenose intra-stent]."
   ];
   var CD_OPCOES = [
@@ -920,7 +934,7 @@ try{ window.CRLight = CRLight; }catch(e){}
     "Ramo póstero-lateral sem estenoses significativas.",
     "Ramos descendente posterior e póstero-lateral sem estenoses significativas.",
     "Ramo marginal agudo sem estenoses significativas.",
-    "Ponte de safena para o segmento ___ pérvia/ocluída/com sinais de degeneração.",
+    "Ponte de safena para o segmento ___ [pérvia/ocluída/com sinais de degeneração].",
     "Stent no segmento ___ [pérvio/ocluído/com reestenose intra-stent]."
   ];
   var OUTROS_ACHADOS_OPCOES = [
@@ -977,7 +991,7 @@ try{ window.CRLight = CRLight; }catch(e){}
     var massaTxt = massa ? "massa de " + String(massa).replace(".", ",") + " mg e " : ""; // vírgula decimal (campo <input type=number> sempre entrega ponto)
     var qualP = typeof mesaCtx === "function" ? mesaCtx().qual : "";   // 0.12.40 (item 198; o light usa esta função sem mesaCtx)
     var percentilTxt = percentil !== "" ? (qualP ? ", equivalente a percentil " + qualP : ", equivalente ao percentil ") + outNum(percentil) + " do estudo MESA." : ".";
-    return "Calcificação coronariana com " + massaTxt + "escore de Agatston de " + fmtInt(total) + percentilTxt;   // 0.12.12 (item 13a, redação do Murilo)
+    return "Calcificação arterial coronariana com " + massaTxt + "escore de Agatston de " + fmtInt(total) + percentilTxt;   // 0.12.12 (item 13a); 0.12.42 (item 220-1): "arterial coronariana", como na Conclusão e no CAC
   }
   var AORTA_S1 = "Aorta torácica com diâmetros normais, sem lesões ateroscleróticas significativas ou sinais de síndrome aórtica aguda.";
   var AORTA_S1_PLACAS = "Aorta torácica com diâmetros normais e discreta ateromatose parietal, sem sinais de dissecção.";
@@ -1009,7 +1023,7 @@ try{ window.CRLight = CRLight; }catch(e){}
       "Origem anômala da artéria ___." ] },
     { grupo: "Revascularização", cor: true, itens: [
       "Stent no segmento ___ [pérvio/ocluído/com reestenose intra-stent].",
-      "Ponte de safena para o segmento ___ pérvia/ocluída/com sinais de degeneração.",
+      "Ponte de safena para o segmento ___ [pérvia/ocluída/com sinais de degeneração].",
       "Artéria torácica interna esquerda pérvia, com anastomose no segmento ___ e estenose na porção ___.",
       "Artéria torácica interna esquerda pérvia, com anastomose no segmento ___, sem estenoses." ] },
     { grupo: "Aorta torácica", aorta: true, itens: [
@@ -1025,7 +1039,7 @@ try{ window.CRLight = CRLight; }catch(e){}
       "Prótese/enxerto da aorta torácica sem sinais de complicações.",
       "Artéria subclávia direita aberrante (lusória)." ] },
     { grupo: "Outros achados", itens: [
-      "Dilatação da aorta nos segmentos sinusal e ascendente.", "Ventrículo esquerdo dilatado.", "Disfunção sistólica do ventrículo esquerdo.",
+      "Ectasia da aorta nos segmentos sinusal e ascendente.", "Ventrículo esquerdo dilatado.", "Disfunção sistólica do ventrículo esquerdo.",
       "Área de baixa atenuação miocárdica sugestiva de defeito de perfusão ou fibrose." ] }
   ]; }
   var TIT_CARGA_CAC = "ESCORE DE CÁLCIO CORONARIANO (CAC) - CARGA ATEROSCLERÓTICA", TIT_CARGA = "CARGA ATEROSCLERÓTICA", TIT_CAC = "ESCORE DE CÁLCIO CORONARIANO (CAC)";
@@ -1155,7 +1169,11 @@ try{ window.CRLight = CRLight; }catch(e){}
     dados: function(){ return { modo: 'cor', diag: { state: Object.assign({}, diagState), plaque: Object.assign({}, diagPlaqueState), stent: Object.assign({}, diagStentState), sAuto: false } }; },
     flags: function(){ return { achados: achManual, tecnica: tecManual, percentil: percManual, percentilAuto: percAuto, tecnicaBase: tecnicaBase,
       vasos: { tce: { isCustom: custom.tce, base: null }, da: { isCustom: custom.da, base: null }, cx: { isCustom: custom.cx, base: null }, cd: { isCustom: custom.cd, base: null } } }; },   // sem 'motor': o completo deixa todas as fontes da Conclusão soltas
+    // 0.12.42 (itens 221-2 e 218-5): Somente Aorta não abre no light; coronárias + aorta com a aorta descrita pede confirmação e o light não escreve frase normal de aorta
+    recusa: function(d){ return d && d.modo === 'aorta' ? 'Este laudo é de um exame Somente Aorta: o CTC light é só de coronárias e não abre este laudo. Use o CTC completo.' : ''; },
+    avisoAbrir: function(d){ return aortaDescrita(d) ? 'O CTC light é só de coronárias: a aorta descrita neste laudo não acompanha (some do texto e da Conclusão no light) e não volta se você retornar ao completo.' : ''; },
     aplicar: function(f, d){
+      if (aortaDescrita(d)){ var oa = $('outros-achados'); oa.value = oa.value.split('\n').filter(function(l){ return !/^Aorta com diâmetros preservados nos segmentos adquiridos\.?$/.test(l.trim()); }).join('\n'); }
       diagReset(); var g = (d && d.diag) || {};
       DIAG_SEGMENTS.forEach(function(s){ var st = g.state && g.state[s.id], pl = g.plaque && g.plaque[s.id], sv = g.stent && g.stent[s.id];
         if (typeof st === 'number' && DIAG_SEVERITIES[st]) diagState[s.id] = st; if (typeof pl === 'number' && DIAG_PLAQUE[pl]) diagPlaqueState[s.id] = pl; if (typeof sv === 'number') diagStentState[s.id] = sv; });
@@ -1182,7 +1200,7 @@ try{ window.CRLight = CRLight; }catch(e){}
   var im=document.querySelectorAll('img.mh-logo'); for(var i=0;i<im.length;i++){ im[i].src=LOGO; im[i].alt='CardioReporter'; }
   var porTxt=function(){ var sub=document.querySelectorAll('.mh-sub'); for(var j=0;j<sub.length;j++) sub[j].innerHTML='&copy;2026 Murilo Foppa · cardioreporter@gmail.com<br><span style="font-size:.88em;color:#6b7378">Versão em teste, não destinada a uso clínico · cópia, redistribuição ou modificação só com permissão do autor</span>';   /* 0.12.1: direitos provisórios (até a licença definitiva); 0.12.3: duas linhas, sem "uso pessoal autorizado" (ambíguo com a faixa de uso clínico) */ };
   // 0.12.25 (item 124): pílula "versão X" no canto direito do cabeçalho, como na página de rosto (só tela; no celular, centralizada embaixo)
-  var verPil=function(){ var V='0.12.41'; if(V.indexOf('@@')>=0){ var mv=/_v(\d+(?:\.\d+){0,2})/.exec(decodeURIComponent((location.pathname||'').split('/').pop()||'')); V=mv?mv[1]:''; } if(!V) return;
+  var verPil=function(){ var V='0.12.42'; if(V.indexOf('@@')>=0){ var mv=/_v(\d+(?:\.\d+){0,2})/.exec(decodeURIComponent((location.pathname||'').split('/').pop()||'')); V=mv?mv[1]:''; } if(!V) return;
     var ms=document.querySelectorAll('.masthead'); if(!ms.length || document.getElementById('cr-ver-pil')) return;
     var cs=document.createElement('style'); cs.id='cr-ver-css';
     cs.textContent='.cr-ver{position:absolute;top:8px;right:16px;font-size:12px;line-height:1.4;font-weight:400;color:#2f5d5a;border:1px solid #2f5d5a;border-radius:999px;padding:3px 10px;white-space:nowrap}'+

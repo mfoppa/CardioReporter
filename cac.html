@@ -206,6 +206,12 @@ body.sem-ref .ref-pill, body.sem-ref .ref-inline{ display:none !important; }
     .vessel-table{ grid-template-columns:1fr 80px 80px; }
   }
 
+  /* 0.12.42 (item 220-6, celular): até 480 px os alvos de toque seguem a regra do STR (botões 30 px; caixas de marcar 20 px) */
+  @media (max-width:480px){
+    #formSheet button, #txtPanel button, .btn, .btn.secondary, .fl-chip{ min-height:30px; }
+    details > summary{ padding-top:5px; padding-bottom:5px; }
+    input[type=checkbox]:not(.cr-esc), input[type=radio]{ width:20px; height:20px; min-width:20px; flex:0 0 auto; }
+  }
   @media (max-width:720px){
     .masthead .mh-logo{ position:static; transform:none; display:block; margin:0 auto 6px; }
   }
@@ -251,7 +257,7 @@ body{ padding-bottom:96px; }
   var im=document.querySelectorAll('img.mh-logo'); for(var i=0;i<im.length;i++){ im[i].src=LOGO; im[i].alt='CardioReporter'; }
   var porTxt=function(){ var sub=document.querySelectorAll('.mh-sub'); for(var j=0;j<sub.length;j++) sub[j].innerHTML='&copy;2026 Murilo Foppa · cardioreporter@gmail.com<br><span style="font-size:.88em;color:#6b7378">Versão em teste, não destinada a uso clínico · cópia, redistribuição ou modificação só com permissão do autor</span>';   /* 0.12.1: direitos provisórios (até a licença definitiva); 0.12.3: duas linhas, sem "uso pessoal autorizado" (ambíguo com a faixa de uso clínico) */ };
   // 0.12.25 (item 124): pílula "versão X" no canto direito do cabeçalho, como na página de rosto (só tela; no celular, centralizada embaixo)
-  var verPil=function(){ var V='0.12.41'; if(V.indexOf('@@')>=0){ var mv=/_v(\d+(?:\.\d+){0,2})/.exec(decodeURIComponent((location.pathname||'').split('/').pop()||'')); V=mv?mv[1]:''; } if(!V) return;
+  var verPil=function(){ var V='0.12.42'; if(V.indexOf('@@')>=0){ var mv=/_v(\d+(?:\.\d+){0,2})/.exec(decodeURIComponent((location.pathname||'').split('/').pop()||'')); V=mv?mv[1]:''; } if(!V) return;
     var ms=document.querySelectorAll('.masthead'); if(!ms.length || document.getElementById('cr-ver-pil')) return;
     var cs=document.createElement('style'); cs.id='cr-ver-css';
     cs.textContent='.cr-ver{position:absolute;top:8px;right:16px;font-size:12px;line-height:1.4;font-weight:400;color:#2f5d5a;border:1px solid #2f5d5a;border-radius:999px;padding:3px 10px;white-space:nowrap}'+
@@ -393,7 +399,7 @@ body{ padding-bottom:96px; }
     <div class="field"><label for="percentil" title="Percentil por idade e sexo, equação para raça branca (MESA)">Percentil</label><input type="number" min="0" max="100" step="1" id="percentil" style="width:60px;" placeholder="ex.: 65"><button type="button" class="calc-rst" id="percentil-rst" title="Voltar ao percentil calculado (tabela MESA)" aria-label="Voltar ao percentil calculado" tabindex="-1">↺</button></div>
     <div id="risk-pill-wrap" style="padding-bottom:3px;"></div>
   </div>
-  <label class="check-row" style="margin:0 0 6px;" title="CAC-DRS (SCCT 2018): A pelo escore total (0 · A1 1–99 · A2 100–299 · A3 ≥ 300) e N = número de artérias com cálcio (TCE, DA, Cx, CD) pelo CAC por vaso. Entra na Conclusão no ⟳ Gerar Conclusão."><input type="checkbox" id="cacdrs-on"> CAC-DRS na Conclusão <span class="note" id="cacdrs-prev" style="margin:0 0 0 6px;"></span></label>
+  <label class="check-row" style="display:none;" title="CAC-DRS (SCCT 2018) — fora do laudo desde a 0.12.42 (item 218-7); o campo fica oculto e desmarcado. CAC-DRS: A pelo escore total (0 · A1 1–99 · A2 100–299 · A3 ≥ 300) e N = número de artérias com cálcio (TCE, DA, Cx, CD) pelo CAC por vaso. Entra na Conclusão no ⟳ Gerar Conclusão."><input type="checkbox" id="cacdrs-on"> CAC-DRS na Conclusão <span class="note" id="cacdrs-prev" style="margin:0 0 0 6px;"></span></label>
 
   <div class="row" style="margin-bottom:6px;">
     <div class="field" style="flex:1; min-width:200px;">
@@ -646,6 +652,7 @@ window.SEGID_CFG = { exame:'CAC', campos:{ nome:'h-nome', id:'h-id', hospital:'h
   var LAST_KEY = 'segid_last_' + EXAME;
 
   var confirmedSig = null, allowOnce = null, pendingEl = null, pendingCancel = null, carry = null;
+  var liberadoAqui = null;   // 0.12.42 (item 217-7): paciente (nome|id) já liberado NESTA página = o mesmo laudo ainda aberto; some ao recarregar (Novo laudo, Retomar)
 
   function el(id){ return id ? document.getElementById(id) : null; }
   function v(key){ var e = el(C[key]); return e ? String(e.value||'').trim() : ''; }
@@ -711,7 +718,7 @@ window.SEGID_CFG = { exame:'CAC', campos:{ nome:'h-nome', id:'h-id', hospital:'h
       '</div>';
     document.body.appendChild(ov);
     // 0.12.41, 15ª rodada (janela única ao exportar): blocos das pendências (COMMON:saida, crPendExport) acima da identificação
-    try { var stp = document.createElement('style'); stp.textContent = '.segid-pb{border:1px solid #ecd9a0;background:#fdf6e3;color:#5b4300;border-radius:6px;padding:8px 10px;margin:0 0 10px;font-size:12.5px;line-height:1.45}.segid-pb.grave{border-color:#e6a9a9;background:#fdecec;color:#7a1f1f}.segid-pb h4{margin:0 0 3px;font-size:13px}.segid-pb ul{margin:4px 0 0 18px;padding:0;max-height:130px;overflow:auto}.segid-pb .segid-pa{margin-top:7px;padding:3px 10px;font-size:12px}.segid-ov.so-pend .segid-id,.segid-ov.so-pend #segid-brancos,.segid-ov.so-pend .segid-hint,.segid-ov.so-pend .segid-ask,.segid-ov.so-pend #segid-st,.segid-ov.so-pend #segid-chkwrap,.segid-ov.so-pend #segid-ban{display:none!important}.segid-btn.amb{background:#c9861a!important;border-color:#c9861a!important;color:#fff!important}'; document.head.appendChild(stp); } catch (e) {}
+    try { var stp = document.createElement('style'); stp.textContent = '.segid-pb{border:1px solid #ecd9a0;background:#fdf6e3;color:#5b4300;border-radius:6px;padding:8px 10px;margin:0 0 10px;font-size:12.5px;line-height:1.45}.segid-pb.grave{border-color:#e6a9a9;background:#fdecec;color:#7a1f1f}.segid-pb h4{margin:0 0 3px;font-size:13px}.segid-pb ul{margin:4px 0 0 18px;padding:0}.segid-pb li{overflow-wrap:anywhere}.segid-modal{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);display:flex;flex-direction:column}.segid-modal>.segid-bd{overflow-y:auto;min-height:0;flex:1 1 auto}.segid-modal>.segid-top,.segid-modal>.segid-ft{flex:0 0 auto}.segid-pb .segid-pa{margin-top:7px;padding:3px 10px;font-size:12px}.segid-ov.so-pend .segid-id,.segid-ov.so-pend #segid-brancos,.segid-ov.so-pend .segid-hint,.segid-ov.so-pend .segid-ask,.segid-ov.so-pend #segid-st,.segid-ov.so-pend #segid-chkwrap,.segid-ov.so-pend #segid-ban{display:none!important}.segid-btn.amb{background:#c9861a!important;border-color:#c9861a!important;color:#fff!important}'; document.head.appendChild(stp); } catch (e) {}
     mNome=el('segid-nome'); mId=el('segid-id'); mHosp=el('segid-hosp'); mData=el('segid-data'); mAlvo=el('segid-alvo');
     inSexo=el('segid-sexo'); inIdade=el('segid-idade'); stTxt=el('segid-st'); banWrap=el('segid-ban');
     chkWrap=el('segid-chkwrap'); chk=el('segid-chk'); btnLib=el('segid-lib');
@@ -746,6 +753,7 @@ window.SEGID_CFG = { exame:'CAC', campos:{ nome:'h-nome', id:'h-id', hospital:'h
     var p = lastReleased(); if(!p) return null;
     var mesmo = v('nome') && norm(v('nome'))===norm(p.nome) && v('id') && norm(v('id'))===norm(p.id);
     // "Mesmo paciente" é só INFORMATIVO (não bloqueia a liberação); idade+sexo+peso+altura iguais com nome diferente continua exigindo confirmação.
+    if(mesmo && liberadoAqui === norm(v('nome'))+'|'+norm(v('id'))) return null;   // 0.12.42 (item 217-7): exportar de novo o mesmo laudo aberto não repete o aviso
     if(mesmo) return {tipo:'mesmo', bloqueia:false, msg:'Mesmo paciente do laudo anterior (<b>'+esc(p.nome)+'</b>). Só um aviso — confirme que não é um reaproveitamento.'};
     var antrop = v('idade')===p.idade && norm(v('sexo'))===norm(p.sexo) && v('peso')===p.peso && v('altura')===p.altura && (v('idade')||v('peso')||v('altura'));
     if(antrop && norm(v('nome'))!==norm(p.nome)) return {tipo:'antrop', bloqueia:true, msg:'Idade, sexo, peso e altura <b>idênticos ao laudo anterior</b> (de <b>'+esc(p.nome)+'</b>), mas o nome mudou. Confirme que os dados são deste paciente.'};
@@ -789,6 +797,7 @@ window.SEGID_CFG = { exame:'CAC', campos:{ nome:'h-nome', id:'h-id', hospital:'h
     valida();
     var foco = soPend ? el('segid-cancel') : !inIdade.disabled ? inIdade : !inSexo.disabled ? inSexo : !btnLib.disabled ? btnLib : (chkWrap.style.display!=='none' ? chk : el('segid-cancel'));
     CRModal.abrir(ov, { classe:'open', foco:foco, origem:(alvoEl && alvoEl.isConnected ? alvoEl : null), aoEsc:function(){ el('segid-cancel').click(); } });   // foco inicial + Tab preso + Esc + devolve o foco ao botão de origem
+    if(pendAtual){ var bd = ov.querySelector('.segid-bd'), topo = function(){ try{ bd.scrollTop = 0; }catch(e){} }; topo(); setTimeout(topo, 80); }   // 0.12.42 (item 216-d): em tela baixa a janela rola; abre mostrando as pendências, não o campo com o foco
   }
   function valida(){
     // Campo vazio no formulário não tem o que redigitar (a falta de Sexo/Idade já é avisada pelo portão de
@@ -814,6 +823,7 @@ window.SEGID_CFG = { exame:'CAC', campos:{ nome:'h-nome', id:'h-id', hospital:'h
     confirmedSig = sig();
     try{ document.dispatchEvent(new CustomEvent('cr-segid-confirmado')); }catch(e){}   // 0.2.0: tira a marca "a revisar" da identificação
     try{ sessionStorage.setItem(LAST_KEY, JSON.stringify({nome:v('nome'),id:v('id'),idade:v('idade'),sexo:v('sexo'),peso:v('peso'),altura:v('altura')})); }catch(e){}
+    liberadoAqui = norm(v('nome'))+'|'+norm(v('id'));
     }
     CRModal.fechar(ov);
     var alvo = pendingEl; pendingEl=null; pendingCancel=null;
@@ -1259,7 +1269,8 @@ function modalLacunas(){
 }
 /* 0.12.41, 15ª rodada (itens 178 e 194; Murilo 24/12, mockup da janela única): as pendências da exportação — achados nunca gerados, achados ou
    Conclusão desatualizados e lacunas — aparecem JUNTAS na janela da conferência de identidade (COMMON:SEGID), em vez de uma janela depois da outra.
-   Cada exame informa o estado do ⟳ Gerar por window.crDesatInfo() → null | { nunca|desat: true, motivo, itens: [...], gerar: fn }.
+   Cada exame informa o estado do ⟳ Gerar por window.crDesatInfo() → null | { nunca|desat: true, motivo, itens: [...], gerar: fn }
+   e, se tiver, pendências próprias por window.crPendExtras() (0.12.42).
    Respondido "assim mesmo", não pergunta de novo enquanto nada mudar no laudo. */
 var crMudancas = 0;
 try { ['input', 'change'].forEach(function(ev){ document.addEventListener(ev, function(e){ if (e.target && e.target.closest && e.target.closest('.segid-ov')) return; crMudancas++; }, true); }); } catch (e) {}
@@ -1268,9 +1279,23 @@ function crTextoSaidaAtual(){
   var e = document.getElementById('finalText') || document.getElementById('final-text') || document.getElementById('texto-final') || document.getElementById('laudo-final');
   return e ? e.value : '';
 }
+/* 0.12.42 (item 214): a janela fecha e devolve o foco ao botão de origem; só depois disso a folha é aberta para ajuste (travada, a caixa de texto
+   fica oculta), a lacuna é selecionada e a caixa e a página rolam até ela. */
 function crIrLacuna(){
   var e = document.getElementById('finalText') || document.getElementById('final-text') || document.getElementById('texto-final') || document.getElementById('laudo-final'); if (!e) return;
-  try { e.scrollIntoView({ behavior: 'smooth', block: 'center' }); var m = LACUNA_RE.exec(e.value); if (m && e.setSelectionRange){ e.focus(); e.setSelectionRange(m.index, m.index + m[0].length); } } catch (x) {}
+  setTimeout(function(){ try {
+    if (typeof window.crTfMostrarCaixa === 'function') window.crTfMostrarCaixa();
+    var m = LACUNA_RE.exec(e.value), ini = m ? m.index + (m[1] ? m[1].length : 0) : 0, fim = m ? m.index + m[0].length : 0;
+    try { e.focus({ preventScroll: true }); } catch (x) { e.focus(); }
+    if (m && e.setSelectionRange){
+      e.setSelectionRange(ini, fim);
+      var cs = getComputedStyle(e), fs = parseFloat(cs.fontSize) || 13, lh = parseFloat(cs.lineHeight) || fs * 1.6, col = Math.max(20, Math.floor(e.clientWidth / (fs * 0.5))), lin = 0;
+      e.value.slice(0, ini).split('\n').forEach(function(l){ lin += Math.max(1, Math.ceil(l.length / col)); });
+      e.scrollTop = Math.max(0, (lin - 1) * lh - e.clientHeight / 2);
+      var y = e.getBoundingClientRect().top + (lin - 1) * lh - e.scrollTop;   // a caixa pode ser mais alta que a tela: centraliza a linha da lacuna, não a caixa
+      window.scrollBy(0, y - window.innerHeight / 2);
+    } else e.scrollIntoView({ block: 'center' });
+  } catch (x) {} }, 160);
 }
 function crPendExport(){
   var B = [], d = null; try { d = typeof window.crDesatInfo === 'function' ? window.crDesatInfo() : null; } catch (e) {}
@@ -1278,12 +1303,20 @@ function crPendExport(){
     acao: d.gerar ? { rotulo: '⟳ Gerar agora (achados e Conclusão)', fn: d.gerar } : null });
   else if (d && d.desat) B.push({ tipo: 'desat', titulo: 'Achados ou Conclusão desatualizados', texto: (d.motivo || 'Algo mudou depois da última geração') + '.', itens: d.itens || [], est: crMudancas,
     acao: d.gerar ? { rotulo: '⟳ Gerar de novo', fn: d.gerar } : null });
+  // 0.12.42 (item 217): pendências próprias de cada exame — window.crPendExtras() → [{ tipo, titulo, texto, itens, grave, acao:{rotulo, fn} }]
+  // (RMC: frase editada à mão que difere das medidas; volume sistólico maior que o diastólico). Seguem a regra do "assim mesmo".
+  var X = []; try { X = typeof window.crPendExtras === 'function' ? (window.crPendExtras() || []) : []; } catch (e) { X = []; }
+  X.forEach(function(b){ if (b && b.titulo) B.push({ tipo: b.tipo || 'extra', grave: !!b.grave, titulo: b.titulo, texto: b.texto || '', itens: b.itens || [], est: crMudancas, acao: b.acao || null }); });
   var L = []; try { L = achaLacunas(crTextoSaidaAtual()); } catch (e) {}
   var sg = L.join('\n');
-  if (L.length && !(lacunasAceitas !== null && lacunasAceitas === sg)) B.push({ tipo: 'lac', titulo: 'Lacunas sem preencher (' + L.length + ')', texto: 'Sairiam assim no texto, no RTF e no PDF:', sigLac: sg,
-    itens: L.map(function(t){ return t.length > 150 ? t.slice(0, 147) + '…' : t; }), acao: { rotulo: 'Ir para a primeira lacuna', fn: crIrLacuna } });
+  var Lb = L.length ? { tipo: 'lac', titulo: 'Lacunas sem preencher (' + L.length + ')', texto: 'Sairiam assim no texto, no RTF e no PDF:', sigLac: sg,
+    itens: L.map(function(t){ return t.length > 150 ? t.slice(0, 147) + '…' : t; }), acao: { rotulo: 'Ir para a primeira lacuna', fn: crIrLacuna } } : null;
+  // 0.12.42 (item 215-f): a assinatura leva as lacunas mesmo depois de aceitas — com duas pendências (desatualizado + lacuna), o "assim mesmo"
+  // tirava o bloco das lacunas, a assinatura mudava e a janela perguntava de novo no clique seguinte.
+  var sig = B.concat(Lb ? [Lb] : []).map(function(b){ return b.tipo + ':' + (b.est == null ? '' : b.est) + ':' + (b.itens || []).join('|'); }).join('§');
+  if (Lb && !(lacunasAceitas !== null && lacunasAceitas === sg)) B.push(Lb);
   if (!B.length) return null;
-  return { blocos: B, sig: B.map(function(b){ return b.tipo + ':' + (b.est == null ? '' : b.est) + ':' + (b.itens || []).join('|'); }).join('§') };
+  return { blocos: B, sig: sig };
 }
 function crPendAceita(P){ ((P && P.blocos) || []).forEach(function(b){ if (b.tipo === 'lac') lacunasAceitas = b.sigLac; }); }
 try { window.crPendExport = crPendExport; window.crPendAceita = crPendAceita; } catch (e) {}
@@ -1343,7 +1376,8 @@ var CR_VIRG_FICA = new RegExp([
   '\\(mista\\), com espessamento', '\\(septal pouch\\), com largura', ', com morfologia septal convexa',
   'ipertrofia [^,.\\n]*, com espessura máxima', '\\(≥ 15% da massa do ventrículo esquerdo\\), com achados',
   'bicúspide, com abertura reduzida e provável estenose',
-  'contato septal, com fluxo turbulento', 'em relação ao anel, com risco aumentado'
+  'contato septal, com fluxo turbulento', 'em relação ao anel, com risco aumentado',
+  'dilatado, com hipertrofia assimétrica'   // 0.12.42 (item 217-4, Murilo 24/12): "Ventrículo esquerdo dilatado, com hipertrofia assimétrica (espessura máxima de N mm) e disfunção…"
 ].join('|'), 'g');
 function crEstiloFrase(t){
   return String(t == null ? '' : t)
@@ -3026,7 +3060,9 @@ var SESSAO = (function(){
     else { w.style.marginLeft = 'auto'; barra.appendChild(w); }
     w.querySelector('a').addEventListener('click', function(ev){ ev.preventDefault();
       // 0.12.40 (item 180, Murilo 22/12): é troca, não ida e volta — com ferramenta preenchida, confirma antes; o exame pode somar linhas (CFG.avisoLight; CTC: aorta, item 202)
-      var fer = false, extra = [];
+      var fer = false, extra = [], rec = '';
+      try{ rec = CFG.recusaLight ? (CFG.recusaLight() || '') : ''; }catch(e){ rec = ''; }   // 0.12.42 (item 221-2): laudo sem versão light (CTC Somente Aorta) fica no completo
+      if (rec){ alert(rec); return; }
       try{ fer = (window.__crBsAlgum || []).some(function(f){ return f(); }); }catch(e){}
       try{ if (!fer) fer = [].some.call(document.querySelectorAll('.cr-tb[data-cartao]'), function(b){ var c = document.getElementById(b.dataset.cartao); return !!c && [].some.call(c.querySelectorAll('input[type=number],input[type=text]'), function(i){ return i.value && i.value !== (i.id && FER_INI ? (FER_INI[i.id] || '') : i.defaultValue) && !i.readOnly && !i.disabled; }); }); }catch(e){}
       try{ if (CFG.ferramentasLight && CFG.ferramentasLight()) fer = true; }catch(e){}
@@ -3130,7 +3166,7 @@ try{ window.SESSAO = SESSAO; }catch(e){}   // 0.3.1: também como global (em exa
 // "laudo_cac_v0.1.0.html" → "v0.1.0"; "laudo_cac_v0.1.0 (1).html" → "v0.1.0"; nomes antigos: "laudo_cac_v19.html" → "v19"; "laudo_rmc_v22_1.html" → "v22.1".
 // 0.10.3: preenchida pelo montar.js; vale mesmo que o arquivo seja renomeado (ex.: rmc.html no GitHub Pages)
 function versaoDoArquivo(){
-  var CR_VERSAO = '0.12.41';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
+  var CR_VERSAO = '0.12.42';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
   if (CR_VERSAO.indexOf('@@') < 0) return 'v' + CR_VERSAO;
   try {
     var nome = (document.location.pathname || '').split('/').pop() || '';
@@ -3934,7 +3970,7 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ kv:'tec-kv', esp:'tec-esp' } };
     improvavel:    "Calcificação da válvula aórtica, com escore compatível com estenose aórtica importante improvável; correlacionar com demais exames e informações clínicas.",
     indeterminada: "Calcificação da válvula aórtica, com escore em faixa indeterminada para estenose aórtica importante; correlacionar com demais exames e informações clínicas.",
     provavel:      "Calcificação importante da válvula aórtica, com escore compatível com estenose aórtica importante provável; correlacionar com demais exames e informações clínicas.",
-    muitoProvavel: "Calcificação acentuada da válvula aórtica, com escore compatível com estenose aórtica importante muito provável; correlacionar com demais exames e informações clínicas."
+    muitoProvavel: "Calcificação muito importante da válvula aórtica, com escore compatível com estenose aórtica importante muito provável; correlacionar com demais exames e informações clínicas."
   };
   var CACAO_TITULO_BLOCO = "ESCORE DE CÁLCIO DA VÁLVULA AÓRTICA";
   var CACAO_ROTULO_LINHA = "Escore de cálcio da válvula aórtica (Agatston): ";
@@ -4189,16 +4225,30 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ kv:'tec-kv', esp:'tec-esp' } };
       L.push(G.k + '  ' + fa(q.ag) + '  vol ' + fb(q.vol, 1) + ' mm³  ' + q.n + ' lesão(ões)' + (G.id > 4 ? ' [fora da soma]' : ''));
     });
     L.push('CAC TOTAL (coronárias): ' + r.total + '   CAC-DRS ' + r.drs);
-    var pm = percentil(r.total); if (pm && pm.p) L.push('PERCENTIL MESA: ' + pm.p.percentile + ' (idade ' + pm.idade + ', sexo ' + pm.sexo + ')');
+    var pm = percentil(r.total); if (pm && pm.p) L.push('PERCENTIL MESA: ' + pm.txt + ' (idade ' + pm.idade + ', sexo ' + pm.sexo + ')');
     return L.join('\n');
   }
-  // 0.12.15 (item 82): percentil MESA (COMMON:mesa → window.crMesaPercentil); null sem idade/sexo ou fora de 45–84 anos
+  // 0.12.15 (item 82): percentil MESA (COMMON:mesa → window.crMesaPercentil); null sem idade/sexo
+  // 0.12.42 (item 214): (g) idade ou sexo em falta são lidos de novo do laudo (a conferência de identidade pode ter preenchido depois de o medidor abrir);
+  // (h) fora de 45–84 anos vale a regra do laudo (item 198): percentil da idade-limite com "acima de" (< 45 anos) ou "abaixo de" (> 84); escore zero fica sem percentil.
+  function pacFalta() {
+    var e = E, o = e && e.opts, p = null; if (!e || !e.pac || (e.pac.idade && e.pac.sexo)) return;
+    try { p = o && typeof o.paciente === 'function' ? o.paciente() : null; } catch (x) {}
+    if (!p) return;
+    if (!e.pac.idade && p.idade) e.pac.idade = String(p.idade);
+    if (!e.pac.sexo && (p.sexo === 'M' || p.sexo === 'F')) e.pac.sexo = p.sexo;
+    try { if (e.ui && e.ui.ii && document.activeElement !== e.ui.ii) e.ui.ii.value = e.pac.idade || ''; if (e.ui && e.ui.si) e.ui.si.value = e.pac.sexo || ''; } catch (x) {}
+  }
   function percentil(total) {
+    pacFalta();
     var pc = (E && E.pac) || {}, id = Number(pc.idade), sx = pc.sexo;
     if (!id || (sx !== 'M' && sx !== 'F')) return { p: null, motivo: 'informe idade e sexo' };
     if (typeof window.crMesaPercentil !== 'function') return { p: null, motivo: 'tabela MESA indisponível' };
     var p = window.crMesaPercentil(sx, id, total);
-    return p ? { p: p, idade: Math.round(id), sexo: sx } : { p: null, motivo: 'idade fora de 45–84 anos' };
+    if (p) return { p: p, txt: String(p.percentile), idade: Math.round(id), sexo: sx };
+    var l = typeof window.crMesaPercentilLim === 'function' ? window.crMesaPercentilLim(sx, id, total) : null;
+    if (l && l.outOfRange && Number(total) > 0) return { p: l, fora: true, txt: (l.jovem ? 'acima de ' : 'abaixo de ') + l.percentile, idade: Math.round(id), sexo: sx };
+    return { p: null, motivo: l && l.outOfRange ? 'escore zero com idade fora de 45–84 anos' : 'idade fora de 45–84 anos' };
   }
   function copiarResultado() {
     if (!E || !E.serie) return;
@@ -4418,7 +4468,7 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ kv:'tec-kv', esp:'tec-esp' } };
     GRUPOS.slice(0, 4).forEach(function (G) { linha(G); });
     var tt = el('tr', 'mcac-tot', null, tb); el('td', '', 'CAC TOTAL (coronárias)', tt); el('td', '', String(r.total), tt); el('td', '', '', tt); el('td', '', '', tt);
     var pm = percentil(r.total), pr = el('tr', 'mcac-tot', null, tb); el('td', '', 'Percentil MESA', pr);
-    var pc = el('td', '', pm.p ? String(pm.p.percentile) : 'sem percentil', pr); pc.colSpan = 3; if (!pm.p) { pc.title = pm.motivo; pc.style.cssText = 'font-weight:400;font-size:11px;color:var(--ink-soft,#5b6367)'; }
+    var pc = el('td', '', pm.p ? pm.txt : 'sem percentil', pr); pc.colSpan = 3; if (pm.p && pm.fora) pc.title = 'Idade fora da tabela MESA (45–84 anos): percentil da idade-limite.'; if (!pm.p) { pc.title = pm.motivo; pc.style.cssText = 'font-weight:400;font-size:11px;color:var(--ink-soft,#5b6367)'; }
     var d = el('tr', '', null, tb), dc = el('td', '', 'CAC-DRS ' + r.drs, d); dc.colSpan = 4; dc.style.textAlign = 'left';
     var vh = el('tr', '', null, tb), vc = el('td', '', 'Fora da soma do CAC total', vh); vc.colSpan = 4; vc.style.cssText = 'text-align:left;color:var(--ink-soft,#5b6367);font-size:11px;padding-top:8px';
     linha(GRUPOS[4]); linha(GRUPOS[5]);
@@ -4958,8 +5008,11 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ kv:'tec-kv', esp:'tec-esp' } };
     var t = MESA_WHITE[sexo], a = Math.round(Number(idade));
     if (!t || !a || escore == null || escore === "" || isNaN(Number(escore))) return null;
     var r = mesaEstimate(sexo, a, Number(escore)); if (r) r.jovem = a < t.ageMin;
+    if (mesaSemP(r, a)) return null;   // 0.12.42 (item 218-12)
     return r;
   }
+  // 0.12.42 (item 218-12): acima de 84 anos, quando o limite da coluna de 84 anos é 1 ou menos, o laudo sai sem percentil (não escreve "percentil abaixo de 1")
+  function mesaSemP(est, idade) { return !!est && !!est.outOfRange && Math.round(Number(idade)) > est.age && est.percentile <= 1; }
   if (typeof window !== "undefined") window.crMesaPercentilLim = crMesaPercentilLim;
 /* ==/COMMON:mesa== */
 
@@ -5076,7 +5129,6 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ kv:'tec-kv', esp:'tec-esp' } };
   function cacFontesPdf() {
     var m = modoExame(), f = ['Agatston (JACC 1990;15:827)'], drs = document.getElementById("cacdrs-on");
     if (m !== "cacao") f.push('MESA (Circulation 2006;113:30)');
-    if (m !== "cacao" && drs && drs.checked) f.push('CAC-DRS (JCCT 2018;12:185)');
     if (m !== "cac") f.push('ESC/EACTS 2025 (Eur Heart J, doi:10.1093/eurheartj/ehaf194)');
     return f.join('; ');
   }
@@ -5153,7 +5205,7 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ kv:'tec-kv', esp:'tec-esp' } };
     var L = (modo !== "cacao") ? buildImpressao(total, percentil).split("\n").map(function (l) { return l.trim(); }).filter(Boolean) : [];
     return [
       { id: "escore", rank: 1, titulo: "escore", linha: function () { return L.slice(); } },
-      { id: "cacdrs", rank: 2, titulo: "CAC-DRS", linha: function () { return (modo !== "cacao" && el["cacdrs-on"] && el["cacdrs-on"].checked) ? [cacDrsTexto()] : []; } },   // 0.12.35 (item 150b)
+      { id: "cacdrs", rank: 2, titulo: "CAC-DRS", linha: function () { return []; } },   // 0.12.42 (item 218-7): o CAC-DRS saiu do laudo (a linha de laudos antigos continua na Conclusão como texto)   // 0.12.35 (item 150b)
       { id: "cacao", rank: 3, titulo: "válvula aórtica", linha: function () { if (modo === "cac") return []; var fv = cacaoConclusao(); return fv ? [fv.trim()] : []; } },
       // 0.11.2: Outros achados — só pelo botão "+ Conclusão" (manual: nunca entra sozinho nem pelo "Incluir todos"), como no CTC.
       { id: "outros", rank: 4, titulo: "Outros achados", manual: true, linha: function () { return val("outros-achados").split("\n").map(function (l) { return l.trim(); }).filter(Boolean); } }
@@ -5292,14 +5344,14 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ kv:'tec-kv', esp:'tec-esp' } };
         if (est.note === "acima") msg += " — escore acima do maior valor tabelado (99º).";
         if (est.note === "abaixo") msg += " — escore abaixo do 1º percentil tabelado.";
         if (!percentilIsCustom) {
-          var autoVal = total > 0 ? String(est.percentile) : "";   // 0.12.40 (item 206-18): escore zero não tem percentil; a régua mostra a proporção do grupo com escore zero
+          var autoVal = total > 0 && !mesaSemP(est, idadeVal) ? String(est.percentile) : "";   // 0.12.42 (item 218-12): sem "percentil abaixo de 1"   // 0.12.40 (item 206-18): escore zero não tem percentil; a régua mostra a proporção do grupo com escore zero
           if (val("percentil") !== autoVal) setVal("percentil", autoVal);
           percentilAutoValue = autoVal;
           percentil = autoVal;
           var mc = mesaCtx();
           hint.textContent = total > 0 ? "Percentil preenchido pela tabela MESA (raça branca). Edite se quiser; revise antes de assinar."
             : "Escore zero: " + (mc.zero < 1 ? "menos de 1" : mc.zeroPre + mc.zero) + "% têm escore zero nesse sexo e idade (MESA, raça branca).";
-          if (est.outOfRange) hint.textContent += " ⚠ Idade fora da tabela MESA (45–84 anos): usada a coluna de " + est.age + " anos" + (total > 0 ? "; o laudo escreve \"percentil " + mc.qual + est.percentile + "\"." : ".");
+          if (est.outOfRange) hint.textContent += " ⚠ Idade fora da tabela MESA (45–84 anos): usada a coluna de " + est.age + " anos" + (total > 0 ? (mesaSemP(est, idadeVal) ? "; o percentil ficaria abaixo de 1 — o laudo sai sem percentil." : "; o laudo escreve \"percentil " + mc.qual + est.percentile + "\".") : ".");
           hint.classList.toggle("aviso-percentil", !!est.outOfRange);
           suggestWrap.style.display = "none";
         } else {
@@ -5938,6 +5990,15 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ kv:'tec-kv', esp:'tec-esp' } };
       }
     }
     if (linhas.length) { marcarComoAlterado(); render(); confirmarOutliersExistentes(FAIXAS); }
+    if (!achouCalc && linhas.length) { try {   // 0.12.42 (item 218-3)
+      var bA = blocoDoTextoFinal(texto, "ESCORE DE CÁLCIO CORONARIANO", TITULOS_LAUDO), bC = blocoDoTextoFinal(texto, "CONCLUSÃO", TITULOS_LAUDO) || blocoDoTextoFinal(texto, "IMPRESSÃO", TITULOS_LAUDO), col = [];
+      if (bA !== null) bA = bA.split("\n").map(function (l) { return l.trim(); }).filter(function (l) { return l && !/^CAC por vaso \(NSC/i.test(l); }).join("\n");
+      if (bA && modoExame() !== "cacao") {
+        achadosBox.value = bA; autoGrowTextarea(achadosBox); GR.edit["achados-cac"] = 1; GR.gen["achados-cac"] = cacGerTexto("achados-cac"); col.push("achado do escore"); }
+      if (bC) { bC = bC.split("\n").map(function (l) { return l.trim(); }).filter(Boolean).join("\n");
+        conclusionBox.value = bC; autoGrowTextarea(conclusionBox); if (typeof motorSoltaTudo === "function") motorSoltaTudo(); GR.snapC = cacGerSnapC(); col.push("Conclusão"); }
+      if (col.length) { linhas.push("<b>Mantidos como estão no texto colado (editado por você):</b> " + col.join(" e ") + ". O ⟳ Gerar pergunta antes de substituir."); marcarComoAlterado(); render(); cacGerUI(); }
+    } catch (e) {} }
     resumo.innerHTML = linhas.concat(avisos.map(function (a) { return '<span style="color:var(--red); font-weight:600;">Atenção: ' + escapeHtml(a) + "</span>"; })).join("<br>");
     resumo.style.display = "block";
   }
@@ -6026,7 +6087,7 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ kv:'tec-kv', esp:'tec-esp' } };
       if (campoDoRascunho(e)) campos[e.id] = (e.type === "checkbox") ? e.checked : e.value;
     });
     return {
-      v: 1,
+      v: 1, ver: (typeof versaoDoArquivo === "function") ? versaoDoArquivo() : "",   // 0.12.42 (item 220-4)
       quando: new Date().toLocaleString("pt-BR"),   // mostrado no aviso "Rascunho encontrado"
       campos: campos,
       flags: {
@@ -6063,7 +6124,8 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ kv:'tec-kv', esp:'tec-esp' } };
       cacaoAchadoIsCustom = !!f.cacaoAchado; marca(cacaoAchadoFlag, cacaoAchadoRestoreBtn, cacaoAchadoIsCustom);
       cvImporta(conclusionBox, f.cv);   // rascunho antigo (sem cv) = sem vínculos
       motorImporta(f.motor || (f.conclusao ? null : { soltas: [], livre: [] }), f.cv);   // rascunho antigo: Conclusão editada à mão = só continuam ligadas as fontes que tinham vínculo; não editada = tudo acompanha os campos
-      cacGerImporta(f.gerar);   // 0.12.15
+      if (el["cacdrs-on"]) el["cacdrs-on"].checked = false;   // 0.12.42 (item 218-7)
+      cacGerImporta(f.gerar, (typeof versaoDoArquivo === "function") && data.ver !== versaoDoArquivo());   // 0.12.15; 0.12.42 (item 220-4): laudo de versão anterior
       percentilIsCustom = !!f.percentil; percentilAutoValue = (typeof f.percentilAuto === "string") ? f.percentilAuto : null;
       document.getElementById("cac-por-vaso").open = vasoAbertoSalvo = !!f.vasoAberto;
       finalTextIsCustom = !!f.finalCustom && typeof f.finalText === "string";
@@ -6169,7 +6231,7 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ kv:'tec-kv', esp:'tec-esp' } };
     var mudam = alvo.filter(function (id) { return novo[id] !== val(id); });
     var aplica = function () {
       cacGerEscreve(alvo, novo);
-      if (!soId) { GR.gerado = true; GR.hora = cacGerHora(); } else if (!GR.hora) GR.hora = cacGerHora();
+      if (!soId) { GR.gerado = true; GR.hora = cacGerHora(); GR.verAnt = false; } else if (!GR.hora) GR.hora = cacGerHora();
       if (mudam.length) marcarComoAlterado(); else toast(soId ? "Este achado já está de acordo com o escore." : "Achados já de acordo com o escore.");
       render(); cacGerUI();
     };
@@ -6216,8 +6278,8 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ kv:'tec-kv', esp:'tec-esp' } };
     cacGerUI();
   }
   function cacGerExporta() { return { gerado: GR.gerado, hora: GR.hora, ultimo: GR.ultimo, gen: GR.gen, edit: GR.edit, conclUltimo: GR.conclUltimo, conclGerada: GR.conclGerada, horaC: GR.horaC, snapC: GR.snapC }; }
-  function cacGerImporta(o) {
-    GR.importado = true;
+  function cacGerImporta(o, verAnt) {
+    GR.importado = true; GR.verAnt = !!verAnt;
     if (!o) Object.assign(GR, { gerado: false, hora: "", ultimo: {}, gen: {}, edit: {}, conclUltimo: null, conclGerada: false, horaC: "", snapC: "" });   // rascunho antigo: "do rascunho"
     else Object.assign(GR, { gerado: !!o.gerado, hora: o.hora || "", ultimo: o.ultimo || {}, gen: o.gen || o.ultimo || {}, edit: o.edit || {}, conclUltimo: o.conclUltimo == null ? null : o.conclUltimo, conclGerada: !!o.conclGerada, horaC: o.horaC || "", snapC: o.snapC || "" });
     setTimeout(cacGerUI, 0);
@@ -6242,17 +6304,18 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ kv:'tec-kv', esp:'tec-esp' } };
       var cls = "tpl", tx = GR.importado && !tem ? "do rascunho" : "padrão";
       if (GR.hora && tem && GR.ultimo[id] === val(id) && GR.gerado) { cls = "ger"; tx = "gerado " + GR.hora; }
       if (ed) { cls = "ed"; tx = "editado por você"; }
-      if (muda) { cls = "old"; tx = ed ? "editado · escore mudou" : "desatualizado"; algum = true; }
+      if (muda) { cls = "old"; tx = ed ? "editado · escore mudou" : GR.verAnt ? "de versão anterior" : "desatualizado"; algum = true; }
       t.className = "gr-tag " + cls; t.textContent = tx;
     });
-    document.getElementById("gr-bar-ach").style.display = algum ? "flex" : "none";
+    var ba = document.getElementById("gr-bar-ach"); ba.style.display = algum ? "flex" : "none";
+    { var tb = GR.verAnt ? "⚠ Laudo de versão anterior — confira antes de gerar: as regras atuais escreveriam os achados de outro modo." : "⚠ O escore mudou e ainda não está nos achados — gere de novo."; if (ba.textContent !== tb) ba.textContent = tb; }
     var ia = document.getElementById("gr-info-ach");
     if (ia) ia.textContent = GR.gerado ? "Gerado às " + GR.hora + ". Edite à vontade: nada muda sozinho." : "Escore, percentil, CAC por vaso e CACAO entram nos achados ao clicar em ⟳ GERAR (ou ↺ Gerar no achado).";
     var tc = document.getElementById("gr-tag-con"), cur = conclusionBox.value, velha = !!GR.snapC && cacGerSnapC() !== GR.snapC;
     if (tc) {
       if (!cur.trim()) { tc.className = "gr-tag tpl"; tc.textContent = "vazia"; }
       else if (GR.conclUltimo !== null && cur !== GR.conclUltimo) { tc.className = "gr-tag ed"; tc.textContent = "editada por você"; }
-      else if (velha) { tc.className = "gr-tag old"; tc.textContent = "desatualizada"; }
+      else if (velha) { tc.className = "gr-tag old"; tc.textContent = GR.verAnt ? "de versão anterior" : "desatualizada"; }
       else if (!GR.conclGerada) { tc.className = "gr-tag tpl"; tc.textContent = GR.importado ? "do rascunho" : "padrão"; }
       else { tc.className = "gr-tag ger"; tc.textContent = "gerada " + GR.horaC; }
     }
@@ -6273,8 +6336,8 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ kv:'tec-kv', esp:'tec-esp' } };
     document.head.appendChild(st);
     var box = document.getElementById("gr-box-ach");
     if (box) {
-      var b = document.createElement("button"); b.type = "button"; b.className = "gr-big"; b.id = "gr-btn-ach"; b.textContent = "⟳ GERAR ACHADOS A PARTIR DO ESCORE";
-      b.title = "Escreve nos achados as frases do escore, do percentil, do CAC por vaso e do CACAO (mesmas regras de sempre). Nada muda sozinho depois.";
+      var b = document.createElement("button"); b.type = "button"; b.className = "gr-big"; b.id = "gr-btn-ach"; b.textContent = "⟳ GERAR ACHADOS";   // 0.12.42 (item 218-11): rótulo curto; a dica diz de onde sai o texto
+      b.title = "A partir do escore: escreve nos achados as frases do escore, do percentil, do CAC por vaso e do CACAO (mesmas regras de sempre). Nada muda sozinho depois.";
       var bar = document.createElement("div"); bar.className = "gr-bar"; bar.id = "gr-bar-ach"; bar.textContent = "⚠ O escore mudou e ainda não está nos achados — gere de novo.";
       var inf = document.createElement("span"); inf.className = "gr-info"; inf.id = "gr-info-ach";
       var ref = box.querySelector(".lc-sub-at");
@@ -6314,7 +6377,19 @@ window.DICOMID_CFG = { modalidade:'CT', campos:{ kv:'tec-kv', esp:'tec-esp' } };
     }, true);
     // D5: Copy&Paste / PDF com algo desatualizado → aviso leve (não bloqueia)
     // 0.12.41, 15ª rodada: o aviso entra na janela única da exportação (COMMON:saida / COMMON:SEGID)
-    window.crDesatInfo = function () { return cacGerDesatualizado() ? { desat: true, motivo: "O escore mudou depois da última geração", gerar: function () { var g = document.getElementById("gr-btn-con"); if (g) g.click(); } } : null; };
+    // 0.12.42 (itens 220-4 e 220-5): laudo de versão anterior com mensagem própria; escore preenchido e ⟳ Gerar nunca clicado = "achados ainda não gerados"
+    window.crDesatInfo = function () {
+      if (!cacGerDesatualizado()) return null;
+      var gerar = function () { var g = document.getElementById("gr-btn-con"); if (g) g.click(); };
+      if (GR.verAnt) return { desat: true, motivo: "Laudo de versão anterior — confira antes de gerar (as regras atuais escreveriam o texto de outro modo)", gerar: gerar };
+      var it = [], m = modoExame();
+      if (!GR.gerado && !GR.hora && cacGerCampos().some(function (id) { return !GR.edit[id]; })) {
+        if (m !== "cacao" && (num("escore-total") || 0) > 0) it.push("Escore de cálcio coronariano: " + fmtInt(num("escore-total")));
+        if (m !== "cac" && cacaoEscore() !== null) it.push("Escore de cálcio da válvula aórtica: " + fmtInt(cacaoEscore()) + " UA");
+      }
+      if (it.length) return { nunca: true, itens: it, gerar: gerar };
+      return { desat: true, motivo: "O escore mudou depois da última geração", gerar: gerar };
+    };
     ["input", "change", "click"].forEach(function (ev) { document.addEventListener(ev, function () { agendar("cacGerUI", cacGerUI, 200); }); });
     cacGerUI();
   }

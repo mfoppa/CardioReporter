@@ -77,6 +77,8 @@ textarea{min-height:24px;line-height:1.35;padding:3px 6px}
 .mesa-ln{display:flex;gap:26px;flex-wrap:wrap;align-items:center}.mesa-ln .m span.n{width:auto;margin-right:4px}
 @media print{.topo,.acao,.card:not(.final),footer{display:none}}
 /* ==/COMMON:css-light== */
+/* 0.12.42 (item 221-6): os 6 lights cabem em 390 px — a linha da identificação quebra mesmo quando o exame define as colunas, e a linha do escore/percentil quebra */
+@media(max-width:760px){.idl{grid-template-columns:repeat(auto-fill,minmax(104px,1fr)) !important}.idl>div{min-width:0}.idl input,.idl select{max-width:100%;min-width:0;box-sizing:border-box}}@media(max-width:480px){.mesa-ln{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}.mesa-ln .m{min-width:0;flex-wrap:wrap}}
 
 .gr{grid-column:1/-1;font-weight:700;font-size:13px;margin-top:6px;color:var(--tit);border-bottom:1px solid var(--borda)}
 .med{grid-template-columns:max-content max-content;gap:4px 40px}
@@ -191,7 +193,7 @@ textarea{min-height:24px;line-height:1.35;padding:3px 6px}
 // "laudo_cac_v0.1.0.html" → "v0.1.0"; "laudo_cac_v0.1.0 (1).html" → "v0.1.0"; nomes antigos: "laudo_cac_v19.html" → "v19"; "laudo_rmc_v22_1.html" → "v22.1".
 // 0.10.3: preenchida pelo montar.js; vale mesmo que o arquivo seja renomeado (ex.: rmc.html no GitHub Pages)
 function versaoDoArquivo(){
-  var CR_VERSAO = '0.12.41';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
+  var CR_VERSAO = '0.12.42';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
   if (CR_VERSAO.indexOf('@@') < 0) return 'v' + CR_VERSAO;
   try {
     var nome = (document.location.pathname || '').split('/').pop() || '';
@@ -218,7 +220,8 @@ var CR_VIRG_FICA = new RegExp([
   '\\(mista\\), com espessamento', '\\(septal pouch\\), com largura', ', com morfologia septal convexa',
   'ipertrofia [^,.\\n]*, com espessura máxima', '\\(≥ 15% da massa do ventrículo esquerdo\\), com achados',
   'bicúspide, com abertura reduzida e provável estenose',
-  'contato septal, com fluxo turbulento', 'em relação ao anel, com risco aumentado'
+  'contato septal, com fluxo turbulento', 'em relação ao anel, com risco aumentado',
+  'dilatado, com hipertrofia assimétrica'   // 0.12.42 (item 217-4, Murilo 24/12): "Ventrículo esquerdo dilatado, com hipertrofia assimétrica (espessura máxima de N mm) e disfunção…"
 ].join('|'), 'g');
 function crEstiloFrase(t){
   return String(t == null ? '' : t)
@@ -462,7 +465,7 @@ var CRLight = (function(){
   }
   function aviso(){
     var h = (typeof AVISO_USO_HTML === 'string' ? AVISO_USO_HTML : '<b>Aviso de uso — CardioReporter</b>')
-      .replace(/ Em computadores compartilhados, use o modo sem rastro\./, ' A versão light guarda neste navegador só o laudo aberto (para “Retomar último”) e o apaga no “Novo laudo”.');
+      .replace(/ Em computadores compartilhados, use o modo sem rastro\./, ' A versão light é sempre sem rastro: nada fica gravado neste navegador — guarde o laudo pelo Salvar RTF.'   /* 0.12.42 (item 221-5) */);
     janela(h + '<p style="margin:8px 0;font-size:11.5px;color:#5b6367">' + esc(SG) + ' light · versão ' + esc(versao()) + '</p>');
   }
 
@@ -601,6 +604,11 @@ var CRLight = (function(){
       var est = lerEstado(String(rd.result || ''));
       if (!est){ toast('Este arquivo não tem o estado do CardioReporter: abra um RTF salvo pelo ' + SG + ' (light ou completo).', 6000); return; }
       if (est.exame && est.exame !== EX){ toast('Este RTF é um laudo de ' + String(est.exame).toUpperCase() + ', não de ' + SG + '.', 6000); return; }
+      // 0.12.42 (item 221-2): o exame pode recusar um laudo que não tem versão light (cfg.recusa) ou pedir confirmação do que não acompanha (cfg.avisoAbrir)
+      var rc = ''; try{ rc = CFG.recusa ? (CFG.recusa(est.dados) || '') : ''; }catch(e){ rc = ''; }
+      if (rc){ alert(rc); return; }
+      var av = ''; try{ av = CFG.avisoAbrir ? (CFG.avisoAbrir(est.dados) || '') : ''; }catch(e){ av = ''; }
+      if (av && !confirm(av + '\n\nContinuar?')) return;
       if (preenchido() && !confirm('Abrir ' + f.name + '? O que está na tela agora é substituído.')) return;
       aplicar(est.dados); SUJO = false; toast('Laudo aberto de ' + f.name + '. Confira a identificação.', 5000);
     };
@@ -1154,8 +1162,9 @@ try{ window.CRLight = CRLight; }catch(e){}
 
   // ---- Templates do STR light (frases do completo; a modalidade preenche o Protocolo pela calculadora de medicações, como no completo) ----
   var TPL = {
+    dipneg: { nome: '0. Dipiridamol — negativo (padrão)', mod: 'dipi', pico: SLOT_B[5] + '\n' + SEG_PADRAO, sint: SINTOMAS_OPCOES[0], ecg: ECG_OPCOES[0], concl: IMPRESSAO_OPCOES[2] },   // 0.12.42 (item 221-3): Template padrão do STR light
     bneg: { nome: '1. Esforço físico — negativo', mod: 'bike', pico: SLOT_B[5] + '\n' + SEG_PADRAO, sint: SINTOMAS_OPCOES[0], ecg: ECG_OPCOES[0], concl: IMPRESSAO_OPCOES[1] },
-    bpos: { nome: '2. Esforço físico — positivo', mod: 'bike', pico: SLOT_B[5] + '\n' + SEG_LACUNA.estresse[0], sint: 'Dor torácica.', ecg: 'Infradesnivelamento do segmento ST de _ mm em _.', concl: IMPRESSAO_OPCOES[3] },
+    bpos: { nome: '2. Esforço físico — positivo', mod: 'bike', pico: SEG_LACUNA.estresse[0] /* 0.12.42 (item 221-8): sem "Aumento global da contratilidade." junto da hipocinesia induzida */, sint: 'Dor torácica.', ecg: 'Infradesnivelamento do segmento ST de _ mm em _.', concl: IMPRESSAO_OPCOES[3] },
     dneg: { nome: '3. Dobutamina — negativo', mod: 'dobuta', pico: SLOT_B[5] + '\n' + SEG_PADRAO, sint: SINTOMAS_OPCOES[0], ecg: ECG_OPCOES[0], concl: IMPRESSAO_OPCOES[2] },
     sub: { nome: '4. Submáximo', mod: 'bike', pico: SLOT_B[5] + '\n' + SEG_PADRAO, sint: SINTOMAS_OPCOES[0], ecg: ECG_OPCOES[0], concl: 'Ecocardiograma sob estresse físico sem evidências de alterações isquêmicas até a frequência cardíaca atingida.' }
   };
@@ -1255,15 +1264,19 @@ try{ window.CRLight = CRLight; }catch(e){}
   // ---- Template ----
   var ultimoTpl = null;
   function estadoTpl(){ return ['field-protocolo', 'field-sintomas', 'field-ecg', 'impressao'].concat(STAGES.map(function(s){ return 'field-estagio-' + s.key; })).map(val).join('\u0001'); }
-  $('tpl-aplicar').addEventListener('click', function(){
-    var T = TPL[$('tpl').value];
-    if (estadoTpl() !== (ultimoTpl || estadoTpl0) && !confirm('Aplicar o Template troca o Protocolo, os estágios, sintomas/ECG e a Conclusão.')) return;
+  function poeTpl(T){
     $('modalidade-stress').value = T.mod;
     $('field-protocolo').value = window.__calcMedic ? window.__calcMedic.modalidade(T.mod) : (MODALIDADE_BASE[T.mod] || '');
     $('field-estagio-repouso').value = REP_PADRAO; $('field-estagio-estagio2').value = ''; $('field-estagio-pico').value = T.pico;
     $('field-sintomas').value = T.sint; $('field-ecg').value = T.ecg; $('impressao').value = T.concl;
-    ultimoTpl = estadoTpl(); CRLight.atualizar();
+  }
+  $('tpl-aplicar').addEventListener('click', function(){
+    var T = TPL[$('tpl').value];
+    if (estadoTpl() !== (ultimoTpl || estadoTpl0) && !confirm('Aplicar o Template troca o Protocolo, os estágios, sintomas/ECG e a Conclusão.')) return;
+    poeTpl(T); ultimoTpl = estadoTpl(); CRLight.atualizar();
   });
+  // 0.12.42 (item 221-3, Murilo 24/12): o STR light abre (e volta, no Novo laudo) com o Template de dipiridamol negativo e a Conclusão dele
+  (function(){ poeTpl(TPL.dipneg); ['modalidade-stress', 'field-protocolo', 'field-estagio-repouso', 'field-estagio-estagio2', 'field-estagio-pico', 'field-sintomas', 'field-ecg', 'impressao'].forEach(function(id){ var e = $(id); if (e) e.defaultValue = e.value; }); })();
 
   var TIT = new Set(['INFORMAÇÕES CLÍNICAS', 'MEDIDAS ECOCARDIOGRÁFICAS', 'PROTOCOLO', 'SINTOMAS', 'ELETROCARDIOGRAMA', 'ECOCARDIO - ESTÁGIOS DO ESTRESSE', 'CONCLUSÃO',
     'VENTRÍCULO ESQUERDO', 'VENTRÍCULO DIREITO', 'AORTA E ÁTRIO ESQUERDO', 'REPOUSO', 'ESTÁGIO INTERMEDIÁRIO', 'PICO DE ESTRESSE']);   // 0.12.36 (item 164)
@@ -1302,7 +1315,7 @@ try{ window.CRLight = CRLight; }catch(e){}
   var im=document.querySelectorAll('img.mh-logo'); for(var i=0;i<im.length;i++){ im[i].src=LOGO; im[i].alt='CardioReporter'; }
   var porTxt=function(){ var sub=document.querySelectorAll('.mh-sub'); for(var j=0;j<sub.length;j++) sub[j].innerHTML='&copy;2026 Murilo Foppa · cardioreporter@gmail.com<br><span style="font-size:.88em;color:#6b7378">Versão em teste, não destinada a uso clínico · cópia, redistribuição ou modificação só com permissão do autor</span>';   /* 0.12.1: direitos provisórios (até a licença definitiva); 0.12.3: duas linhas, sem "uso pessoal autorizado" (ambíguo com a faixa de uso clínico) */ };
   // 0.12.25 (item 124): pílula "versão X" no canto direito do cabeçalho, como na página de rosto (só tela; no celular, centralizada embaixo)
-  var verPil=function(){ var V='0.12.41'; if(V.indexOf('@@')>=0){ var mv=/_v(\d+(?:\.\d+){0,2})/.exec(decodeURIComponent((location.pathname||'').split('/').pop()||'')); V=mv?mv[1]:''; } if(!V) return;
+  var verPil=function(){ var V='0.12.42'; if(V.indexOf('@@')>=0){ var mv=/_v(\d+(?:\.\d+){0,2})/.exec(decodeURIComponent((location.pathname||'').split('/').pop()||'')); V=mv?mv[1]:''; } if(!V) return;
     var ms=document.querySelectorAll('.masthead'); if(!ms.length || document.getElementById('cr-ver-pil')) return;
     var cs=document.createElement('style'); cs.id='cr-ver-css';
     cs.textContent='.cr-ver{position:absolute;top:8px;right:16px;font-size:12px;line-height:1.4;font-weight:400;color:#2f5d5a;border:1px solid #2f5d5a;border-radius:999px;padding:3px 10px;white-space:nowrap}'+

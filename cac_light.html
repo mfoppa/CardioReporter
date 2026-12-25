@@ -76,6 +76,8 @@ textarea{min-height:24px;line-height:1.35;padding:3px 6px}
 .mesa-ln{display:flex;gap:26px;flex-wrap:wrap;align-items:center}.mesa-ln .m span.n{width:auto;margin-right:4px}
 @media print{.topo,.acao,.card:not(.final),footer{display:none}}
 /* ==/COMMON:css-light== */
+/* 0.12.42 (item 221-6): os 6 lights cabem em 390 px — a linha da identificação quebra mesmo quando o exame define as colunas, e a linha do escore/percentil quebra */
+@media(max-width:760px){.idl{grid-template-columns:repeat(auto-fill,minmax(104px,1fr)) !important}.idl>div{min-width:0}.idl input,.idl select{max-width:100%;min-width:0;box-sizing:border-box}}@media(max-width:480px){.mesa-ln{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}.mesa-ln .m{min-width:0;flex-wrap:wrap}}
 </style>
 </head><body>
 <div class="wrap">
@@ -159,7 +161,7 @@ textarea{min-height:24px;line-height:1.35;padding:3px 6px}
 // "laudo_cac_v0.1.0.html" → "v0.1.0"; "laudo_cac_v0.1.0 (1).html" → "v0.1.0"; nomes antigos: "laudo_cac_v19.html" → "v19"; "laudo_rmc_v22_1.html" → "v22.1".
 // 0.10.3: preenchida pelo montar.js; vale mesmo que o arquivo seja renomeado (ex.: rmc.html no GitHub Pages)
 function versaoDoArquivo(){
-  var CR_VERSAO = '0.12.41';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
+  var CR_VERSAO = '0.12.42';   // preenchida pelo montar.js (dentro da função: não depende da ordem de execução)
   if (CR_VERSAO.indexOf('@@') < 0) return 'v' + CR_VERSAO;
   try {
     var nome = (document.location.pathname || '').split('/').pop() || '';
@@ -186,7 +188,8 @@ var CR_VIRG_FICA = new RegExp([
   '\\(mista\\), com espessamento', '\\(septal pouch\\), com largura', ', com morfologia septal convexa',
   'ipertrofia [^,.\\n]*, com espessura máxima', '\\(≥ 15% da massa do ventrículo esquerdo\\), com achados',
   'bicúspide, com abertura reduzida e provável estenose',
-  'contato septal, com fluxo turbulento', 'em relação ao anel, com risco aumentado'
+  'contato septal, com fluxo turbulento', 'em relação ao anel, com risco aumentado',
+  'dilatado, com hipertrofia assimétrica'   // 0.12.42 (item 217-4, Murilo 24/12): "Ventrículo esquerdo dilatado, com hipertrofia assimétrica (espessura máxima de N mm) e disfunção…"
 ].join('|'), 'g');
 function crEstiloFrase(t){
   return String(t == null ? '' : t)
@@ -256,8 +259,11 @@ function crEstiloTexto(t){ return crEstiloFrase(t); }
     var t = MESA_WHITE[sexo], a = Math.round(Number(idade));
     if (!t || !a || escore == null || escore === "" || isNaN(Number(escore))) return null;
     var r = mesaEstimate(sexo, a, Number(escore)); if (r) r.jovem = a < t.ageMin;
+    if (mesaSemP(r, a)) return null;   // 0.12.42 (item 218-12)
     return r;
   }
+  // 0.12.42 (item 218-12): acima de 84 anos, quando o limite da coluna de 84 anos é 1 ou menos, o laudo sai sem percentil (não escreve "percentil abaixo de 1")
+  function mesaSemP(est, idade) { return !!est && !!est.outOfRange && Math.round(Number(idade)) > est.age && est.percentile <= 1; }
   if (typeof window !== "undefined") window.crMesaPercentilLim = crMesaPercentilLim;
 /* ==/COMMON:mesa== */
 
@@ -313,7 +319,7 @@ var CRLight = (function(){
   }
   function aviso(){
     var h = (typeof AVISO_USO_HTML === 'string' ? AVISO_USO_HTML : '<b>Aviso de uso — CardioReporter</b>')
-      .replace(/ Em computadores compartilhados, use o modo sem rastro\./, ' A versão light guarda neste navegador só o laudo aberto (para “Retomar último”) e o apaga no “Novo laudo”.');
+      .replace(/ Em computadores compartilhados, use o modo sem rastro\./, ' A versão light é sempre sem rastro: nada fica gravado neste navegador — guarde o laudo pelo Salvar RTF.'   /* 0.12.42 (item 221-5) */);
     janela(h + '<p style="margin:8px 0;font-size:11.5px;color:#5b6367">' + esc(SG) + ' light · versão ' + esc(versao()) + '</p>');
   }
 
@@ -452,6 +458,11 @@ var CRLight = (function(){
       var est = lerEstado(String(rd.result || ''));
       if (!est){ toast('Este arquivo não tem o estado do CardioReporter: abra um RTF salvo pelo ' + SG + ' (light ou completo).', 6000); return; }
       if (est.exame && est.exame !== EX){ toast('Este RTF é um laudo de ' + String(est.exame).toUpperCase() + ', não de ' + SG + '.', 6000); return; }
+      // 0.12.42 (item 221-2): o exame pode recusar um laudo que não tem versão light (cfg.recusa) ou pedir confirmação do que não acompanha (cfg.avisoAbrir)
+      var rc = ''; try{ rc = CFG.recusa ? (CFG.recusa(est.dados) || '') : ''; }catch(e){ rc = ''; }
+      if (rc){ alert(rc); return; }
+      var av = ''; try{ av = CFG.avisoAbrir ? (CFG.avisoAbrir(est.dados) || '') : ''; }catch(e){ av = ''; }
+      if (av && !confirm(av + '\n\nContinuar?')) return;
       if (preenchido() && !confirm('Abrir ' + f.name + '? O que está na tela agora é substituído.')) return;
       aplicar(est.dados); SUJO = false; toast('Laudo aberto de ' + f.name + '. Confira a identificação.', 5000);
     };
@@ -573,7 +584,7 @@ try{ window.CRLight = CRLight; }catch(e){}
   var IMPRESSAO_OPCOES = [CONCL_CAC.zero, CONCL_CAC.discretaBaixo, CONCL_CAC.discretaAlto, CONCL_CAC.moderada, CONCL_CAC.extensa];
   var COMPLEMENTOS = ["Calcificação predominante na artéria [descendente anterior/circunflexa/coronária direita/tronco da coronária esquerda].", "Calcificação em [um/dois/três] territórios."];
   var CONCL_RARAS = ["Achado extracardíaco incidental: _."];
-  var TIT1 = "TOMOGRAFIA COMPUTADORIZADA DE TÓRAX SEM CONTRASTE", TIT2 = "(ESCORE DE CÁLCIO)";
+  var TIT1 = "TOMOGRAFIA COMPUTADORIZADA DE TÓRAX SEM CONTRASTE", TIT2 = "(ESCORE DE CÁLCIO)", TIT2_VAO = "(ESCORE DE CÁLCIO DA VÁLVULA AÓRTICA)", TIT2_AMBOS = "(ESCORE DE CÁLCIO CORONARIANO E DA VÁLVULA AÓRTICA)";   // 0.12.42 (item 214): com a linha da válvula preenchida, o subtítulo é o do completo
 
   var $ = function(id){ return document.getElementById(id); }, val = CRLight.val;
   var corManual = false, percManual = false, percAuto = null, tplManual = false, conclDoTpl = null, percQual = '';
@@ -618,7 +629,7 @@ try{ window.CRLight = CRLight; }catch(e){}
     if (!tplManual){ var f = faixaDoEscore(); if (f) $('tpl').value = f; }
   }
   function texto(){
-    var B = [[TIT1, TIT2]];
+    var B = [[TIT1, val('cacao-achado') ? (val('achados-cac') ? TIT2_AMBOS : TIT2_VAO) : TIT2]];
     var info = ["INFORMAÇÕES CLÍNICAS"];
     if (val('h-info-clinicas')) info.push("Indicação do exame: " + val('h-info-clinicas'));
     var demo = [val('h-idade') ? "Idade: " + anosTexto(numSaida(val('h-idade'))) : null, val('h-sexo') ? "Sexo: " + val('h-sexo') : null].filter(Boolean).join("     ");
@@ -639,11 +650,14 @@ try{ window.CRLight = CRLight; }catch(e){}
     obrigatorios: ['h-sexo', 'h-idade'],   // 0.12.33 (item 141): percentil MESA
     campos: ['h-data', 'h-id', 'h-nome', 'h-sexo', 'h-idade', 'h-info-clinicas', 'tecnica', 'escore-total', 'percentil', 'massa', 'achados-cac', 'cacao-achado', 'outros-achados', 'conclusion'],
     negrito: ["INFORMAÇÕES CLÍNICAS", "TÉCNICA", "ACHADOS", "Artérias coronárias", "Válvula aórtica", "Outros achados", "CONCLUSÃO"],
-    centro: [TIT1, TIT2],
+    centro: [TIT1, TIT2, TIT2_VAO, TIT2_AMBOS],
     texto: texto, calcular: calcular,
     // flags do completo: frase dos achados e percentil editados à mão; Conclusão fica como está (fontes do motor soltas)
     flags: function(){ return { achados: corManual, percentil: percManual, percentilAuto: percAuto, motor: { soltas: ['escore', 'cacao', 'outros'], livre: [], fora: [] } }; },
-    aplicar: function(f){ corManual = !!f.achados; percManual = !!f.percentil; tplManual = false; conclDoTpl = null; },
+    aplicar: function(f, d){ corManual = !!f.achados; percManual = !!f.percentil; tplManual = false; conclDoTpl = null;
+      // 0.12.42 (item 221-1): laudo só de válvula aórtica (no completo: válvula ligada e "incluir também o CAC coronariano" desligado) — o light mostra só a
+      // parte da válvula; não escreve a frase de escore coronariano zero nem o título de coronárias
+      var c = (d && d.campos) || {}; if (c['cacao-ativar'] === true && c['cacao-incluir-cac'] !== true && String(c['cacao-achado'] || '').trim()){ $('achados-cac').value = ''; $('escore-total').value = ''; corManual = true; } },
     padrao: { tecnica: TECNICA_PADRAO },
     limpar: function(){ corManual = false; percManual = false; tplManual = false; conclDoTpl = null; }
   });
@@ -662,7 +676,7 @@ try{ window.CRLight = CRLight; }catch(e){}
   var im=document.querySelectorAll('img.mh-logo'); for(var i=0;i<im.length;i++){ im[i].src=LOGO; im[i].alt='CardioReporter'; }
   var porTxt=function(){ var sub=document.querySelectorAll('.mh-sub'); for(var j=0;j<sub.length;j++) sub[j].innerHTML='&copy;2026 Murilo Foppa · cardioreporter@gmail.com<br><span style="font-size:.88em;color:#6b7378">Versão em teste, não destinada a uso clínico · cópia, redistribuição ou modificação só com permissão do autor</span>';   /* 0.12.1: direitos provisórios (até a licença definitiva); 0.12.3: duas linhas, sem "uso pessoal autorizado" (ambíguo com a faixa de uso clínico) */ };
   // 0.12.25 (item 124): pílula "versão X" no canto direito do cabeçalho, como na página de rosto (só tela; no celular, centralizada embaixo)
-  var verPil=function(){ var V='0.12.41'; if(V.indexOf('@@')>=0){ var mv=/_v(\d+(?:\.\d+){0,2})/.exec(decodeURIComponent((location.pathname||'').split('/').pop()||'')); V=mv?mv[1]:''; } if(!V) return;
+  var verPil=function(){ var V='0.12.42'; if(V.indexOf('@@')>=0){ var mv=/_v(\d+(?:\.\d+){0,2})/.exec(decodeURIComponent((location.pathname||'').split('/').pop()||'')); V=mv?mv[1]:''; } if(!V) return;
     var ms=document.querySelectorAll('.masthead'); if(!ms.length || document.getElementById('cr-ver-pil')) return;
     var cs=document.createElement('style'); cs.id='cr-ver-css';
     cs.textContent='.cr-ver{position:absolute;top:8px;right:16px;font-size:12px;line-height:1.4;font-weight:400;color:#2f5d5a;border:1px solid #2f5d5a;border-radius:999px;padding:3px 10px;white-space:nowrap}'+
